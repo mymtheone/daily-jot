@@ -41,6 +41,10 @@ jobs:
         run: flutter pub get
         working-directory: .
 
+      - name: Analyze code
+        run: flutter analyze
+        working-directory: .
+
       - name: Build Release APK
         run: flutter build apk --release
         working-directory: .
