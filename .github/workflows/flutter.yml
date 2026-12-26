@@ -30,12 +30,13 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Generate Android platform files in temp dir
+      - name: Generate Android platform files
         run: |
-          rm -rf android build pubspec.lock .dart_tool
-          flutter create --platforms=android --org com.example --project-name daily_jot temp_proj
-          cp -r temp_proj/android ./android
-          rm -rf temp_proj
+          cd /tmp
+          rm -rf flutter_app
+          flutter create --platforms=android --org com.example --project-name daily_jot flutter_app
+          cp -r flutter_app/android /github/workspace/
+          rm -rf /tmp/flutter_app
 
       - name: Get dependencies
         run: flutter pub get
