@@ -42,6 +42,8 @@ jobs:
           sed -i '/flutter_native_timezone/d' pubspec.yaml
           sed -i '/flutter_native_timezone/d' lib/main.dart
           sed -i "s|final name = await FlutterNativeTimezone.getLocalTimezone();|const name = 'Asia/Shanghai';|" lib/main.dart
+          sed -i 's/\.withOpacity($[0-9.]*$)/.withValues(alpha: \1)/g' lib/widgets/day_colors.dart lib/pages/calendar_page.dart
+          sed -i '/useMaterial3: true,/d' lib/main.dart
 
       - name: Patch Gradle for device_calendar desugaring
         run: |
@@ -55,6 +57,9 @@ jobs:
 
       - name: Get dependencies
         run: flutter pub get
+
+      - name: Analyze code
+        run: flutter analyze || true
 
       - name: Build Release APK
         run: flutter build apk --release
