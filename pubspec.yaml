@@ -1,0 +1,27 @@
+name: daily_jot
+description: "从手机系统日历读取节假日调休并自动排值班表（上午/下午/晚上）+ 日历读取与同步（V1 / 仅 Android / 纯本地零联网）"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 本地轻量存储：人员名单、手动覆盖、已同步日历事件 ID
+  shared_preferences: ^2.2.2
+  # 读写手机系统日历：Android 走 CalendarContract，iOS 走 EventKit
+  # 版本以 pub.dev 最新 4.x 为准；若 API 有差异见阶段 3 报错排查表
+  device_calendar: ^4.0.0
+  # device_calendar 4.x 的 Event.start/end 用 TZDateTime，需时区库 + 设备时区名
+  timezone: ^0.9.0
+  flutter_native_timezone: ^2.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true   # 用 Material 图标，V1 不引入图片资源
