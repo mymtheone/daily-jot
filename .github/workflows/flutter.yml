@@ -30,16 +30,30 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Generate Android platform files
-        run: |
-          cd /tmp
-          rm -rf flutter_app
-          flutter create --platforms=android --org com.example --project-name daily_jot flutter_app
-          cp -r flutter_app/android .
-          rm -rf flutter_app
-
       - name: Get dependencies
         run: flutter pub get
+
+      - name: Update AndroidManifest.xml for v2 embedding
+        run: |
+          cat > android/app/src/main/AndroidManifest.xml << 'EOF'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.daily_jot">
+    <application
+        android:label="值班表"
+        android:name="${applicationId}.Application"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/LaunchTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+EOF
 
       - name: Build Release APK
         run: flutter build apk --release
