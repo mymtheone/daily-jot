@@ -30,30 +30,26 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Generate complete Android project
+        run: |
+          cd /tmp
+          rm -rf flutter_app
+          flutter create --platforms=android --org com.example --project-name daily_jot flutter_app
+          cd "$GITHUB_WORKSPACE"
+          rm -rf android
+          cp -r /tmp/flutter_app/android ./android
+          sed -i 's/android:label="daily_jot"/android:label="值班表"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.READ_CALENDAR"/><uses-permission android:name="android.permission.WRITE_CALENDAR"/><application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 35/' android/app/build.gradle
+          sed -i '/compileOptions {/a\        coreLibraryDesugaringEnabled true' android/app/build.gradle
+          printf '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"\n}\n' >> android/app/build.gradle
+          echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
+          sed -i '/flutter_native_timezone/d' pubspec.yaml
+          sed -i '/flutter_native_timezone/d' lib/main.dart
+          sed -i "s|final name = await FlutterNativeTimezone.getLocalTimezone();|const name = 'Asia/Shanghai';|" lib/main.dart
+
       - name: Get dependencies
         run: flutter pub get
-
-      - name: Update AndroidManifest.xml for v2 embedding
-        run: |
-          cat > android/app/src/main/AndroidManifest.xml << 'EOF'
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.daily_jot">
-    <application
-        android:label="值班表"
-        android:name="${applicationId}.Application"
-        android:icon="@mipmap/ic_launcher">
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:theme="@style/LaunchTheme">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
-</manifest>
-EOF
 
       - name: Build Release APK
         run: flutter build apk --release
