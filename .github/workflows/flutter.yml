@@ -35,8 +35,8 @@ jobs:
           cd /tmp
           rm -rf flutter_app
           flutter create --platforms=android --org com.example --project-name daily_jot flutter_app
-          cp -r flutter_app/android /github/workspace/
-          rm -rf /tmp/flutter_app
+          cp -r flutter_app/android .
+          rm -rf flutter_app
 
       - name: Get dependencies
         run: flutter pub get
