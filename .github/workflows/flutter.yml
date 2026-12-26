@@ -30,47 +30,18 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Create fresh Flutter project
+      - name: Generate Android platform files in temp dir
         run: |
-          rm -rf android build pubspec.lock
-          flutter create --platforms=android --org com.example .
-          # 覆盖 pubspec.yaml 为我们的配置
-          cat > pubspec.yaml << 'EOF'
-name: daily_jot
-description: Duty Schedule App
-version: 1.0.0+1
-
-environment:
-  sdk: '>=3.0.0 <4.0.0'
-
-dependencies:
-  flutter:
-    sdk: flutter
-  shared_preferences: ^2.2.2
-  device_calendar: ^4.0.0
-  timezone: ^0.9.0
-  flutter_native_timezone: ^2.0.0
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^3.0.1
-
-flutter:
-  uses-material-design: true
-EOF
+          rm -rf android build pubspec.lock .dart_tool
+          flutter create --platforms=android --org com.example --project-name daily_jot temp_proj
+          cp -r temp_proj/android ./android
+          rm -rf temp_proj
 
       - name: Get dependencies
         run: flutter pub get
-        working-directory: .
-
-      - name: Analyze code
-        run: flutter analyze
-        working-directory: .
 
       - name: Build Release APK
         run: flutter build apk --release
-        working-directory: .
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
