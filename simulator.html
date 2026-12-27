@@ -75,12 +75,11 @@
 </head>
 <body>
 <div class="page">
-  <div class="hint"><strong>值班表 App 模拟器 · 季节班次 + 手动首班版</strong>（本轮仅更新本模拟器，<code>lib/</code> 下 Dart 代码沿用旧规则待同步）—— <strong>夜班按季节</strong>：5/1–9/30 晚班 18:00–次日 08:00（下午顺延为 12:00–18:00），10/1–次年 4/30 晚班 17:30–次日 08:00（下午 12:00–17:30）；<strong>周末与节假日全天班 08:00–次日 08:00</strong>；<strong>轮替人员每人可以单独设置「首个轮替日」和「轮替周期」</strong>，跨月连续；节假日 / 放假 / 调休仍从模拟的手机日历全天事件识别（零联网）。只排今天及之后。<strong>默认人员：孙、陈、张、李</strong>。<strong>下个月自动延续上个月的排班顺序</strong>。数据存浏览器 localStorage，刷新不丢。</div>
+  <div class="hint"><strong>值班表 App 模拟器</strong>—— <strong>夜班按季节</strong>：5/1–9/30 晚班 18:00–次日 08:00（下午顺延为 12:00–18:00），10/1–次年 4/30 晚班 17:30–次日 08:00（下午 12:00–17:30）；<strong>周末与节假日全天班 08:00–次日 08:00</strong>；<strong>轮替人员每人可以单独设置「首个轮替日」和「轮替周期」</strong>，跨月连续；节假日 / 放假 / 调休仍从模拟的手机日历全天事件识别（零联网）。只排今天及之后。<strong>默认人员：孙、陈、张、李</strong>。<strong>下个月自动延续上个月的排班顺序</strong>。<strong>长按班表页右上角「今天」按钮打开值班费计算</strong>。数据存浏览器 localStorage，刷新不丢。</div>
   <div class="layout">
     <div class="phone" id="phone">
       <div class="appbar">
-        <button id="todayBtn" onclick="goToday()" style="background:rgba(255,255,255,.15);color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:12px;cursor:pointer;display:none;backdrop-filter:blur(12px) saturate(200%) -webkit-backdrop-filter:blur(12px) saturate(200%);box-shadow:0 2px 8px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.2)">今天</button><h1 id="title" style="margin:0;font-size:16px">今日值班</h1>
-        <button id="syncBtn" ontouchstart="longPressSyncStart()" ontouchend="longPressSyncEnd()" onmousedown="longPressSyncStart()" onmouseup="longPressSyncEnd()" onclick="simulateSync()" style="background:rgba(255,255,255,.15);color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:12px;cursor:pointer;backdrop-filter:blur(12px) saturate(200%) -webkit-backdrop-filter:blur(12px) saturate(200%);box-shadow:0 2px 8px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.2)">同步到手机日历</button>
+        <button id="todayBtn" ontouchstart="longPressTodayStart()" ontouchend="longPressTodayEnd()" onmousedown="longPressTodayStart()" onmouseup="longPressTodayEnd()" onmouseleave="longPressTodayEnd()" onclick="onTodayClick()" style="background:rgba(255,255,255,.15);color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:12px;cursor:pointer;display:none;-webkit-touch-callout:none;user-select:none;backdrop-filter:blur(12px) saturate(200%) -webkit-backdrop-filter:blur(12px) saturate(200%);box-shadow:0 2px 8px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.2)">今天</button><h1 id="title" style="margin:0;font-size:16px">今日值班</h1>
       </div>
       <div class="screen" id="screen"></div>
       <div class="tabs">
@@ -97,11 +96,7 @@
       2. 看寒冬和盛夏的差别：<strong>2026 年 12 月</strong>晚班 17:30–次日 08:00；<strong>2027 年 5 月</strong>下午 12:00–18:00、晚班 18:00–次日 08:00；周末 / 节假日全天 08:00–次日 08:00。<br>
       3. 周五晚班结束于周六 08:00，正好接上周六全天班 08:00，<strong>不再重叠</strong>。<br>
       4. 点某天格子看当日详情与手动覆盖（覆盖优先于轮替）。<br>
-      5. 点「同步到手机日历」，看会生成哪些日历事件。
-      <details open>
-        <summary>模拟日历事件（<span id="evtCount">0</span> 条）</summary>
-        <div id="evtList"></div>
-      </details>
+      5. <strong>长按</strong>班表页右上角的「今天」按钮，可打开值班费计算（隐藏入口）。
       <h2 style="margin-top:18px">规则</h2>
       工作日：上午 <code>08:00–12:00</code>；下午 10–4 月 <code>12:00–17:30</code>、5–9 月 <code>12:00–18:00</code>；晚上 10–4 月 <code>17:30–次日 08:00</code>、5–9 月 <code>18:00–次日 08:00</code>（跨天，归起始日）。<br>
       周末 / 节假日：<code>全天 08:00–次日 08:00</code>（归起始日），不分时段。<br>
@@ -399,7 +394,6 @@ function go(v) {
   view = v;
   ['home','cal','set'].forEach(x => document.getElementById('tab-'+x).className = x===v ? 'on' : '');
   document.getElementById('title').textContent = ({home:'今日值班',cal:'值班表',set:'设置'})[v];
-  document.getElementById('syncBtn').style.display = v==='cal' ? 'block' : 'none';
   document.getElementById('todayBtn').style.display = v==='cal' ? 'inline-block' : 'none';
   render();
 }
@@ -408,7 +402,6 @@ function render() {
   if (view==='home') el.innerHTML = homeHTML();
   else if (view==='cal') el.innerHTML = calHTML();
   else el.innerHTML = setHTML();
-  renderEvents();
 }
 function homeHTML() {
   const now = new Date(), around = [];
@@ -456,7 +449,9 @@ function calHTML() {
     '<span class="lg"><i class="sw" style="background:#ffe2dc"></i>节假日（手机日历识别）</span>'+
     '<span class="lg"><i class="sw" style="background:#dcecff"></i>周末</span>'+
     '<span class="lg"><i class="sw" style="background:#dff3e2"></i>调休上班日（按工作日排 3 段）</span></div>'+
-    '<div class="rule" style="margin-top:8px">已识别 '+Object.keys(H.off).length+' 个节假日 / '+H.makeUp.size+' 个调休上班日；节假日来自手机日历全天事件，不联网。轮替：首个轮替日 '+(S.rotateStart?esc(S.rotateStart):'未设置')+'，每 '+(S.cycle||7)+' 天一个轮替日（工作日顶晚上 / 周末节假日顶全天）。只排今天及之后。</div></div>';
+    '<div class="rule" style="margin-top:8px">已识别 '+Object.keys(H.off).length+' 个节假日 / '+H.makeUp.size+' 个调休上班日；节假日来自手机日历全天事件，不联网。'+
+    ((S.rotating||[]).length ? '轮替人员各自按「首个轮替日 + 周期」顶班：'+(S.rotating||[]).map((n,i)=>{const c=(S.rotatingConfig||[])[i]||{};return esc(n)+'（'+(c.rotateStart||'未设起始日')+' / 每 '+(c.rotateCycle||(S.cycle+1))+' 天）';}).join('、')+'。' : '轮替人员未设置。')+
+    '只排今天及之后，下个月自动延续上个月的顺序。</div></div>';
   return h;
 }
 // ---- 姓名框：点姓名内联改名，点 × 删人（去掉单独的「改名」「删」按钮） ----
@@ -590,7 +585,6 @@ function setHTML() {
   h += '<div class="rule">已读到 '+(Object.keys(H.off).length)+' 个节假日 / '+H.makeUp.size+' 个调休上班日。<br>只认全天事件：标题含「放假/休/假/节/元旦/春节/清明/劳动节/端午/中秋/国庆」记节假日，含「调休/补班/上班/班」记调休上班日（先判调休）。调休上班日取不到时用内置 11 天补齐。</div>';
   if (!Object.keys(H.off).length) h += '<div class="warn">未读到节假日，当前只按周末判定；可在手机自带日历里订阅节假日日历后重新读取。</div>';
   h += '<button class="btn out" onclick="readCalendar()">重新读取手机日历</button>';
-  h += '<div class="sec">手机日历</div><div class="rule">已同步 '+Object.keys(S.synced).length+' 个班次（模拟）；手机日历仅用于识别节假日与同步班次，班表页不再展示日历事件。</div>';
   h += '<div class="sec">规则说明（只读）</div><div class="rule">工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>周末与节假日：全天 08:00–次日 08:00，不分时段。<br>优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>节假日 / 放假 / 调休来自手机系统日历，不联网、不自定义维护。<br>只排今天及之后，今天之前留空不同步。<br>前一天下午与第二天上午、晚上为同一人（每天上午+晚上同一人、下午为下一人）；全天段独立轮换。<strong>下个月自动延续上个月的排班顺序</strong>。<br>轮替人员：每个人可以单独设置「首个轮替日」和「轮替周期」，从该日起每 N 天一个轮替日、跨月连续；未设置首个轮替日时该人员不生效；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。</div>';
   h += '<button class="btn fill" onclick="go(\'home\')">保存并返回首页（自动重排）</button>';
   return h;
@@ -639,42 +633,29 @@ function openDay(key) {
   h += '<div class="rule" style="margin-top:10px">系统按人员名单自动排表，轮替人员从「首个轮替日」起按周期顶替晚班（周末 / 节假日顶全天）；这里可单段手动覆盖。</div><div class="acts"><button class="btn fill" style="margin:0" onclick="detailDate=null;closeModal()">关闭</button></div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
-function simulateSync() {
-  const all = monthSlots(cy,cm), assigned = all.filter(s=>s.person), seen=new Set();
-  let created=0, updated=0, deleted=0;
-  assigned.forEach(s => { seen.add(s.id); if(S.synced[s.id]) updated++; else { S.synced[s.id]='evt_'+s.id; created++; } });
-  Object.keys(S.synced).forEach(k => {
-    if (k.slice(0,10) < dk(TODAY)) return;
-    if(!seen.has(k)) { delete S.synced[k]; deleted++; }
-  });
-  save(); render();
-  toast('同步完成（仅今天及之后）：新增 '+created+' / 更新 '+updated+' / 删除 '+deleted+'；'+(all.length-assigned.length)+' 个历史或未安排已跳过（模拟，不会真写入手机日历）');
-}
-// ---- 值班费计算（隐藏入口：长按「同步到手机日历」触发） ----
-let longPressTimer = null;
-function longPressSyncStart() {
+// ---- 值班费计算（隐藏入口：长按「今天」按钮触发） ----
+let longPressTimer = null, todayLongPressFired = false;
+function longPressTodayStart() {
+  if (longPressTimer) clearTimeout(longPressTimer);
+  todayLongPressFired = false;
   longPressTimer = setTimeout(() => {
-    costPerson = '';
-    costYear = cy;
-    costMonth = cm;
-    showCostSheet();
-    // 阻止点击事件冒泡（避免同时触发 simulateSync）
-    showToast('已打开值班费计算');
-  }, 800);   // 长按 800ms 触发
+    todayLongPressFired = true;
+    longPressTimer = null;
+    openCostCalc();
+  }, 800);   // 长按 800ms 触发值班费计算
 }
-function longPressSyncEnd() {
+function longPressTodayEnd() {
   if (longPressTimer) {
     clearTimeout(longPressTimer);
     longPressTimer = null;
   }
+  if (todayLongPressFired) {
+    setTimeout(() => { todayLongPressFired = false; }, 300);
+  }
 }
-// 兼容 PC mouse events
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  if (!t) return;
-  t.textContent = msg; t.style.display = 'block';
-  if (t._timer) clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.style.display = 'none', 2500);
+function onTodayClick() {
+  if (todayLongPressFired) { todayLongPressFired = false; return; }
+  goToday();
 }
 function openCostCalc() {
   costPerson = '';
@@ -752,38 +733,6 @@ function calcAndShow() {
   h += '<div class="rule">说明：工作日下午 ¥50、晚上 ¥100；周末全天 ¥400；法定节假日全天 ¥600；调休上班日按工作日标准计费；上午不计费。</div>';
   
   div.innerHTML = h;
-}
-function describe(id) {
-  const [date,sh,eh] = id.split('|'), [y,m,d]=date.split('-').map(Number);
-  const [shh,smm]=sh.split(':').map(Number), [ehh,emm]=eh.split(':').map(Number);
-  const key = sh+'|'+eh;
-  const meta = ({
-    '08:00|12:00':{p:'上午',t:'08:00–12:00'},
-    '12:00|17:30':{p:'下午',t:'12:00–17:30'},
-    '12:00|18:00':{p:'下午',t:'12:00–18:00'},
-    '17:30|08:00':{p:'晚上',t:'17:30–次日 08:00'},
-    '18:00|08:00':{p:'晚上',t:'18:00–次日 08:00'},
-    '08:00|08:00':{p:'全天',t:'08:00–次日 08:00'},
-    '00:00|00:00':{p:'全天',t:'00:00–24:00'}   // 兼容旧版已同步的全天班 ID
-  })[key] || {p:'',t:key};
-  const nextDay = ['17:30|08:00','18:00|08:00','08:00|08:00','00:00|00:00'].includes(key);
-  const start = new Date(y,m-1,d,shh,smm), end = new Date(y,m-1,d+(nextDay?1:0),ehh,emm);
-  const ov = S.overrides[id];
-  const name = ov || personOf(id) || '历史班次';
-  const fmt = x => (x.getMonth()+1)+'/'+x.getDate()+' '+pad(x.getHours())+':'+pad(x.getMinutes());
-  return '值班 '+(name||'?')+'（'+meta.p+' '+meta.t+'）　'+fmt(start)+' → '+fmt(end);
-}
-function personOf(id) {
-  const date = id.split('|')[0], [y,m] = date.split('-').map(Number);
-  const s = (monthMap(y,m-1)[date] || []).find(x=>x.id===id);
-  return s ? s.person : '';
-}
-function renderEvents() {
-  const keys = Object.keys(S.synced).sort();
-  document.getElementById('evtCount').textContent = keys.length;
-  document.getElementById('evtList').innerHTML = keys.length
-    ? keys.slice(0,12).map(k => '<div class="evt">'+esc(describe(k))+'</div>').join('') + (keys.length>12?'<div class="evt">… 其余 '+(keys.length-12)+' 条</div>':'')
-    : '<div class="rule">还没同步过点「同步到手机日历」</div>';
 }
 const now = new Date(); cy = now.getFullYear(); cm = now.getMonth();
 go('home');

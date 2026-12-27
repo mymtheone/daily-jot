@@ -44,17 +44,22 @@ class DutySlot {
     }
   }
 
-  /// 具体时间小字，也用于日历事件标题
+  /// 夏令时段：5/1–9/30 下午顺延到 18:00、晚班 18:00–次日 08:00；
+  /// 其余月份（10/1–次年 4/30）下午 12:00–17:30、晚班 17:30–次日 08:00。
+  static bool isSummer(DateTime d) => d.month >= 5 && d.month <= 9;
+
+  /// 具体时间小字，随日期季节变化
   String get timeDetail {
+    final summer = isSummer(date);
     switch (part) {
       case ShiftPart.morning:
         return '08:00–12:00';
       case ShiftPart.afternoon:
-        return '12:00–17:30';
+        return summer ? '12:00–18:00' : '12:00–17:30';
       case ShiftPart.night:
-        return '17:30–次日 08:00';
+        return summer ? '18:00–次日 08:00' : '17:30–次日 08:00';
       case ShiftPart.allDay:
-        return '00:00–24:00';
+        return '08:00–次日 08:00';
     }
   }
 

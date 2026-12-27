@@ -1,23 +1,28 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/rotator_config.dart';
+
 /// 本地存储层：页面不直接碰 shared_preferences。
-/// 只存「正式人员名单 + 轮替人员名单 + 轮替周期 + 手动覆盖 + 日历事件 ID」，
+/// 只存「正式人员名单 + 轮替人员名单 + 每位轮替人员的起始日/周期 + 手动覆盖」，
 /// 不落盘整张班表 —— 每次按名单+手机日历节假日重算，改动立刻生效。
-/// 【已确认】自定义节假日与补班日、联网缓存均已去除，节假日来自手机系统日历。
+/// 节假日来自手机系统日历；不再向系统日历写班次。
 class LocalStore {
   static const _peopleKey = 'duty_people_v1'; // 有序正式人员名单
+  static const _defaultPeople = ['孙', '陈', '张', '李'];
   static const _rotatingKey = 'duty_rotating_people_v1'; // 有序轮替人员名单
-  static const _cycleKey = 'duty_rotate_cycle_days_v1'; // 轮替周期（天），默认 7
+  static const _rotatingConfigKey = 'duty_rotating_config_v2'; // 每人独立起始日+周期
+  static const _cycleKey = 'duty_rotate_cycle_days_v1'; // 基准周期（天），默认 7
   static const _overridesKey = 'duty_overrides_v1'; // slotId -> 手动覆盖姓名
-  static const _eventsKey = 'duty_calendar_events_v1'; // slotId -> 系统日历 eventId
 
   Future<Map<String, String>> _readMap(String key) async {
     final p = await SharedPreferences.getInstance();
     final raw = p.getString(key);
     if (raw == null || raw.isEmpty) return {};
-    return (jsonDecode(raw) as Map<String, dynamic>)
-        .map((k, v) => MapEntry(k, v.toString()));
+    return (jsonDecode(raw) as Map<String, dynamic>).map(
+      (k, v) => MapEntry(k, v.toString()),
+    );
   }
 
   Future<void> _writeMap(String key, Map<String, String> m) async {
@@ -36,7 +41,12 @@ class LocalStore {
   }
 
   // ---- 正式人员名单（顺序决定排班顺序） ----
-  Future<List<String>> loadPeople() => _readList(_peopleKey);
+  /// 首次安装时给默认名单：孙、陈、张、李。
+  Future<List<String>> loadPeople() async {
+    final p = await SharedPreferences.getInstance();
+    if (!p.containsKey(_peopleKey)) return List<String>.from(_defaultPeople);
+    return p.getStringList(_peopleKey) ?? <String>[];
+  }
 
   Future<void> savePeople(List<String> list) => _writeList(_peopleKey, list);
 
@@ -49,7 +59,8 @@ class LocalStore {
   }
 
   Future<void> removePerson(String name) async {
-    final l = await loadPeople()..remove(name);
+    final l = await loadPeople()
+      ..remove(name);
     await savePeople(l);
   }
 
@@ -62,8 +73,7 @@ class LocalStore {
     await savePeople(l);
   }
 
-  /// 修改姓名：名单里替换，并把手动覆盖表里等于旧名的记录一并改成新名，
-  /// 避免「改名后某一段还显示旧名」。已同步的日历事件下次同步时按新名更新。
+  /// 修改姓名：名单里替换，并把手动覆盖表里等于旧名的记录一并改成新名。
   Future<bool> renamePerson(String oldName, String newName) async {
     final o = oldName.trim(), n = newName.trim();
     if (o.isEmpty || n.isEmpty || o == n) return false;
@@ -76,31 +86,102 @@ class LocalStore {
     return true;
   }
 
-  // ---- 轮替人员名单（按周期顶替晚班 / 周末节假日全天） ----
+  // ---- 轮替人员名单（每人独立「首个轮替日 + 周期」） ----
   Future<List<String>> loadRotatingPeople() => _readList(_rotatingKey);
 
   Future<void> saveRotatingPeople(List<String> list) =>
       _writeList(_rotatingKey, list);
 
+  Future<List<RotatorConfig>> loadRotatingConfigs() async {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString(_rotatingConfigKey);
+    final rotating = await loadRotatingPeople();
+    final cycle = await loadCycleDays();
+    List<RotatorConfig> list = [];
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw) as List<dynamic>;
+        list = decoded
+            .map(
+              (e) => RotatorConfig.fromJson(
+                (e as Map<dynamic, dynamic>).cast<String, dynamic>(),
+              ),
+            )
+            .toList();
+      } catch (_) {
+        list = [];
+      }
+    }
+    while (list.length < rotating.length) {
+      list.add(RotatorConfig(rotateCycle: cycle + 1));
+    }
+    return list.take(rotating.length).toList();
+  }
+
+  Future<void> _writeRotatingConfigs(List<RotatorConfig> list) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(
+      _rotatingConfigKey,
+      jsonEncode(list.map((e) => e.toJson()).toList()),
+    );
+  }
+
+  Future<void> setRotatorStart(int index, String start) async {
+    final list = await loadRotatingConfigs();
+    if (index < 0 || index >= list.length) return;
+    list[index] = RotatorConfig(
+      rotateStart: start.trim(),
+      rotateCycle: list[index].rotateCycle,
+    );
+    await _writeRotatingConfigs(list);
+  }
+
+  Future<void> setRotatorCycle(int index, int cycle) async {
+    final list = await loadRotatingConfigs();
+    if (index < 0 || index >= list.length) return;
+    list[index] = RotatorConfig(
+      rotateStart: list[index].rotateStart,
+      rotateCycle: cycle < 1 ? 7 : cycle,
+    );
+    await _writeRotatingConfigs(list);
+  }
+
   Future<void> addRotatingPerson(String name) async {
     final n = name.trim();
     if (n.isEmpty) return;
     final l = await loadRotatingPeople();
-    if (!l.contains(n)) l.add(n);
+    if (l.contains(n)) return;
+    final configs = await loadRotatingConfigs();
+    final cycle = await loadCycleDays();
+    l.add(n);
+    configs.add(RotatorConfig(rotateCycle: cycle + 1));
     await saveRotatingPeople(l);
+    await _writeRotatingConfigs(configs);
   }
 
   Future<void> removeRotatingPerson(String name) async {
-    final l = await loadRotatingPeople()..remove(name);
+    final l = await loadRotatingPeople();
+    final i = l.indexOf(name);
+    if (i < 0) return;
+    final configs = await loadRotatingConfigs();
+    l.removeAt(i);
+    if (i < configs.length) configs.removeAt(i);
     await saveRotatingPeople(l);
+    await _writeRotatingConfigs(configs);
   }
 
   Future<void> moveRotatingPerson(int from, int to) async {
     final l = await loadRotatingPeople();
     if (from < 0 || from >= l.length || to < 0 || to >= l.length) return;
+    final configs = await loadRotatingConfigs();
     final n = l.removeAt(from);
     l.insert(to, n);
+    if (from < configs.length) {
+      final c = configs.removeAt(from);
+      configs.insert(to, c);
+    }
     await saveRotatingPeople(l);
+    await _writeRotatingConfigs(configs);
   }
 
   Future<bool> renameRotatingPerson(String oldName, String newName) async {
@@ -115,7 +196,7 @@ class LocalStore {
     return true;
   }
 
-  /// 轮替周期（天）：未设置或非法时默认 7 天。
+  /// 基准周期（天）：新增轮替人员时的默认周期；未设置或非法时默认 7 天。
   Future<int> loadCycleDays() async {
     final p = await SharedPreferences.getInstance();
     final v = p.getInt(_cycleKey);
@@ -155,20 +236,8 @@ class LocalStore {
   }
 
   Future<void> clearOverride(String slotId) async {
-    final m = await loadOverrides()..remove(slotId);
+    final m = await loadOverrides()
+      ..remove(slotId);
     await _writeMap(_overridesKey, m);
-  }
-
-  // ---- 已同步到手机日历的事件（去重 / 更新 / 删除） ----
-  Future<Map<String, String>> loadCalendarEvents() => _readMap(_eventsKey);
-
-  Future<void> setCalendarEvent(String slotId, String eventId) async {
-    final m = await loadCalendarEvents()..[slotId] = eventId;
-    await _writeMap(_eventsKey, m);
-  }
-
-  Future<void> removeCalendarEvent(String slotId) async {
-    final m = await loadCalendarEvents()..remove(slotId);
-    await _writeMap(_eventsKey, m);
   }
 }

@@ -3,24 +3,27 @@ import 'calendar_holidays.dart';
 
 /// 纯 Dart 规则引擎：只切时间段 + 标段名，不分配值班人。
 ///
-/// 规则（用户原话）：
-///   工作日 上午 08:00–12:00 / 下午 12:00–17:30 / 晚上 17:30–次日 08:00（跨天）
-///   周末与节假日 全天 00:00–24:00，不再分时段
-/// 【已确认】节假日/放假/调休安排来自手机系统日历（内置表只补调休上班日），
+/// 规则：
+///   工作日 / 调休上班日：
+///     上午 08:00–12:00；
+///     下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；
+///     晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天，归起始日）。
+///   周末与节假日：全天 08:00–次日 08:00（归起始日），不分时段。
 /// 判定顺序：调休上班日 > 节假日 > 周末 > 工作日。
-/// 跨天夜班按「班次起始日」归属；值班人由 AutoScheduler 按人员名单自动分配。
+/// 节假日 / 放假 / 调休安排来自手机系统日历（内置表只补调休上班日）。
+/// 值班人由 AutoScheduler 按人员名单 + 轮替配置自动分配。
 class ScheduleEngine {
   final CalendarHolidays holidays;
 
   ScheduleEngine({CalendarHolidays? holidays})
-      : holidays = holidays ?? CalendarHolidays().withBuiltinMakeUp(DateTime.now().year);
+    : holidays =
+          holidays ?? CalendarHolidays().withBuiltinMakeUp(DateTime.now().year);
 
   DayType typeOf(DateTime day) {
     final key = DutySlot.dayKey(day);
     if (holidays.isMakeUpDay(key)) return DayType.makeUpWorkday;
     if (holidays.isHoliday(key)) return DayType.holiday;
-    if (day.weekday == DateTime.saturday ||
-        day.weekday == DateTime.sunday) {
+    if (day.weekday == DateTime.saturday || day.weekday == DateTime.sunday) {
       return DayType.weekend;
     }
     return DayType.workday;
@@ -31,20 +34,23 @@ class ScheduleEngine {
     final d = DateTime(day.year, day.month, day.day);
     final type = typeOf(d);
 
-    // 周末 / 节假日：整天一段，00:00 到次日 00:00（即 24:00）
+    // 周末 / 节假日：全天班 08:00 → 次日 08:00（归起始日）
     if (type == DayType.weekend || type == DayType.holiday) {
       return [
         DutySlot(
           date: d,
-          start: d,
-          end: d.add(const Duration(days: 1)),
+          start: DateTime(d.year, d.month, d.day, 8, 0),
+          end: DateTime(d.year, d.month, d.day + 1, 8, 0),
           dayType: type,
           part: ShiftPart.allDay,
         ),
       ];
     }
 
-    // 工作日 / 调休上班日：上午 / 下午 / 晚上 3 段
+    // 工作日 / 调休上班日：随季节确定下午与晚班起点
+    final summer = DutySlot.isSummer(d);
+    final afternoonEnd = summer ? 18 : 17;
+    final afternoonMin = summer ? 0 : 30;
     DateTime at(int h, int m) => DateTime(d.year, d.month, d.day, h, m);
     return [
       DutySlot(
@@ -57,13 +63,13 @@ class ScheduleEngine {
       DutySlot(
         date: d,
         start: at(12, 0),
-        end: at(17, 30),
+        end: at(afternoonEnd, afternoonMin),
         dayType: type,
         part: ShiftPart.afternoon,
       ),
       DutySlot(
         date: d,
-        start: at(17, 30),
+        start: at(afternoonEnd, afternoonMin),
         end: DateTime(d.year, d.month, d.day + 1, 8, 0),
         dayType: type,
         part: ShiftPart.night,
@@ -77,7 +83,7 @@ class ScheduleEngine {
     final out = <DutySlot>[];
     var d = DateTime(start.year, start.month, start.day);
     final last = DateTime(end.year, end.month, end.day);
-    while (!d.isAfter(last) && out.length < 10000) {
+    while (!d.isAfter(last) && out.length < 30000) {
       out.addAll(day(d));
       d = d.add(const Duration(days: 1));
     }

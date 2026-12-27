@@ -11,11 +11,9 @@ class CalendarHolidays {
   /// 调休上班日（日历识别 + 内置补齐）
   final Set<String> makeUpDays;
 
-  CalendarHolidays({
-    Map<String, String>? offDays,
-    Set<String>? makeUpDays,
-  })  : offDays = offDays ?? <String, String>{},
-        makeUpDays = makeUpDays ?? <String>{};
+  CalendarHolidays({Map<String, String>? offDays, Set<String>? makeUpDays})
+    : offDays = offDays ?? <String, String>{},
+      makeUpDays = makeUpDays ?? <String>{};
 
   bool isHoliday(String dayKey) => offDays.containsKey(dayKey);
   bool isMakeUpDay(String dayKey) => makeUpDays.contains(dayKey);
@@ -25,10 +23,17 @@ class CalendarHolidays {
 
   /// 内置调休上班日（唯一保留的内置数据）。
   static const List<String> builtinMakeUpDays = [
-    '2026-01-04', '2026-02-14', '2026-02-28',
-    '2026-05-09', '2026-09-20', '2026-10-10',
-    '2027-01-31', '2027-02-14', '2027-05-08',
-    '2027-09-26', '2027-10-09',
+    '2026-01-04',
+    '2026-02-14',
+    '2026-02-28',
+    '2026-05-09',
+    '2026-09-20',
+    '2026-10-10',
+    '2027-01-31',
+    '2027-02-14',
+    '2027-05-08',
+    '2027-09-26',
+    '2027-10-09',
   ];
 
   /// 补齐某一年内置调休上班日（只有 2026/2027 有数据，其它年份原样返回）。
@@ -44,8 +49,18 @@ class CalendarHolidays {
   /// 「春节前补班」同时含「春节」和「补班」，必须先命中调休，否则会被误判成放假。
   static const List<String> makeUpKeywords = ['调休', '补班', '上班', '班'];
   static const List<String> offKeywords = [
-    '放假', '休假', '休', '假', '节',
-    '元旦', '春节', '清明', '劳动节', '端午', '中秋', '国庆',
+    '放假',
+    '休假',
+    '休',
+    '假',
+    '节',
+    '元旦',
+    '春节',
+    '清明',
+    '劳动节',
+    '端午',
+    '中秋',
+    '国庆',
   ];
 
   static bool isMakeUpTitle(String title) =>
@@ -56,9 +71,7 @@ class CalendarHolidays {
 
   /// 显示用的节假日名：优先取命中的节日名，否则用事件标题。
   static String nameOf(String title) {
-    for (final k in [
-      '元旦', '春节', '清明节', '劳动节', '端午节', '中秋节', '国庆节'
-    ]) {
+    for (final k in ['元旦', '春节', '清明节', '劳动节', '端午节', '中秋节', '国庆节']) {
       if (title.contains(k)) return k;
     }
     return title.length > 8 ? title.substring(0, 8) : title;

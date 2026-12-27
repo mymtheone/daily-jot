@@ -13,10 +13,11 @@ Future<String?> showPersonSheet(
     context: context,
     isScrollControlled: true,
     builder: (_) => _PersonSheet(
-        title: title,
-        people: people,
-        hasOverride: hasOverride,
-        initial: initial),
+      title: title,
+      people: people,
+      hasOverride: hasOverride,
+      initial: initial,
+    ),
   );
 }
 
@@ -26,11 +27,12 @@ class _PersonSheet extends StatefulWidget {
   final bool hasOverride;
   final String initial;
 
-  const _PersonSheet(
-      {required this.title,
-      required this.people,
-      required this.hasOverride,
-      required this.initial});
+  const _PersonSheet({
+    required this.title,
+    required this.people,
+    required this.hasOverride,
+    required this.initial,
+  });
 
   @override
   State<_PersonSheet> createState() => _PersonSheetState();
@@ -42,8 +44,9 @@ class _PersonSheetState extends State<_PersonSheet> {
   @override
   void initState() {
     super.initState();
-    _ctrl = TextEditingController(text:
-        widget.hasOverride ? widget.initial : ''); // 自动结果不预填，避免误以为手改过
+    _ctrl = TextEditingController(
+      text: widget.hasOverride ? widget.initial : '',
+    ); // 自动结果不预填，避免误以为手改过
   }
 
   @override
@@ -65,14 +68,16 @@ class _PersonSheetState extends State<_PersonSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('手动覆盖 · ${widget.title}',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            '手动覆盖 · ${widget.title}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 6),
-          Text('改这一段的人；「恢复自动」可回到名单轮换结果。',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Colors.grey)),
+          Text(
+            '改这一段的人；「恢复自动」可回到名单轮换结果。',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Colors.grey),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _ctrl,
@@ -86,15 +91,17 @@ class _PersonSheetState extends State<_PersonSheet> {
           ),
           if (widget.people.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('人员名单', style: TextStyle(color: Colors.grey)),
+            const Text('人员（正式 + 轮替）', style: TextStyle(color: Colors.grey)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               children: widget.people
-                  .map((n) => ActionChip(
-                        label: Text(n),
-                        onPressed: () => Navigator.pop(context, n),
-                      ))
+                  .map(
+                    (n) => ActionChip(
+                      label: Text(n),
+                      onPressed: () => Navigator.pop(context, n),
+                    ),
+                  )
                   .toList(),
             ),
           ],
