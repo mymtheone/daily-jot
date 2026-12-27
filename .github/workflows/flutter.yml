@@ -38,14 +38,7 @@ jobs:
           rm -rf android
           cp -r /tmp/flutter_app/android ./android
           sed -i 's/android:label="daily_jot"/android:label="值班表"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's|<application|<uses-permission android:name="android.permission.READ_CALENDAR"/><uses-permission android:name="android.permission.WRITE_CALENDAR"/><application|' android/app/src/main/AndroidManifest.xml
-          sed -i '/flutter_native_timezone/d' pubspec.yaml
-          sed -i '/flutter_native_timezone/d' lib/main.dart
-          sed -i "s|final name = await FlutterNativeTimezone.getLocalTimezone();|const name = 'Asia/Shanghai';|" lib/main.dart
-          sed -i 's/withOpacity(0.65)/withValues(alpha: 0.65)/; s/withOpacity(0.6)/withValues(alpha: 0.6)/; s/withOpacity(0.7)/withValues(alpha: 0.7)/; s/withOpacity(0.5)/withValues(alpha: 0.5)/' lib/widgets/day_colors.dart lib/pages/calendar_page.dart
-          sed -i '/useMaterial3: true,/d' lib/main.dart
-          sed -i 's/if (!res.isSuccess) continue;/if (res == null || !res.isSuccess) continue;/' lib/services/calendar_sync.dart
-          sed -i 's/final newId = res.data;/final newId = res?.data;/' lib/services/calendar_sync.dart
+          sed -i 's|<application|<uses-permission android:name="android.permission.READ_CALENDAR"/><application|' android/app/src/main/AndroidManifest.xml
 
       - name: Patch Gradle for device_calendar desugaring
         run: |
