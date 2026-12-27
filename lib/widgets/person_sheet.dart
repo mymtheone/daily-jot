@@ -1,1 +1,138 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgovLy8g5omL5Yqo6KaG55uW5by55bGC77yI5b6u6LCD5p+Q5LiA5q6155qE5YC854+t5Lq677yJ44CCCi8vLyDov5Tlm57vvJrlp5PlkI3lrZfnrKbkuLIgPSDopobnm5bvvJvnqbrkuLIgPSDmgaLlpI3oh6rliqjvvJtudWxsID0g5Y+W5raI44CCCkZ1dHVyZTxTdHJpbmc/PiBzaG93UGVyc29uU2hlZXQoCiAgQnVpbGRDb250ZXh0IGNvbnRleHQsIHsKICByZXF1aXJlZCBTdHJpbmcgdGl0bGUsCiAgcmVxdWlyZWQgTGlzdDxTdHJpbmc+IHBlb3BsZSwKICByZXF1aXJlZCBib29sIGhhc092ZXJyaWRlLAogIFN0cmluZyBpbml0aWFsID0gJycsCn0pIHsKICByZXR1cm4gc2hvd01vZGFsQm90dG9tU2hlZXQ8U3RyaW5nPigKICAgIGNvbnRleHQ6IGNvbnRleHQsCiAgICBpc1Njcm9sbENvbnRyb2xsZWQ6IHRydWUsCiAgICBidWlsZGVyOiAoXykgPT4gX1BlcnNvblNoZWV0KAogICAgICB0aXRsZTogdGl0bGUsCiAgICAgIHBlb3BsZTogcGVvcGxlLAogICAgICBoYXNPdmVycmlkZTogaGFzT3ZlcnJpZGUsCiAgICAgIGluaXRpYWw6IGluaXRpYWwsCiAgICApLAogICk7Cn0KCmNsYXNzIF9QZXJzb25TaGVldCBleHRlbmRzIFN0YXRlZnVsV2lkZ2V0IHsKICBmaW5hbCBTdHJpbmcgdGl0bGU7CiAgZmluYWwgTGlzdDxTdHJpbmc+IHBlb3BsZTsKICBmaW5hbCBib29sIGhhc092ZXJyaWRlOwogIGZpbmFsIFN0cmluZyBpbml0aWFsOwoKICBjb25zdCBfUGVyc29uU2hlZXQoewogICAgcmVxdWlyZWQgdGhpcy50aXRsZSwKICAgIHJlcXVpcmVkIHRoaXMucGVvcGxlLAogICAgcmVxdWlyZWQgdGhpcy5oYXNPdmVycmlkZSwKICAgIHJlcXVpcmVkIHRoaXMuaW5pdGlhbCwKICB9KTsKCiAgQG92ZXJyaWRlCiAgU3RhdGU8X1BlcnNvblNoZWV0PiBjcmVhdGVTdGF0ZSgpID0+IF9QZXJzb25TaGVldFN0YXRlKCk7Cn0KCmNsYXNzIF9QZXJzb25TaGVldFN0YXRlIGV4dGVuZHMgU3RhdGU8X1BlcnNvblNoZWV0PiB7CiAgbGF0ZSBmaW5hbCBUZXh0RWRpdGluZ0NvbnRyb2xsZXIgX2N0cmw7CgogIEBvdmVycmlkZQogIHZvaWQgaW5pdFN0YXRlKCkgewogICAgc3VwZXIuaW5pdFN0YXRlKCk7CiAgICBfY3RybCA9IFRleHRFZGl0aW5nQ29udHJvbGxlcigKICAgICAgdGV4dDogd2lkZ2V0Lmhhc092ZXJyaWRlID8gd2lkZ2V0LmluaXRpYWwgOiAnJywKICAgICk7IC8vIOiHquWKqOe7k+aenOS4jemihOWhq++8jOmBv+WFjeivr+S7peS4uuaJi+aUuei/hwogIH0KCiAgQG92ZXJyaWRlCiAgdm9pZCBkaXNwb3NlKCkgewogICAgX2N0cmwuZGlzcG9zZSgpOwogICAgc3VwZXIuZGlzcG9zZSgpOwogIH0KCiAgQG92ZXJyaWRlCiAgV2lkZ2V0IGJ1aWxkKEJ1aWxkQ29udGV4dCBjb250ZXh0KSB7CiAgICByZXR1cm4gUGFkZGluZygKICAgICAgcGFkZGluZzogRWRnZUluc2V0cy5vbmx5KAogICAgICAgIGxlZnQ6IDE2LAogICAgICAgIHJpZ2h0OiAxNiwKICAgICAgICB0b3A6IDE2LAogICAgICAgIGJvdHRvbTogTWVkaWFRdWVyeS5vZihjb250ZXh0KS52aWV3SW5zZXRzLmJvdHRvbSArIDE2LAogICAgICApLAogICAgICBjaGlsZDogQ29sdW1uKAogICAgICAgIG1haW5BeGlzU2l6ZTogTWFpbkF4aXNTaXplLm1pbiwKICAgICAgICBjcm9zc0F4aXNBbGlnbm1lbnQ6IENyb3NzQXhpc0FsaWdubWVudC5zdGFydCwKICAgICAgICBjaGlsZHJlbjogWwogICAgICAgICAgVGV4dCgKICAgICAgICAgICAgJ+aJi+WKqOimhuebliDCtyAke3dpZGdldC50aXRsZX0nLAogICAgICAgICAgICBzdHlsZTogVGhlbWUub2YoY29udGV4dCkudGV4dFRoZW1lLnRpdGxlTWVkaXVtLAogICAgICAgICAgKSwKICAgICAgICAgIGNvbnN0IFNpemVkQm94KGhlaWdodDogNiksCiAgICAgICAgICBUZXh0KAogICAgICAgICAgICAn5pS56L+Z5LiA5q6155qE5Lq677yb44CM5oGi5aSN6Ieq5Yqo44CN5Y+v5Zue5Yiw5ZCN5Y2V6L2u5o2i57uT5p6c44CCJywKICAgICAgICAgICAgc3R5bGU6IFRoZW1lLm9mKGNvbnRleHQpLnRleHRUaGVtZS5ib2R5U21hbGwKICAgICAgICAgICAgICAgID8uY29weVdpdGgoY29sb3I6IENvbG9ycy5ncmV5KSwKICAgICAgICAgICksCiAgICAgICAgICBjb25zdCBTaXplZEJveChoZWlnaHQ6IDEyKSwKICAgICAgICAgIFRleHRGaWVsZCgKICAgICAgICAgICAgY29udHJvbGxlcjogX2N0cmwsCiAgICAgICAgICAgIGF1dG9mb2N1czogdHJ1ZSwKICAgICAgICAgICAgZGVjb3JhdGlvbjogY29uc3QgSW5wdXREZWNvcmF0aW9uKAogICAgICAgICAgICAgIGxhYmVsVGV4dDogJ+WAvOePreS6uuWnk+WQjScsCiAgICAgICAgICAgICAgaGludFRleHQ6ICfovpPlhaXlp5PlkI3vvIzmiJbku47kuIvpnaLlkI3ljZXngrnpgIknLAogICAgICAgICAgICAgIGJvcmRlcjogT3V0bGluZUlucHV0Qm9yZGVyKCksCiAgICAgICAgICAgICksCiAgICAgICAgICAgIG9uU3VibWl0dGVkOiAoXykgPT4gTmF2aWdhdG9yLnBvcChjb250ZXh0LCBfY3RybC50ZXh0LnRyaW0oKSksCiAgICAgICAgICApLAogICAgICAgICAgaWYgKHdpZGdldC5wZW9wbGUuaXNOb3RFbXB0eSkgLi4uWwogICAgICAgICAgICBjb25zdCBTaXplZEJveChoZWlnaHQ6IDEyKSwKICAgICAgICAgICAgY29uc3QgVGV4dCgn5Lq65ZGY77yI5q2j5byPICsg6L2u5pu/77yJJywgc3R5bGU6IFRleHRTdHlsZShjb2xvcjogQ29sb3JzLmdyZXkpKSwKICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3goaGVpZ2h0OiA2KSwKICAgICAgICAgICAgV3JhcCgKICAgICAgICAgICAgICBzcGFjaW5nOiA4LAogICAgICAgICAgICAgIGNoaWxkcmVuOiB3aWRnZXQucGVvcGxlCiAgICAgICAgICAgICAgICAgIC5tYXAoCiAgICAgICAgICAgICAgICAgICAgKG4pID0+IEFjdGlvbkNoaXAoCiAgICAgICAgICAgICAgICAgICAgICBsYWJlbDogVGV4dChuKSwKICAgICAgICAgICAgICAgICAgICAgIG9uUHJlc3NlZDogKCkgPT4gTmF2aWdhdG9yLnBvcChjb250ZXh0LCBuKSwKICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICAgIC50b0xpc3QoKSwKICAgICAgICAgICAgKSwKICAgICAgICAgIF0sCiAgICAgICAgICBjb25zdCBTaXplZEJveChoZWlnaHQ6IDE2KSwKICAgICAgICAgIFJvdygKICAgICAgICAgICAgY2hpbGRyZW46IFsKICAgICAgICAgICAgICBpZiAod2lkZ2V0Lmhhc092ZXJyaWRlKQogICAgICAgICAgICAgICAgRXhwYW5kZWQoCiAgICAgICAgICAgICAgICAgIGNoaWxkOiBPdXRsaW5lZEJ1dHRvbigKICAgICAgICAgICAgICAgICAgICBvblByZXNzZWQ6ICgpID0+IE5hdmlnYXRvci5wb3AoY29udGV4dCwgJycpLCAvLyDmgaLlpI3oh6rliqgKICAgICAgICAgICAgICAgICAgICBjaGlsZDogY29uc3QgVGV4dCgn5oGi5aSN6Ieq5YqoJyksCiAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgIGlmICh3aWRnZXQuaGFzT3ZlcnJpZGUpIGNvbnN0IFNpemVkQm94KHdpZHRoOiA4KSwKICAgICAgICAgICAgICBFeHBhbmRlZCgKICAgICAgICAgICAgICAgIGNoaWxkOiBUZXh0QnV0dG9uKAogICAgICAgICAgICAgICAgICBvblByZXNzZWQ6ICgpID0+IE5hdmlnYXRvci5wb3AoY29udGV4dCksCiAgICAgICAgICAgICAgICAgIGNoaWxkOiBjb25zdCBUZXh0KCflj5bmtognKSwKICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICBjb25zdCBTaXplZEJveCh3aWR0aDogOCksCiAgICAgICAgICAgICAgRXhwYW5kZWQoCiAgICAgICAgICAgICAgICBjaGlsZDogRmlsbGVkQnV0dG9uKAogICAgICAgICAgICAgICAgICBvblByZXNzZWQ6ICgpID0+IE5hdmlnYXRvci5wb3AoY29udGV4dCwgX2N0cmwudGV4dC50cmltKCkpLAogICAgICAgICAgICAgICAgICBjaGlsZDogY29uc3QgVGV4dCgn5L+d5a2YJyksCiAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICksCiAgICAgICAgICAgIF0sCiAgICAgICAgICApLAogICAgICAgIF0sCiAgICAgICksCiAgICApOwogIH0KfQo=
+import 'package:flutter/material.dart';
+
+/// 手动覆盖弹层（微调某一段的值班人）。
+/// 返回：姓名字符串 = 覆盖；空串 = 恢复自动；null = 取消。
+Future<String?> showPersonSheet(
+  BuildContext context, {
+  required String title,
+  required List<String> people,
+  required bool hasOverride,
+  String initial = '',
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _PersonSheet(
+      title: title,
+      people: people,
+      hasOverride: hasOverride,
+      initial: initial,
+    ),
+  );
+}
+
+class _PersonSheet extends StatefulWidget {
+  final String title;
+  final List<String> people;
+  final bool hasOverride;
+  final String initial;
+
+  const _PersonSheet({
+    required this.title,
+    required this.people,
+    required this.hasOverride,
+    required this.initial,
+  });
+
+  @override
+  State<_PersonSheet> createState() => _PersonSheetState();
+}
+
+class _PersonSheetState extends State<_PersonSheet> {
+  late final TextEditingController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(
+      text: widget.hasOverride ? widget.initial : '',
+    ); // 自动结果不预填，避免误以为手改过
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '手动覆盖 · ${widget.title}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '改这一段的人；「恢复自动」可回到名单轮换结果。',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Colors.grey),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _ctrl,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: '值班人姓名',
+              hintText: '输入姓名，或从下面名单点选',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (_) => Navigator.pop(context, _ctrl.text.trim()),
+          ),
+          if (widget.people.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Text('人员（正式 + 轮替）', style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: widget.people
+                  .map(
+                    (n) => ActionChip(
+                      label: Text(n),
+                      onPressed: () => Navigator.pop(context, n),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (widget.hasOverride)
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context, ''), // 恢复自动
+                    child: const Text('恢复自动'),
+                  ),
+                ),
+              if (widget.hasOverride) const SizedBox(width: 8),
+              Expanded(
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('取消'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context, _ctrl.text.trim()),
+                  child: const Text('保存'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

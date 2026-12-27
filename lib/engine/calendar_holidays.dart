@@ -1,1 +1,171 @@
-Ly8vIOiKguWBh+aXpSAvIOaUvuWBhyDkuI4g6LCD5LyR5LiK54+t5pel5pyf6ZuG77yM5Lqk57uZIFNjaGVkdWxlRW5naW5lIOWIpOWumuaXpeacn+exu+Wei+OAggovLy8KLy8vIOOAkOW3suehruiupOOAkeS4jeWGjeivu+WPluaJi+acuuezu+e7n+aXpeWOhuOAgeS4jeeUs+ivt+aXpeWOhuadg+mZkO+8mwovLy8g6IqC5YGH5pel5LyY5YWI5LuO572R5LiK6I635Y+W77yI5Zu95Yqh6Zmi5Yqe5YWs5Y6F5pS+5YGH5a6J5o6S77yMaG9saWRheS1jbiDmlbDmja7mupDvvInvvIwKLy8vIOaWree9keaIluivt+axguWksei0peaXtuS9v+eUqOS4i+aWueWGhee9riAyMDI24oCTMjAyNyDlrpjmlrnmlbDmja7lhZzlupXjgIIKY2xhc3MgQ2FsZW5kYXJIb2xpZGF5cyB7CiAgLy8vICd5eXl5LU1NLWRkJyAtPiDoioLlgYfml6XlkI3np7AKICBmaW5hbCBNYXA8U3RyaW5nLCBTdHJpbmc+IG9mZkRheXM7CgogIC8vLyDosIPkvJHkuIrnj63ml6XvvIjmjInlt6XkvZzml6XmjpIgMyDmrrXvvIkKICBmaW5hbCBTZXQ8U3RyaW5nPiBtYWtlVXBEYXlzOwoKICAvLy8g5piv5ZCm6Iez5bCR5pyJ5LiA5Liq5bm05Lu95oiQ5Yqf6IGU572R6I635Y+WCiAgZmluYWwgYm9vbCBvbmxpbmU7CgogIENhbGVuZGFySG9saWRheXMoewogICAgTWFwPFN0cmluZywgU3RyaW5nPj8gb2ZmRGF5cywKICAgIFNldDxTdHJpbmc+PyBtYWtlVXBEYXlzLAogICAgdGhpcy5vbmxpbmUgPSBmYWxzZSwKICB9KSA6IG9mZkRheXMgPSBvZmZEYXlzID8/IDxTdHJpbmcsIFN0cmluZz57fSwKICAgICAgIG1ha2VVcERheXMgPSBtYWtlVXBEYXlzID8/IDxTdHJpbmc+e307CgogIGJvb2wgaXNIb2xpZGF5KFN0cmluZyBkYXlLZXkpID0+IG9mZkRheXMuY29udGFpbnNLZXkoZGF5S2V5KTsKICBib29sIGlzTWFrZVVwRGF5KFN0cmluZyBkYXlLZXkpID0+IG1ha2VVcERheXMuY29udGFpbnMoZGF5S2V5KTsKICBTdHJpbmc/IGhvbGlkYXlOYW1lKFN0cmluZyBkYXlLZXkpID0+IG9mZkRheXNbZGF5S2V5XTsKICBpbnQgZ2V0IGhvbGlkYXlDb3VudCA9PiBvZmZEYXlzLmxlbmd0aDsKICBpbnQgZ2V0IG1ha2VVcENvdW50ID0+IG1ha2VVcERheXMubGVuZ3RoOwoKICAvLy8g5YaF572u5a6Y5pa56IqC5YGH5pel5pWw5o2u77yIMjAyNiAvIDIwMjfvvInvvIznlKjkuo7mlq3nvZHlhZzlupXjgIIKICAvLy8g5p2l5rqQ77ya5Zu95Yqh6Zmi5Yqe5YWs5Y6F5pS+5YGH5a6J5o6S77yITmF0ZVNjYXJsZXQvaG9saWRheS1jbu+8ieOAggogIHN0YXRpYyBjb25zdCBNYXA8aW50LCBNYXA8U3RyaW5nLCBMaXN0PFN0cmluZz4+PiBfYnVpbHRpbkJ5WWVhciA9IHsKICAgIDIwMjY6IHsKICAgICAgJ29mZic6IFsKICAgICAgICAn5YWD5pemOjIwMjYtMDEtMDEnLAogICAgICAgICflhYPml6Y6MjAyNi0wMS0wMicsCiAgICAgICAgJ+WFg+aXpjoyMDI2LTAxLTAzJywKICAgICAgICAn5pil6IqCOjIwMjYtMDItMTUnLAogICAgICAgICfmmKXoioI6MjAyNi0wMi0xNicsCiAgICAgICAgJ+aYpeiKgjoyMDI2LTAyLTE3JywKICAgICAgICAn5pil6IqCOjIwMjYtMDItMTgnLAogICAgICAgICfmmKXoioI6MjAyNi0wMi0xOScsCiAgICAgICAgJ+aYpeiKgjoyMDI2LTAyLTIwJywKICAgICAgICAn5pil6IqCOjIwMjYtMDItMjEnLAogICAgICAgICfmmKXoioI6MjAyNi0wMi0yMicsCiAgICAgICAgJ+aYpeiKgjoyMDI2LTAyLTIzJywKICAgICAgICAn5riF5piO6IqCOjIwMjYtMDQtMDQnLAogICAgICAgICfmuIXmmI7oioI6MjAyNi0wNC0wNScsCiAgICAgICAgJ+a4heaYjuiKgjoyMDI2LTA0LTA2JywKICAgICAgICAn5Yqz5Yqo6IqCOjIwMjYtMDUtMDEnLAogICAgICAgICflirPliqjoioI6MjAyNi0wNS0wMicsCiAgICAgICAgJ+WKs+WKqOiKgjoyMDI2LTA1LTAzJywKICAgICAgICAn5Yqz5Yqo6IqCOjIwMjYtMDUtMDQnLAogICAgICAgICflirPliqjoioI6MjAyNi0wNS0wNScsCiAgICAgICAgJ+err+WNiOiKgjoyMDI2LTA2LTE5JywKICAgICAgICAn56uv5Y2I6IqCOjIwMjYtMDYtMjAnLAogICAgICAgICfnq6/ljYjoioI6MjAyNi0wNi0yMScsCiAgICAgICAgJ+S4reeni+iKgjoyMDI2LTA5LTI1JywKICAgICAgICAn5Lit56eL6IqCOjIwMjYtMDktMjYnLAogICAgICAgICfkuK3np4voioI6MjAyNi0wOS0yNycsCiAgICAgICAgJ+WbveW6huiKgjoyMDI2LTEwLTAxJywKICAgICAgICAn5Zu95bqG6IqCOjIwMjYtMTAtMDInLAogICAgICAgICflm73luoboioI6MjAyNi0xMC0wMycsCiAgICAgICAgJ+WbveW6huiKgjoyMDI2LTEwLTA0JywKICAgICAgICAn5Zu95bqG6IqCOjIwMjYtMTAtMDUnLAogICAgICAgICflm73luoboioI6MjAyNi0xMC0wNicsCiAgICAgICAgJ+WbveW6huiKgjoyMDI2LTEwLTA3JywKICAgICAgXSwKICAgICAgJ21ha2VVcCc6IFsKICAgICAgICAnMjAyNi0wMS0wNCcsCiAgICAgICAgJzIwMjYtMDItMTQnLAogICAgICAgICcyMDI2LTAyLTI4JywKICAgICAgICAnMjAyNi0wNS0wOScsCiAgICAgICAgJzIwMjYtMDktMjAnLAogICAgICAgICcyMDI2LTEwLTEwJywKICAgICAgXSwKICAgIH0sCiAgICAyMDI3OiB7CiAgICAgICdvZmYnOiBbCiAgICAgICAgJ+WFg+aXpjoyMDI3LTAxLTAxJywKICAgICAgICAn5YWD5pemOjIwMjctMDEtMDInLAogICAgICAgICflhYPml6Y6MjAyNy0wMS0wMycsCiAgICAgICAgJ+aYpeiKgjoyMDI3LTAyLTA1JywKICAgICAgICAn5pil6IqCOjIwMjctMDItMDYnLAogICAgICAgICfmmKXoioI6MjAyNy0wMi0wNycsCiAgICAgICAgJ+aYpeiKgjoyMDI3LTAyLTA4JywKICAgICAgICAn5pil6IqCOjIwMjctMDItMDknLAogICAgICAgICfmmKXoioI6MjAyNy0wMi0xMCcsCiAgICAgICAgJ+aYpeiKgjoyMDI3LTAyLTExJywKICAgICAgICAn5pil6IqCOjIwMjctMDItMTInLAogICAgICAgICfmmKXoioI6MjAyNy0wMi0xMycsCiAgICAgICAgJ+a4heaYjuiKgjoyMDI3LTA0LTAzJywKICAgICAgICAn5riF5piO6IqCOjIwMjctMDQtMDQnLAogICAgICAgICfmuIXmmI7oioI6MjAyNy0wNC0wNScsCiAgICAgICAgJ+WKs+WKqOiKgjoyMDI3LTA1LTAxJywKICAgICAgICAn5Yqz5Yqo6IqCOjIwMjctMDUtMDInLAogICAgICAgICflirPliqjoioI6MjAyNy0wNS0wMycsCiAgICAgICAgJ+WKs+WKqOiKgjoyMDI3LTA1LTA0JywKICAgICAgICAn5Yqz5Yqo6IqCOjIwMjctMDUtMDUnLAogICAgICAgICfnq6/ljYjoioI6MjAyNy0wNi0wOScsCiAgICAgICAgJ+S4reeni+iKgjoyMDI3LTA5LTE1JywKICAgICAgICAn5Zu95bqG6IqCOjIwMjctMTAtMDEnLAogICAgICAgICflm73luoboioI6MjAyNy0xMC0wMicsCiAgICAgICAgJ+WbveW6huiKgjoyMDI3LTEwLTAzJywKICAgICAgICAn5Zu95bqG6IqCOjIwMjctMTAtMDQnLAogICAgICAgICflm73luoboioI6MjAyNy0xMC0wNScsCiAgICAgICAgJ+WbveW6huiKgjoyMDI3LTEwLTA2JywKICAgICAgICAn5Zu95bqG6IqCOjIwMjctMTAtMDcnLAogICAgICBdLAogICAgICAnbWFrZVVwJzogWwogICAgICAgICcyMDI3LTAxLTMxJywKICAgICAgICAnMjAyNy0wMi0xNCcsCiAgICAgICAgJzIwMjctMDUtMDgnLAogICAgICAgICcyMDI3LTA5LTI2JywKICAgICAgICAnMjAyNy0xMC0wOScsCiAgICAgIF0sCiAgICB9LAogIH07CgogIC8vLyDlhoXnva7osIPkvJHkuIrnj63ml6XvvIjkuI7mqKHmi5/lmajkv53mjIHkuIDoh7TvvIkKICBzdGF0aWMgY29uc3QgTGlzdDxTdHJpbmc+IGJ1aWx0aW5NYWtlVXBEYXlzID0gWwogICAgJzIwMjYtMDEtMDQnLAogICAgJzIwMjYtMDItMTQnLAogICAgJzIwMjYtMDItMjgnLAogICAgJzIwMjYtMDUtMDknLAogICAgJzIwMjYtMDktMjAnLAogICAgJzIwMjYtMTAtMTAnLAogICAgJzIwMjctMDEtMzEnLAogICAgJzIwMjctMDItMTQnLAogICAgJzIwMjctMDUtMDgnLAogICAgJzIwMjctMDktMjYnLAogICAgJzIwMjctMTAtMDknLAogIF07CgogIC8vLyDov5Tlm57lhoXnva7lhajph4/oioLlgYfml6XvvIgyMDI2ICsgMjAyN++8ie+8jOeUqOS6juemu+e6v+WFnOW6leOAggogIGZhY3RvcnkgQ2FsZW5kYXJIb2xpZGF5cy5idWlsdGluKCkgewogICAgZmluYWwgb2ZmID0gPFN0cmluZywgU3RyaW5nPnt9OwogICAgZmluYWwgbWFrZVVwID0gPFN0cmluZz57fTsKICAgIF9idWlsdGluQnlZZWFyLmZvckVhY2goKF8sIGRhdGEpIHsKICAgICAgZm9yIChmaW5hbCBpdGVtIGluIGRhdGFbJ29mZiddID8/IDxTdHJpbmc+W10pIHsKICAgICAgICBmaW5hbCBpID0gaXRlbS5pbmRleE9mKCc6Jyk7CiAgICAgICAgaWYgKGkgPiAwKSBvZmZbaXRlbS5zdWJzdHJpbmcoaSArIDEpXSA9IGl0ZW0uc3Vic3RyaW5nKDAsIGkpOwogICAgICB9CiAgICAgIG1ha2VVcC5hZGRBbGwoZGF0YVsnbWFrZVVwJ10gPz8gPFN0cmluZz5bXSk7CiAgICB9KTsKICAgIHJldHVybiBDYWxlbmRhckhvbGlkYXlzKG9mZkRheXM6IG9mZiwgbWFrZVVwRGF5czogbWFrZVVwKTsKICB9CgogIC8vLyDkv53nlZnlhbzlrrnvvJrooaXpvZDmn5DkuIDlubTlhoXnva7osIPkvJHkuIrnj63ml6UKICBDYWxlbmRhckhvbGlkYXlzIHdpdGhCdWlsdGluTWFrZVVwKGludCB5ZWFyKSB7CiAgICBmaW5hbCBtID0gU2V0PFN0cmluZz4uZnJvbShtYWtlVXBEYXlzKTsKICAgIGZvciAoZmluYWwgayBpbiBidWlsdGluTWFrZVVwRGF5cykgewogICAgICBpZiAoay5zdGFydHNXaXRoKCckeWVhci0nKSkgbS5hZGQoayk7CiAgICB9CiAgICByZXR1cm4gQ2FsZW5kYXJIb2xpZGF5cyhvZmZEYXlzOiBvZmZEYXlzLCBtYWtlVXBEYXlzOiBtLCBvbmxpbmU6IG9ubGluZSk7CiAgfQoKICAvLy8g55So5p+Q5LiA5bm05Zyo57q/5pWw5o2u5pu/5o2i5YaF572u5pWw5o2u77yI5oyJ5bm05Lu95pW05bm06KaG55uW77yM6YG/5YWN5pen57yT5a2Y5q6L55WZ77yJCiAgQ2FsZW5kYXJIb2xpZGF5cyB3aXRoWWVhcigKICAgIGludCB5ZWFyLAogICAgTWFwPFN0cmluZywgU3RyaW5nPiBvZmYsCiAgICBMaXN0PFN0cmluZz4gbWFrZVVwLAogICkgewogICAgZmluYWwgbyA9IE1hcDxTdHJpbmcsIFN0cmluZz4uZnJvbShvZmZEYXlzKTsKICAgIGZpbmFsIG0gPSBTZXQ8U3RyaW5nPi5mcm9tKG1ha2VVcERheXMpOwogICAgby5yZW1vdmVXaGVyZSgoaywgXykgPT4gay5zdGFydHNXaXRoKCckeWVhci0nKSk7CiAgICBtLnJlbW92ZVdoZXJlKChrKSA9PiBrLnN0YXJ0c1dpdGgoJyR5ZWFyLScpKTsKICAgIG8uYWRkQWxsKG9mZik7CiAgICBtLmFkZEFsbChtYWtlVXApOwogICAgcmV0dXJuIENhbGVuZGFySG9saWRheXMob2ZmRGF5czogbywgbWFrZVVwRGF5czogbSwgb25saW5lOiB0cnVlKTsKICB9Cn0K
+/// 节假日 / 放假 与 调休上班日期集，交给 ScheduleEngine 判定日期类型。
+///
+/// 【已确认】不再读取手机系统日历、不申请日历权限；
+/// 节假日优先从网上获取（国务院办公厅放假安排，holiday-cn 数据源），
+/// 断网或请求失败时使用下方内置 2026–2027 官方数据兜底。
+class CalendarHolidays {
+  /// 'yyyy-MM-dd' -> 节假日名称
+  final Map<String, String> offDays;
+
+  /// 调休上班日（按工作日排 3 段）
+  final Set<String> makeUpDays;
+
+  /// 是否至少有一个年份成功联网获取
+  final bool online;
+
+  CalendarHolidays({
+    Map<String, String>? offDays,
+    Set<String>? makeUpDays,
+    this.online = false,
+  }) : offDays = offDays ?? <String, String>{},
+       makeUpDays = makeUpDays ?? <String>{};
+
+  bool isHoliday(String dayKey) => offDays.containsKey(dayKey);
+  bool isMakeUpDay(String dayKey) => makeUpDays.contains(dayKey);
+  String? holidayName(String dayKey) => offDays[dayKey];
+  int get holidayCount => offDays.length;
+  int get makeUpCount => makeUpDays.length;
+
+  /// 内置官方节假日数据（2026 / 2027），用于断网兜底。
+  /// 来源：国务院办公厅放假安排（NateScarlet/holiday-cn）。
+  static const Map<int, Map<String, List<String>>> _builtinByYear = {
+    2026: {
+      'off': [
+        '元旦:2026-01-01',
+        '元旦:2026-01-02',
+        '元旦:2026-01-03',
+        '春节:2026-02-15',
+        '春节:2026-02-16',
+        '春节:2026-02-17',
+        '春节:2026-02-18',
+        '春节:2026-02-19',
+        '春节:2026-02-20',
+        '春节:2026-02-21',
+        '春节:2026-02-22',
+        '春节:2026-02-23',
+        '清明节:2026-04-04',
+        '清明节:2026-04-05',
+        '清明节:2026-04-06',
+        '劳动节:2026-05-01',
+        '劳动节:2026-05-02',
+        '劳动节:2026-05-03',
+        '劳动节:2026-05-04',
+        '劳动节:2026-05-05',
+        '端午节:2026-06-19',
+        '端午节:2026-06-20',
+        '端午节:2026-06-21',
+        '中秋节:2026-09-25',
+        '中秋节:2026-09-26',
+        '中秋节:2026-09-27',
+        '国庆节:2026-10-01',
+        '国庆节:2026-10-02',
+        '国庆节:2026-10-03',
+        '国庆节:2026-10-04',
+        '国庆节:2026-10-05',
+        '国庆节:2026-10-06',
+        '国庆节:2026-10-07',
+      ],
+      'makeUp': [
+        '2026-01-04',
+        '2026-02-14',
+        '2026-02-28',
+        '2026-05-09',
+        '2026-09-20',
+        '2026-10-10',
+      ],
+    },
+    2027: {
+      'off': [
+        '元旦:2027-01-01',
+        '元旦:2027-01-02',
+        '元旦:2027-01-03',
+        '春节:2027-02-05',
+        '春节:2027-02-06',
+        '春节:2027-02-07',
+        '春节:2027-02-08',
+        '春节:2027-02-09',
+        '春节:2027-02-10',
+        '春节:2027-02-11',
+        '春节:2027-02-12',
+        '春节:2027-02-13',
+        '清明节:2027-04-03',
+        '清明节:2027-04-04',
+        '清明节:2027-04-05',
+        '劳动节:2027-05-01',
+        '劳动节:2027-05-02',
+        '劳动节:2027-05-03',
+        '劳动节:2027-05-04',
+        '劳动节:2027-05-05',
+        '端午节:2027-06-09',
+        '中秋节:2027-09-15',
+        '国庆节:2027-10-01',
+        '国庆节:2027-10-02',
+        '国庆节:2027-10-03',
+        '国庆节:2027-10-04',
+        '国庆节:2027-10-05',
+        '国庆节:2027-10-06',
+        '国庆节:2027-10-07',
+      ],
+      'makeUp': [
+        '2027-01-31',
+        '2027-02-14',
+        '2027-05-08',
+        '2027-09-26',
+        '2027-10-09',
+      ],
+    },
+  };
+
+  /// 内置调休上班日（与模拟器保持一致）
+  static const List<String> builtinMakeUpDays = [
+    '2026-01-04',
+    '2026-02-14',
+    '2026-02-28',
+    '2026-05-09',
+    '2026-09-20',
+    '2026-10-10',
+    '2027-01-31',
+    '2027-02-14',
+    '2027-05-08',
+    '2027-09-26',
+    '2027-10-09',
+  ];
+
+  /// 返回内置全量节假日（2026 + 2027），用于离线兜底。
+  factory CalendarHolidays.builtin() {
+    final off = <String, String>{};
+    final makeUp = <String>{};
+    _builtinByYear.forEach((_, data) {
+      for (final item in data['off'] ?? <String>[]) {
+        final i = item.indexOf(':');
+        if (i > 0) off[item.substring(i + 1)] = item.substring(0, i);
+      }
+      makeUp.addAll(data['makeUp'] ?? <String>[]);
+    });
+    return CalendarHolidays(offDays: off, makeUpDays: makeUp);
+  }
+
+  /// 保留兼容：补齐某一年内置调休上班日
+  CalendarHolidays withBuiltinMakeUp(int year) {
+    final m = Set<String>.from(makeUpDays);
+    for (final k in builtinMakeUpDays) {
+      if (k.startsWith('$year-')) m.add(k);
+    }
+    return CalendarHolidays(offDays: offDays, makeUpDays: m, online: online);
+  }
+
+  /// 用某一年在线数据替换内置数据（按年份整年覆盖，避免旧缓存残留）
+  CalendarHolidays withYear(
+    int year,
+    Map<String, String> off,
+    List<String> makeUp,
+  ) {
+    final o = Map<String, String>.from(offDays);
+    final m = Set<String>.from(makeUpDays);
+    o.removeWhere((k, _) => k.startsWith('$year-'));
+    m.removeWhere((k) => k.startsWith('$year-'));
+    o.addAll(off);
+    m.addAll(makeUp);
+    return CalendarHolidays(offDays: o, makeUpDays: m, online: true);
+  }
+}

@@ -1,1 +1,106 @@
-aW1wb3J0ICcuLi9lbmdpbmUvYXV0b19zY2hlZHVsZXIuZGFydCc7CmltcG9ydCAnLi4vZW5naW5lL2NhbGVuZGFyX2hvbGlkYXlzLmRhcnQnOwppbXBvcnQgJy4uL2VuZ2luZS9zY2hlZHVsZV9lbmdpbmUuZGFydCc7CmltcG9ydCAnLi4vbW9kZWxzL2R1dHlfc2xvdC5kYXJ0JzsKaW1wb3J0ICcuLi9tb2RlbHMvcm90YXRvcl9jb25maWcuZGFydCc7CmltcG9ydCAnLi4vc3RvcmUvbG9jYWxfc3RvcmUuZGFydCc7CmltcG9ydCAnaG9saWRheV9mZXRjaGVyLmRhcnQnOwoKLy8vIOS4gOasoeaOkuePree7k+aenO+8muePreasoemqqOaetiArIOW3suWIhumFjeeahOWAvOePreS6uiArIOW9k+WJjemFjee9ru+8iOS+m+mhtemdoi/lgLznj63otLnlvLnlsYLlpI3nlKjvvInjgIIKY2xhc3MgU2NoZWR1bGVCdW5kbGUgewogIGZpbmFsIExpc3Q8RHV0eVNsb3Q+IHNsb3RzOwogIGZpbmFsIExpc3Q8U3RyaW5nPiBwZW9wbGU7CiAgZmluYWwgTGlzdDxTdHJpbmc+IHJvdGF0aW5nOwogIGZpbmFsIExpc3Q8Um90YXRvckNvbmZpZz4gcm90YXRpbmdDb25maWdzOwogIGZpbmFsIE1hcDxTdHJpbmcsIFN0cmluZz4gb3ZlcnJpZGVzOwogIGZpbmFsIENhbGVuZGFySG9saWRheXMgaG9saWRheXM7CgogIFNjaGVkdWxlQnVuZGxlKHsKICAgIHJlcXVpcmVkIHRoaXMuc2xvdHMsCiAgICByZXF1aXJlZCB0aGlzLnBlb3BsZSwKICAgIHJlcXVpcmVkIHRoaXMucm90YXRpbmcsCiAgICByZXF1aXJlZCB0aGlzLnJvdGF0aW5nQ29uZmlncywKICAgIHJlcXVpcmVkIHRoaXMub3ZlcnJpZGVzLAogICAgcmVxdWlyZWQgdGhpcy5ob2xpZGF5cywKICB9KTsKCiAgLy8vIOaJi+WKqOimhuebluWPr+mAieeahOWnk+WQje+8muato+W8j+S6uuWRmCArIOi9ruabv+S6uuWRmO+8iOWOu+mHje+8iQogIExpc3Q8U3RyaW5nPiBnZXQgcGlja05hbWVzIHsKICAgIGZpbmFsIG91dCA9IDxTdHJpbmc+Wy4uLnBlb3BsZV07CiAgICBmb3IgKGZpbmFsIHIgaW4gcm90YXRpbmcpIHsKICAgICAgaWYgKCFvdXQuY29udGFpbnMocikpIG91dC5hZGQocik7CiAgICB9CiAgICByZXR1cm4gb3V0OwogIH0KCiAgYm9vbCBnZXQgaGFzQWN0aXZlUm90YXRpbmcgewogICAgaWYgKHJvdGF0aW5nLmlzRW1wdHkpIHJldHVybiBmYWxzZTsKICAgIGZvciAodmFyIGkgPSAwOyBpIDwgcm90YXRpbmdDb25maWdzLmxlbmd0aCAmJiBpIDwgcm90YXRpbmcubGVuZ3RoOyBpKyspIHsKICAgICAgaWYgKHJvdGF0aW5nQ29uZmlnc1tpXS5lbmFibGVkKSByZXR1cm4gdHJ1ZTsKICAgIH0KICAgIHJldHVybiBmYWxzZTsKICB9Cn0KCi8vLyDnu5/kuIDmjpLnj63lhaXlj6PvvJrku47jgIzku4rlpKnjgI3otbfov57nu63mjpLliLDmjIflrprml6XmnJ/vvIzkv53or4Hot6jmnIjpobrluo/lu7bnu63jgIHova7mm7/ml6Xot6jmnIjov57nu63jgIIKLy8vIOS7iuWkqeS5i+WJjeeVmeepuuOAgeS4jeWNoOi9ruaNouW6j+WPt++8m+iKguWBh+aXpSAvIOiwg+S8keS7jue9keS4iuiOt+WPluW5tue8k+WtmO+8jOS4jeivu+WPluaJi+acuuaXpeWOhuOAggpjbGFzcyBTY2hlZHVsZVNlcnZpY2UgewogIGZpbmFsIExvY2FsU3RvcmUgX3N0b3JlOwogIGZpbmFsIEhvbGlkYXlGZXRjaGVyIF9mZXRjaGVyOwogIENhbGVuZGFySG9saWRheXM/IF9ob2xpZGF5Q2FjaGU7CgogIFNjaGVkdWxlU2VydmljZSh7TG9jYWxTdG9yZT8gc3RvcmUsIEhvbGlkYXlGZXRjaGVyPyBmZXRjaGVyfSkKICAgIDogX3N0b3JlID0gc3RvcmUgPz8gTG9jYWxTdG9yZSgpLAogICAgICBfZmV0Y2hlciA9IGZldGNoZXIgPz8gSG9saWRheUZldGNoZXIoKTsKCiAgLy8vIOa4heepuuWGheWtmOe8k+WtmAogIHZvaWQgY2xlYXJDYWNoZSgpID0+IF9ob2xpZGF5Q2FjaGUgPSBudWxsOwoKICAvLy8g5by65Yi25LuO572R5LiK5Yi35paw6IqC5YGH5pel5a6J5o6SCiAgRnV0dXJlPENhbGVuZGFySG9saWRheXM+IHJlZnJlc2hIb2xpZGF5cygpIGFzeW5jIHsKICAgIGZpbmFsIGggPSBhd2FpdCBfZmV0Y2hlci5sb2FkKGZvcmNlOiB0cnVlKTsKICAgIF9ob2xpZGF5Q2FjaGUgPSBoOwogICAgcmV0dXJuIGg7CiAgfQoKICBGdXR1cmU8Q2FsZW5kYXJIb2xpZGF5cz4gX2xvYWRIb2xpZGF5cygpIGFzeW5jIHsKICAgIGlmIChfaG9saWRheUNhY2hlICE9IG51bGwpIHJldHVybiBfaG9saWRheUNhY2hlITsKICAgIGZpbmFsIGggPSBhd2FpdCBfZmV0Y2hlci5sb2FkKCk7CiAgICBfaG9saWRheUNhY2hlID0gaDsKICAgIHJldHVybiBoOwogIH0KCiAgRnV0dXJlPFNjaGVkdWxlQnVuZGxlPiBmcm9tVG9kYXlUbyhEYXRlVGltZSBlbmREYXkpIGFzeW5jIHsKICAgIGZpbmFsIG5vdyA9IERhdGVUaW1lLm5vdygpOwogICAgZmluYWwgdG9kYXkgPSBEYXRlVGltZShub3cueWVhciwgbm93Lm1vbnRoLCBub3cuZGF5KTsKICAgIGZpbmFsIGVuZCA9IGVuZERheS5pc0JlZm9yZSh0b2RheSkgPyB0b2RheSA6IGVuZERheTsKCiAgICBmaW5hbCBwZW9wbGUgPSBhd2FpdCBfc3RvcmUubG9hZFBlb3BsZSgpOwogICAgZmluYWwgcm90YXRpbmcgPSBhd2FpdCBfc3RvcmUubG9hZFJvdGF0aW5nUGVvcGxlKCk7CiAgICBmaW5hbCByb3RhdGluZ0NvbmZpZ3MgPSBhd2FpdCBfc3RvcmUubG9hZFJvdGF0aW5nQ29uZmlncygpOwogICAgZmluYWwgY3ljbGVEYXlzID0gYXdhaXQgX3N0b3JlLmxvYWRDeWNsZURheXMoKTsKICAgIGZpbmFsIG92ZXJyaWRlcyA9IGF3YWl0IF9zdG9yZS5sb2FkT3ZlcnJpZGVzKCk7CiAgICBmaW5hbCBob2xpZGF5cyA9IGF3YWl0IF9sb2FkSG9saWRheXMoKTsKCiAgICBmaW5hbCBlbmdpbmUgPSBTY2hlZHVsZUVuZ2luZShob2xpZGF5czogaG9saWRheXMpOwogICAgZmluYWwgc2xvdHMgPSBlbmdpbmUucmFuZ2UodG9kYXksIGVuZCk7CiAgICBBdXRvU2NoZWR1bGVyLmFzc2lnbigKICAgICAgc2xvdHMsCiAgICAgIHBlb3BsZTogcGVvcGxlLAogICAgICBvdmVycmlkZXM6IG92ZXJyaWRlcywKICAgICAgZnJvbURhdGU6IHRvZGF5LAogICAgICByb3RhdGluZ1Blb3BsZTogcm90YXRpbmcsCiAgICAgIHJvdGF0aW5nQ29uZmlnczogcm90YXRpbmdDb25maWdzLAogICAgICByb3RhdGVDeWNsZURheXM6IGN5Y2xlRGF5cywKICAgICk7CgogICAgcmV0dXJuIFNjaGVkdWxlQnVuZGxlKAogICAgICBzbG90czogc2xvdHMsCiAgICAgIHBlb3BsZTogcGVvcGxlLAogICAgICByb3RhdGluZzogcm90YXRpbmcsCiAgICAgIHJvdGF0aW5nQ29uZmlnczogcm90YXRpbmdDb25maWdzLAogICAgICBvdmVycmlkZXM6IG92ZXJyaWRlcywKICAgICAgaG9saWRheXM6IGhvbGlkYXlzLAogICAgKTsKICB9Cn0K
+import '../engine/auto_scheduler.dart';
+import '../engine/calendar_holidays.dart';
+import '../engine/schedule_engine.dart';
+import '../models/duty_slot.dart';
+import '../models/rotator_config.dart';
+import '../store/local_store.dart';
+import 'holiday_fetcher.dart';
+
+/// 一次排班结果：班次骨架 + 已分配的值班人 + 当前配置（供页面/值班费弹层复用）。
+class ScheduleBundle {
+  final List<DutySlot> slots;
+  final List<String> people;
+  final List<String> rotating;
+  final List<RotatorConfig> rotatingConfigs;
+  final Map<String, String> overrides;
+  final CalendarHolidays holidays;
+
+  ScheduleBundle({
+    required this.slots,
+    required this.people,
+    required this.rotating,
+    required this.rotatingConfigs,
+    required this.overrides,
+    required this.holidays,
+  });
+
+  /// 手动覆盖可选的姓名：正式人员 + 轮替人员（去重）
+  List<String> get pickNames {
+    final out = <String>[...people];
+    for (final r in rotating) {
+      if (!out.contains(r)) out.add(r);
+    }
+    return out;
+  }
+
+  bool get hasActiveRotating {
+    if (rotating.isEmpty) return false;
+    for (var i = 0; i < rotatingConfigs.length && i < rotating.length; i++) {
+      if (rotatingConfigs[i].enabled) return true;
+    }
+    return false;
+  }
+}
+
+/// 统一排班入口：从「今天」起连续排到指定日期，保证跨月顺序延续、轮替日跨月连续。
+/// 今天之前留空、不占轮换序号；节假日 / 调休从网上获取并缓存，不读取手机日历。
+class ScheduleService {
+  final LocalStore _store;
+  final HolidayFetcher _fetcher;
+  CalendarHolidays? _holidayCache;
+
+  ScheduleService({LocalStore? store, HolidayFetcher? fetcher})
+    : _store = store ?? LocalStore(),
+      _fetcher = fetcher ?? HolidayFetcher();
+
+  /// 清空内存缓存
+  void clearCache() => _holidayCache = null;
+
+  /// 强制从网上刷新节假日安排
+  Future<CalendarHolidays> refreshHolidays() async {
+    final h = await _fetcher.load(force: true);
+    _holidayCache = h;
+    return h;
+  }
+
+  Future<CalendarHolidays> _loadHolidays() async {
+    if (_holidayCache != null) return _holidayCache!;
+    final h = await _fetcher.load();
+    _holidayCache = h;
+    return h;
+  }
+
+  Future<ScheduleBundle> fromTodayTo(DateTime endDay) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final end = endDay.isBefore(today) ? today : endDay;
+
+    final people = await _store.loadPeople();
+    final rotating = await _store.loadRotatingPeople();
+    final rotatingConfigs = await _store.loadRotatingConfigs();
+    final cycleDays = await _store.loadCycleDays();
+    final overrides = await _store.loadOverrides();
+    final holidays = await _loadHolidays();
+
+    final engine = ScheduleEngine(holidays: holidays);
+    final slots = engine.range(today, end);
+    AutoScheduler.assign(
+      slots,
+      people: people,
+      overrides: overrides,
+      fromDate: today,
+      rotatingPeople: rotating,
+      rotatingConfigs: rotatingConfigs,
+      rotateCycleDays: cycleDays,
+    );
+
+    return ScheduleBundle(
+      slots: slots,
+      people: people,
+      rotating: rotating,
+      rotatingConfigs: rotatingConfigs,
+      overrides: overrides,
+      holidays: holidays,
+    );
+  }
+}

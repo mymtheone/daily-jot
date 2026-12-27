@@ -1,1 +1,105 @@
-aW1wb3J0ICdkYXJ0OmNvbnZlcnQnOwppbXBvcnQgJ2RhcnQ6aW8nOwoKaW1wb3J0ICcuLi9lbmdpbmUvY2FsZW5kYXJfaG9saWRheXMuZGFydCc7CmltcG9ydCAnLi4vc3RvcmUvbG9jYWxfc3RvcmUuZGFydCc7CgovLy8g5LuO572R5LiK6I635Y+W5Zu95Yqh6Zmi5pS+5YGH5a6J5o6S77yI6IqC5YGH5pelICsg6LCD5LyR5LiK54+t5pel77yJ77yM57yT5a2Y5Zyo5pys5py644CCCi8vLyDkuLvmupAganNEZWxpdnIgQ0RO77yM5aSH5rqQIEdpdEh1YiByYXfvvJvlj4zlpLHotKXml7bpmY3nuqfliLDlhoXnva4gMjAyNuKAkzIwMjcg5a6Y5pa55pWw5o2u44CCCi8vLyDjgJDlt7Lnoa7orqTjgJHkuI3nlLPor7cgUkVBRF9DQUxFTkRBUu+8jOS4jeivu+WPluaJi+acuuezu+e7n+aXpeWOhuOAggpjbGFzcyBIb2xpZGF5RmV0Y2hlciB7CiAgZmluYWwgTG9jYWxTdG9yZSBfc3RvcmU7CiAgQ2FsZW5kYXJIb2xpZGF5cz8gX21lbW9yeTsKICBib29sIF9idXN5ID0gZmFsc2U7CgogIEhvbGlkYXlGZXRjaGVyKHtMb2NhbFN0b3JlPyBzdG9yZX0pIDogX3N0b3JlID0gc3RvcmUgPz8gTG9jYWxTdG9yZSgpOwoKICBzdGF0aWMgU3RyaW5nIF9hcGkoaW50IHllYXIsIGludCBzb3VyY2UpID0+IHNvdXJjZSA9PSAwCiAgICAgID8gJ2h0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9naC9OYXRlU2NhcmxldC9ob2xpZGF5LWNuQG1hc3Rlci8keWVhci5qc29uJwogICAgICA6ICdodHRwczovL3Jhdy5naXRodWJ1c2VyY29udGVudC5jb20vTmF0ZVNjYXJsZXQvaG9saWRheS1jbi9tYXN0ZXIvJHllYXIuanNvbic7CgogIC8vLyDor7vlj5boioLlgYfml6XvvJrkvJjlhYjmnKzmnLrnvJPlrZjvvIzml6DnvJPlrZjml7bogZTnvZHmi4nlj5bvvJvogZTnvZHlpLHotKXoh6rliqjnlKjlhoXnva7mlbDmja7jgIIKICAvLy8gW2ZvcmNlXSDkuLogdHJ1ZSDml7blvLrliLbogZTnvZHliLfmlrDlubbmm7TmlrDnvJPlrZjjgIIKICBGdXR1cmU8Q2FsZW5kYXJIb2xpZGF5cz4gbG9hZCh7Ym9vbCBmb3JjZSA9IGZhbHNlfSkgYXN5bmMgewogICAgaWYgKF9idXN5KSByZXR1cm4gX21lbW9yeSA/PyBDYWxlbmRhckhvbGlkYXlzLmJ1aWx0aW4oKTsKICAgIF9idXN5ID0gdHJ1ZTsKICAgIHRyeSB7CiAgICAgIHZhciBoID0gQ2FsZW5kYXJIb2xpZGF5cy5idWlsdGluKCk7CiAgICAgIGZpbmFsIGNhY2hlID0gYXdhaXQgX3N0b3JlLmxvYWRIb2xpZGF5Q2FjaGUoKTsKICAgICAgY2FjaGUuZm9yRWFjaCgoeSwgZGF0YSkgewogICAgICAgIGZpbmFsIG9mZiA9IChkYXRhWydvZmYnXSBhcyBNYXA/KT8uY2FzdDxTdHJpbmcsIFN0cmluZz4oKSA/PyB7fTsKICAgICAgICBmaW5hbCBtYWtlVXAgPQogICAgICAgICAgICAoZGF0YVsnbWFrZVVwJ10gYXMgTGlzdD8pPy5tYXAoKGUpID0+IGUudG9TdHJpbmcoKSkudG9MaXN0KCkgPz8KICAgICAgICAgICAgPFN0cmluZz5bXTsKICAgICAgICBoID0gaC53aXRoWWVhcihpbnQucGFyc2UoeSksIG9mZiwgbWFrZVVwKTsKICAgICAgfSk7CgogICAgICBpZiAoIWZvcmNlICYmIF9tZW1vcnkgIT0gbnVsbCkgcmV0dXJuIF9tZW1vcnkhOwogICAgICBpZiAoIWZvcmNlICYmIGNhY2hlLmlzTm90RW1wdHkpIHsKICAgICAgICBfbWVtb3J5ID0gaDsKICAgICAgICByZXR1cm4gaDsKICAgICAgfQoKICAgICAgZmluYWwgbm93ID0gRGF0ZVRpbWUubm93KCk7CiAgICAgIHZhciBvayA9IDA7CiAgICAgIGZvciAoZmluYWwgeSBpbiA8aW50Pntub3cueWVhciwgbm93LnllYXIgKyAxfSkgewogICAgICAgIGZpbmFsIGZldGNoZWQgPSBhd2FpdCBfZmV0Y2hZZWFyKHkpOwogICAgICAgIGlmIChmZXRjaGVkID09IG51bGwpIGNvbnRpbnVlOwogICAgICAgIGggPSBoLndpdGhZZWFyKHksIGZldGNoZWQub2ZmLCBmZXRjaGVkLm1ha2VVcCk7CiAgICAgICAgY2FjaGVbJyR5J10gPSB7J29mZic6IGZldGNoZWQub2ZmLCAnbWFrZVVwJzogZmV0Y2hlZC5tYWtlVXB9OwogICAgICAgIG9rKys7CiAgICAgIH0KICAgICAgaWYgKG9rID4gMCkgewogICAgICAgIGF3YWl0IF9zdG9yZS5zYXZlSG9saWRheUNhY2hlKGNhY2hlKTsKICAgICAgfQogICAgICBfbWVtb3J5ID0gaDsKICAgICAgcmV0dXJuIGg7CiAgICB9IGZpbmFsbHkgewogICAgICBfYnVzeSA9IGZhbHNlOwogICAgfQogIH0KCiAgRnV0dXJlPF9ZZWFyRGF0YT8+IF9mZXRjaFllYXIoaW50IHllYXIpIGFzeW5jIHsKICAgIGZpbmFsIGNsaWVudCA9IEh0dHBDbGllbnQoKS4uY29ubmVjdGlvblRpbWVvdXQgPSBjb25zdCBEdXJhdGlvbihzZWNvbmRzOiA2KTsKICAgIHRyeSB7CiAgICAgIGZvciAodmFyIHNvdXJjZSA9IDA7IHNvdXJjZSA8IDI7IHNvdXJjZSsrKSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIGZpbmFsIHJlcSA9IGF3YWl0IGNsaWVudAogICAgICAgICAgICAgIC5nZXRVcmwoVXJpLnBhcnNlKF9hcGkoeWVhciwgc291cmNlKSkpCiAgICAgICAgICAgICAgLnRpbWVvdXQoY29uc3QgRHVyYXRpb24oc2Vjb25kczogNikpOwogICAgICAgICAgZmluYWwgcmVzcCA9IGF3YWl0IHJlcS5jbG9zZSgpLnRpbWVvdXQoY29uc3QgRHVyYXRpb24oc2Vjb25kczogOCkpOwogICAgICAgICAgaWYgKHJlc3Auc3RhdHVzQ29kZSAhPSAyMDApIGNvbnRpbnVlOwogICAgICAgICAgZmluYWwgdGV4dCA9IGF3YWl0IHV0ZjguZGVjb2Rlci5iaW5kKHJlc3ApLmpvaW4oKTsKICAgICAgICAgIGZpbmFsIGRhdGEgPSBqc29uRGVjb2RlKHRleHQpIGFzIE1hcDxTdHJpbmcsIGR5bmFtaWM+OwogICAgICAgICAgZmluYWwgZGF5cyA9IGRhdGFbJ2RheXMnXSBhcyBMaXN0PGR5bmFtaWM+PzsKICAgICAgICAgIGlmIChkYXlzID09IG51bGwgfHwgZGF5cy5pc0VtcHR5KSBjb250aW51ZTsKICAgICAgICAgIGZpbmFsIG9mZiA9IDxTdHJpbmcsIFN0cmluZz57fTsKICAgICAgICAgIGZpbmFsIG1ha2VVcCA9IDxTdHJpbmc+W107CiAgICAgICAgICBmb3IgKGZpbmFsIGl0ZW0gaW4gZGF5cykgewogICAgICAgICAgICBmaW5hbCBlID0gaXRlbSBhcyBNYXA8U3RyaW5nLCBkeW5hbWljPjsKICAgICAgICAgICAgZmluYWwgZGF0ZSA9IGVbJ2RhdGUnXT8udG9TdHJpbmcoKSA/PyAnJzsKICAgICAgICAgICAgaWYgKGRhdGUuaXNFbXB0eSkgY29udGludWU7CiAgICAgICAgICAgIGlmIChlWydpc09mZkRheSddID09IHRydWUpIHsKICAgICAgICAgICAgICBvZmZbZGF0ZV0gPSBlWyduYW1lJ10/LnRvU3RyaW5nKCkgPz8gJ+iKguWBh+aXpSc7CiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgbWFrZVVwLmFkZChkYXRlKTsKICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgICAgaWYgKG9mZi5pc0VtcHR5ICYmIG1ha2VVcC5pc0VtcHR5KSBjb250aW51ZTsKICAgICAgICAgIHJldHVybiBfWWVhckRhdGEob2ZmLCBtYWtlVXApOwogICAgICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgICAgIGNvbnRpbnVlOwogICAgICAgIH0KICAgICAgfQogICAgfSBmaW5hbGx5IHsKICAgICAgY2xpZW50LmNsb3NlKGZvcmNlOiB0cnVlKTsKICAgIH0KICAgIHJldHVybiBudWxsOwogIH0KfQoKY2xhc3MgX1llYXJEYXRhIHsKICBmaW5hbCBNYXA8U3RyaW5nLCBTdHJpbmc+IG9mZjsKICBmaW5hbCBMaXN0PFN0cmluZz4gbWFrZVVwOwogIGNvbnN0IF9ZZWFyRGF0YSh0aGlzLm9mZiwgdGhpcy5tYWtlVXApOwp9Cg==
+import 'dart:convert';
+import 'dart:io';
+
+import '../engine/calendar_holidays.dart';
+import '../store/local_store.dart';
+
+/// 从网上获取国务院放假安排（节假日 + 调休上班日），缓存在本机。
+/// 主源 jsDelivr CDN，备源 GitHub raw；双失败时降级到内置 2026–2027 官方数据。
+/// 【已确认】不申请 READ_CALENDAR，不读取手机系统日历。
+class HolidayFetcher {
+  final LocalStore _store;
+  CalendarHolidays? _memory;
+  bool _busy = false;
+
+  HolidayFetcher({LocalStore? store}) : _store = store ?? LocalStore();
+
+  static String _api(int year, int source) => source == 0
+      ? 'https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/$year.json'
+      : 'https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/$year.json';
+
+  /// 读取节假日：优先本机缓存，无缓存时联网拉取；联网失败自动用内置数据。
+  /// [force] 为 true 时强制联网刷新并更新缓存。
+  Future<CalendarHolidays> load({bool force = false}) async {
+    if (_busy) return _memory ?? CalendarHolidays.builtin();
+    _busy = true;
+    try {
+      var h = CalendarHolidays.builtin();
+      final cache = await _store.loadHolidayCache();
+      cache.forEach((y, data) {
+        final off = (data['off'] as Map?)?.cast<String, String>() ?? {};
+        final makeUp =
+            (data['makeUp'] as List?)?.map((e) => e.toString()).toList() ??
+            <String>[];
+        h = h.withYear(int.parse(y), off, makeUp);
+      });
+
+      if (!force && _memory != null) return _memory!;
+      if (!force && cache.isNotEmpty) {
+        _memory = h;
+        return h;
+      }
+
+      final now = DateTime.now();
+      var ok = 0;
+      for (final y in <int>{now.year, now.year + 1}) {
+        final fetched = await _fetchYear(y);
+        if (fetched == null) continue;
+        h = h.withYear(y, fetched.off, fetched.makeUp);
+        cache['$y'] = {'off': fetched.off, 'makeUp': fetched.makeUp};
+        ok++;
+      }
+      if (ok > 0) {
+        await _store.saveHolidayCache(cache);
+      }
+      _memory = h;
+      return h;
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<_YearData?> _fetchYear(int year) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+    try {
+      for (var source = 0; source < 2; source++) {
+        try {
+          final req = await client
+              .getUrl(Uri.parse(_api(year, source)))
+              .timeout(const Duration(seconds: 6));
+          final resp = await req.close().timeout(const Duration(seconds: 8));
+          if (resp.statusCode != 200) continue;
+          final text = await utf8.decoder.bind(resp).join();
+          final data = jsonDecode(text) as Map<String, dynamic>;
+          final days = data['days'] as List<dynamic>?;
+          if (days == null || days.isEmpty) continue;
+          final off = <String, String>{};
+          final makeUp = <String>[];
+          for (final item in days) {
+            final e = item as Map<String, dynamic>;
+            final date = e['date']?.toString() ?? '';
+            if (date.isEmpty) continue;
+            if (e['isOffDay'] == true) {
+              off[date] = e['name']?.toString() ?? '节假日';
+            } else {
+              makeUp.add(date);
+            }
+          }
+          if (off.isEmpty && makeUp.isEmpty) continue;
+          return _YearData(off, makeUp);
+        } catch (_) {
+          continue;
+        }
+      }
+    } finally {
+      client.close(force: true);
+    }
+    return null;
+  }
+}
+
+class _YearData {
+  final Map<String, String> off;
+  final List<String> makeUp;
+  const _YearData(this.off, this.makeUp);
+}

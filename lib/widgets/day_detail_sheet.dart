@@ -1,1 +1,127 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgppbXBvcnQgJy4uL21vZGVscy9kdXR5X3Nsb3QuZGFydCc7CmltcG9ydCAnZGF5X2NvbG9ycy5kYXJ0JzsKaW1wb3J0ICdwZXJzb25fc2hlZXQuZGFydCc7CgovLy8g5b2T5pel6K+m5oOF5bqV6YOo5by55bGC77ya5YiX5Ye65b2T5aSp5omA5pyJ54+t5qyh77yM5q+P6KGM5Y+v5omL5Yqo6KaG55uW44CCCi8vLyDjgJDlt7Lnoa7orqTjgJHkuI3or7vlj5bmiYvmnLrml6XljobvvIzoioLlgYfml6UgLyDosIPkvJHku47nvZHkuIrojrflj5bjgIIKRnV0dXJlPHZvaWQ+IHNob3dEYXlEZXRhaWxTaGVldCgKICBCdWlsZENvbnRleHQgY29udGV4dCwgewogIHJlcXVpcmVkIERhdGVUaW1lIGRhdGUsCiAgcmVxdWlyZWQgTGlzdDxEdXR5U2xvdD4gc2xvdHMsCiAgcmVxdWlyZWQgTGlzdDxTdHJpbmc+IHBlb3BsZSwKICByZXF1aXJlZCBib29sIEZ1bmN0aW9uKFN0cmluZyBzbG90SWQpIGhhc092ZXJyaWRlLAogIHJlcXVpcmVkIEZ1dHVyZTx2b2lkPiBGdW5jdGlvbihEdXR5U2xvdCBzbG90LCBTdHJpbmc/IG5hbWUpIG9uUGVyc29uQ2hhbmdlZCwKfSkgewogIHJldHVybiBzaG93TW9kYWxCb3R0b21TaGVldDx2b2lkPigKICAgIGNvbnRleHQ6IGNvbnRleHQsCiAgICBpc1Njcm9sbENvbnRyb2xsZWQ6IHRydWUsCiAgICBidWlsZGVyOiAoXykgPT4gX0RheURldGFpbFNoZWV0KAogICAgICBkYXRlOiBkYXRlLAogICAgICBzbG90czogc2xvdHMsCiAgICAgIHBlb3BsZTogcGVvcGxlLAogICAgICBoYXNPdmVycmlkZTogaGFzT3ZlcnJpZGUsCiAgICAgIG9uUGVyc29uQ2hhbmdlZDogb25QZXJzb25DaGFuZ2VkLAogICAgKSwKICApOwp9CgpjbGFzcyBfRGF5RGV0YWlsU2hlZXQgZXh0ZW5kcyBTdGF0ZWZ1bFdpZGdldCB7CiAgZmluYWwgRGF0ZVRpbWUgZGF0ZTsKICBmaW5hbCBMaXN0PER1dHlTbG90PiBzbG90czsKICBmaW5hbCBMaXN0PFN0cmluZz4gcGVvcGxlOwogIGZpbmFsIGJvb2wgRnVuY3Rpb24oU3RyaW5nIHNsb3RJZCkgaGFzT3ZlcnJpZGU7CiAgZmluYWwgRnV0dXJlPHZvaWQ+IEZ1bmN0aW9uKER1dHlTbG90IHNsb3QsIFN0cmluZz8gbmFtZSkgb25QZXJzb25DaGFuZ2VkOwoKICBjb25zdCBfRGF5RGV0YWlsU2hlZXQoewogICAgcmVxdWlyZWQgdGhpcy5kYXRlLAogICAgcmVxdWlyZWQgdGhpcy5zbG90cywKICAgIHJlcXVpcmVkIHRoaXMucGVvcGxlLAogICAgcmVxdWlyZWQgdGhpcy5oYXNPdmVycmlkZSwKICAgIHJlcXVpcmVkIHRoaXMub25QZXJzb25DaGFuZ2VkLAogIH0pOwoKICBAb3ZlcnJpZGUKICBTdGF0ZTxfRGF5RGV0YWlsU2hlZXQ+IGNyZWF0ZVN0YXRlKCkgPT4gX0RheURldGFpbFNoZWV0U3RhdGUoKTsKfQoKY2xhc3MgX0RheURldGFpbFNoZWV0U3RhdGUgZXh0ZW5kcyBTdGF0ZTxfRGF5RGV0YWlsU2hlZXQ+IHsKICBAb3ZlcnJpZGUKICBXaWRnZXQgYnVpbGQoQnVpbGRDb250ZXh0IGNvbnRleHQpIHsKICAgIGZpbmFsIHR5cGUgPSB3aWRnZXQuc2xvdHMuaXNFbXB0eSA/ICcnIDogd2lkZ2V0LnNsb3RzLmZpcnN0LnR5cGVMYWJlbDsKICAgIGZpbmFsIGQgPSB3aWRnZXQuZGF0ZTsKICAgIGZpbmFsIGNzID0gVGhlbWUub2YoY29udGV4dCkuY29sb3JTY2hlbWU7CiAgICBmaW5hbCBiYXJDb2xvciA9IHdpZGdldC5zbG90cy5pc0VtcHR5CiAgICAgICAgPyBjcy5wcmltYXJ5Q29udGFpbmVyCiAgICAgICAgOiAoZGF5QmFja2dyb3VuZChjcywgd2lkZ2V0LnNsb3RzLmZpcnN0LmRheVR5cGUpID8/CiAgICAgICAgICAgICAgY3MucHJpbWFyeUNvbnRhaW5lcik7CgogICAgcmV0dXJuIFNhZmVBcmVhKAogICAgICBjaGlsZDogUGFkZGluZygKICAgICAgICBwYWRkaW5nOiBjb25zdCBFZGdlSW5zZXRzLmZyb21MVFJCKDE2LCAxNiwgMTYsIDI0KSwKICAgICAgICBjaGlsZDogQ29sdW1uKAogICAgICAgICAgbWFpbkF4aXNTaXplOiBNYWluQXhpc1NpemUubWluLAogICAgICAgICAgY3Jvc3NBeGlzQWxpZ25tZW50OiBDcm9zc0F4aXNBbGlnbm1lbnQuc3RhcnQsCiAgICAgICAgICBjaGlsZHJlbjogWwogICAgICAgICAgICBTaXplZEJveCgKICAgICAgICAgICAgICB3aWR0aDogZG91YmxlLmluZmluaXR5LAogICAgICAgICAgICAgIGhlaWdodDogNCwKICAgICAgICAgICAgICBjaGlsZDogQ29udGFpbmVyKAogICAgICAgICAgICAgICAgZGVjb3JhdGlvbjogQm94RGVjb3JhdGlvbigKICAgICAgICAgICAgICAgICAgY29sb3I6IGJhckNvbG9yLAogICAgICAgICAgICAgICAgICBib3JkZXJSYWRpdXM6IEJvcmRlclJhZGl1cy5jaXJjdWxhcigyKSwKICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgKSwKICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3goaGVpZ2h0OiAxMiksCiAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgJyR7ZC5tb250aH3mnIgke2QuZGF5feaXpSDCtyAkdHlwZScsCiAgICAgICAgICAgICAgc3R5bGU6IFRoZW1lLm9mKGNvbnRleHQpLnRleHRUaGVtZS50aXRsZUxhcmdlLAogICAgICAgICAgICApLAogICAgICAgICAgICBjb25zdCBTaXplZEJveChoZWlnaHQ6IDgpLAogICAgICAgICAgICAuLi53aWRnZXQuc2xvdHMubWFwKChzKSB7CiAgICAgICAgICAgICAgcmV0dXJuIExpc3RUaWxlKAogICAgICAgICAgICAgICAgY29udGVudFBhZGRpbmc6IEVkZ2VJbnNldHMuemVybywKICAgICAgICAgICAgICAgIHRpdGxlOiBUZXh0KCcke3MucGFydExhYmVsfeOAgCR7cy5wZXJzb25OYW1lID8/ICfmnKrlronmjpInfScpLAogICAgICAgICAgICAgICAgc3VidGl0bGU6IFRleHQoCiAgICAgICAgICAgICAgICAgIHMudGltZURldGFpbCArCiAgICAgICAgICAgICAgICAgICAgICAocy5pc092ZXJuaWdodCA/ICcgwrcg6Leo5aSpJyA6ICcnKSArCiAgICAgICAgICAgICAgICAgICAgICAod2lkZ2V0Lmhhc092ZXJyaWRlKHMuaWQpID8gJyDCtyDlt7LmiYvliqjopobnm5YnIDogJycpLAogICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgIHRyYWlsaW5nOiBUZXh0QnV0dG9uKAogICAgICAgICAgICAgICAgICBvblByZXNzZWQ6ICgpIGFzeW5jIHsKICAgICAgICAgICAgICAgICAgICBmaW5hbCBuYW1lID0gYXdhaXQgc2hvd1BlcnNvblNoZWV0KAogICAgICAgICAgICAgICAgICAgICAgY29udGV4dCwKICAgICAgICAgICAgICAgICAgICAgIHRpdGxlOiAnJHtzLnBhcnRMYWJlbH0gJHtzLnRpbWVEZXRhaWx9JywKICAgICAgICAgICAgICAgICAgICAgIHBlb3BsZTogd2lkZ2V0LnBlb3BsZSwKICAgICAgICAgICAgICAgICAgICAgIGhhc092ZXJyaWRlOiB3aWRnZXQuaGFzT3ZlcnJpZGUocy5pZCksCiAgICAgICAgICAgICAgICAgICAgICBpbml0aWFsOiBzLnBlcnNvbk5hbWUgPz8gJycsCiAgICAgICAgICAgICAgICAgICAgKTsKICAgICAgICAgICAgICAgICAgICBpZiAobmFtZSA9PSBudWxsKSByZXR1cm47CiAgICAgICAgICAgICAgICAgICAgYXdhaXQgd2lkZ2V0Lm9uUGVyc29uQ2hhbmdlZChzLCBuYW1lLmlzRW1wdHkgPyBudWxsIDogbmFtZSk7CiAgICAgICAgICAgICAgICAgICAgaWYgKG1vdW50ZWQpIHNldFN0YXRlKCgpIHt9KTsKICAgICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgICAgICAgY2hpbGQ6IGNvbnN0IFRleHQoJ+S/ruaUuScpLAogICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICApOwogICAgICAgICAgICB9KSwKICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3goaGVpZ2h0OiA4KSwKICAgICAgICAgICAgVGV4dCgKICAgICAgICAgICAgICAn5bel5L2c5pel77ya5LiK5Y2IIDA4OjAw4oCTMTI6MDDvvJvkuIvljYggMTDigJM0IOaciCAxMjowMOKAkzE3OjMw44CBNeKAkzkg5pyIIDEyOjAw4oCTMTg6MDDvvJvmmZrkuIogMTDigJM0IOaciCAxNzozMOKAk+asoeaXpSAwODowMOOAgTXigJM5IOaciCAxODowMOKAk+asoeaXpSAwODowMOOAguWRqOacq+S4juiKguWBh+aXpeWFqOWkqSAwODowMOKAk+asoeaXpSAwODowMCDkuI3liIbjgILliY3kuIDlpKnkuIvljYjkuI7nrKzkuozlpKnkuIrljYjjgIHmmZrkuIrkuLrlkIzkuIDkurrvvJvova7mm7/kurrlkZjmjInlkIToh6rjgIzpppbkuKrova7mm7/ml6UgKyDlkajmnJ/jgI3pobbmm7/mmZrnj63vvIjlkajmnKsgLyDoioLlgYfml6XpobblhajlpKnvvInvvJvoioLlgYfml6UgLyDmlL7lgYcgLyDosIPkvJHku47nvZHkuIrojrflj5bvvIzkuI3or7vlj5bmiYvmnLrml6XljobvvJvlj6rmjpLku4rlpKnlj4rkuYvlkI7jgIHot6jmnIjov57nu63vvIzov5nph4zlj6/ljZXmrrXlvq7osIPjgIInLAogICAgICAgICAgICAgIHN0eWxlOiBUaGVtZS5vZihjb250ZXh0KS50ZXh0VGhlbWUuYm9keVNtYWxsCiAgICAgICAgICAgICAgICAgID8uY29weVdpdGgoY29sb3I6IENvbG9ycy5ncmV5KSwKICAgICAgICAgICAgKSwKICAgICAgICAgICAgQWxpZ24oCiAgICAgICAgICAgICAgYWxpZ25tZW50OiBBbGlnbm1lbnQuY2VudGVyUmlnaHQsCiAgICAgICAgICAgICAgY2hpbGQ6IFRleHRCdXR0b24oCiAgICAgICAgICAgICAgICBvblByZXNzZWQ6ICgpID0+IE5hdmlnYXRvci5wb3AoY29udGV4dCksCiAgICAgICAgICAgICAgICBjaGlsZDogY29uc3QgVGV4dCgn5YWz6ZetJyksCiAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgKSwKICAgICAgICAgIF0sCiAgICAgICAgKSwKICAgICAgKSwKICAgICk7CiAgfQp9Cg==
+import 'package:flutter/material.dart';
+
+import '../models/duty_slot.dart';
+import 'day_colors.dart';
+import 'person_sheet.dart';
+
+/// 当日详情底部弹层：列出当天所有班次，每行可手动覆盖。
+/// 【已确认】不读取手机日历，节假日 / 调休从网上获取。
+Future<void> showDayDetailSheet(
+  BuildContext context, {
+  required DateTime date,
+  required List<DutySlot> slots,
+  required List<String> people,
+  required bool Function(String slotId) hasOverride,
+  required Future<void> Function(DutySlot slot, String? name) onPersonChanged,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _DayDetailSheet(
+      date: date,
+      slots: slots,
+      people: people,
+      hasOverride: hasOverride,
+      onPersonChanged: onPersonChanged,
+    ),
+  );
+}
+
+class _DayDetailSheet extends StatefulWidget {
+  final DateTime date;
+  final List<DutySlot> slots;
+  final List<String> people;
+  final bool Function(String slotId) hasOverride;
+  final Future<void> Function(DutySlot slot, String? name) onPersonChanged;
+
+  const _DayDetailSheet({
+    required this.date,
+    required this.slots,
+    required this.people,
+    required this.hasOverride,
+    required this.onPersonChanged,
+  });
+
+  @override
+  State<_DayDetailSheet> createState() => _DayDetailSheetState();
+}
+
+class _DayDetailSheetState extends State<_DayDetailSheet> {
+  @override
+  Widget build(BuildContext context) {
+    final type = widget.slots.isEmpty ? '' : widget.slots.first.typeLabel;
+    final d = widget.date;
+    final cs = Theme.of(context).colorScheme;
+    final barColor = widget.slots.isEmpty
+        ? cs.primaryContainer
+        : (dayBackground(cs, widget.slots.first.dayType) ??
+              cs.primaryContainer);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              height: 4,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: barColor,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${d.month}月${d.day}日 · $type',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            ...widget.slots.map((s) {
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('${s.partLabel}　${s.personName ?? '未安排'}'),
+                subtitle: Text(
+                  s.timeDetail +
+                      (s.isOvernight ? ' · 跨天' : '') +
+                      (widget.hasOverride(s.id) ? ' · 已手动覆盖' : ''),
+                ),
+                trailing: TextButton(
+                  onPressed: () async {
+                    final name = await showPersonSheet(
+                      context,
+                      title: '${s.partLabel} ${s.timeDetail}',
+                      people: widget.people,
+                      hasOverride: widget.hasOverride(s.id),
+                      initial: s.personName ?? '',
+                    );
+                    if (name == null) return;
+                    await widget.onPersonChanged(s, name.isEmpty ? null : name);
+                    if (mounted) setState(() {});
+                  },
+                  child: const Text('修改'),
+                ),
+              );
+            }),
+            const SizedBox(height: 8),
+            Text(
+              '工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00。周末与节假日全天 08:00–次日 08:00 不分。前一天下午与第二天上午、晚上为同一人；轮替人员按各自「首个轮替日 + 周期」顶替晚班（周末 / 节假日顶全天）；节假日 / 放假 / 调休从网上获取，不读取手机日历；只排今天及之后、跨月连续，这里可单段微调。',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Colors.grey),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('关闭'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

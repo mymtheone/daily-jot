@@ -1,1 +1,13 @@
-IyDnrb7lkI3lr4bpkqXkuI7lr4bnoIHnu53kuI3lhaXlupMKYW5kcm9pZC9rZXkucHJvcGVydGllcwoqLmprcwoqLmtleXN0b3JlCgojIEZsdXR0ZXIgLyBEYXJ0IOeUn+aIkOeJqQouZGFydF90b29sLwoucGFja2FnZXMKLnB1Yi1jYWNoZS8KLnB1Yi8KYnVpbGQvCi5mbHV0dGVyLXBsdWdpbnMKLmZsdXR0ZXItcGx1Z2lucy1kZXBlbmRlbmNpZXMK
+# 签名密钥与密码绝不入库
+android/key.properties
+*.jks
+*.keystore
+
+# Flutter / Dart 生成物
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies

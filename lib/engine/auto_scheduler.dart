@@ -1,1 +1,111 @@
-aW1wb3J0ICcuLi9tb2RlbHMvZHV0eV9zbG90LmRhcnQnOwppbXBvcnQgJy4uL21vZGVscy9yb3RhdG9yX2NvbmZpZy5kYXJ0JzsKCi8vLyDoh6rliqjmjpLnj63lvJXmk47vvJrovpPlhaXmnInluo/kurrlkZjlkI3ljZUgKyDnj63mrKHpqqjmnrYg4oaSIOaMieOAjOe7keWumuWNleWFg+OAjeinhOWImeWIhumFjeWAvOePreS6uuOAggovLy8KLy8vIOinhOWIme+8muWJjeS4gOWkqeeahOS4i+WNiOePrSDkuI4g56ys5LqM5aSp55qE5LiK5Y2I44CB5pma5LiKIOaYr+WQjOS4gOS4quS6uuOAggovLy8g57uT5p6E5YyW5ZCO77ya56ysIGog5Liq5b6F5o6S5pel5pyf55qE44CM5LiK5Y2IICsg5pma5LiK44CNPSBwZW9wbGVbaiAlIE5d77yMCi8vLyAgICAgICAgICDjgIzkuIvljYjjgI09IHBlb3BsZVsoaisxKSAlIE5d77yM5ZGo5pyrL+iKguWBh+aXpeOAjOWFqOWkqeOAjT0gcGVvcGxlW2ogJSBOXeOAggovLy8g5LqO5piv55u46YK75Lik5Liq5bel5L2c5pel6Ieq5Yqo5ruh6LazIEQg5LiL5Y2IID0gRCsxIOS4iuWNiCA9IEQrMSDmmZrkuIrvvIwKLy8vIOS4lOavj+WkqeWPquWHuueOsCAyIOS4quS6uuOAgeWPquaNoiAxIOasoeS6uuOAggovLy8KLy8vIOOAkOi3qOaciOi/nue7reOAkeS7pSBmcm9tRGF0Ze+8iOS7iuWkqe+8ieS4uumUmueCue+8jHVuaXQ9MCDlr7nlupTku4rlpKnvvIzpgJDlpKnmjqjov5vvvIwKLy8vIOS4i+S4quaciOiHquWKqOW7tue7reS4iuS4quaciOeahOmhuuW6j++8jOS4jeWGjeavj+aciCAxIOWPt+S7juWktOaOkuOAguS7iuWkqeS5i+WJjeeVmeepuuS4lOS4jeWNoOW6j+WPt+OAggovLy8KLy8vIOOAkOi9ruabv+S6uuWRmOOAkeavj+S9jei9ruabv+S6uuWRmOWPr+WNleeLrOiuvue9ruOAjOmmluS4qui9ruabv+aXpeOAjeWSjOOAjOi9ruabv+WRqOacn+OAje+8mgovLy8gICDku47lkIToh6rnmoQgcm90YXRlU3RhcnQg6LW35q+PIHJvdGF0ZUN5Y2xlIOWkqeS4gOS4qui9ruabv+aXpeOAgei3qOaciOi/nue7re+8mwovLy8gICDmnKrorr7nva7pppbkuKrova7mm7/ml6Xml7bor6XkurrlkZjkuI3nlJ/mlYjvvJsKLy8vICAg5bel5L2c5pel6L2u5pu/5pel5Y+q5oqK44CM5pma5LiK44CN5o2i5oiQ6L2u5pu/5Lq65ZGY77yM5ZGo5pyrIC8g6IqC5YGH5pel5oqK44CM5YWo5aSp44CN5o2i5oiQ6L2u5pu/5Lq65ZGY77ybCi8vLyAgIOi9ruabv+S4jeaUueWPmOato+W8j+S6uuWRmOeahOi9ruaNoumhuuW6j++8mwovLy8g5LyY5YWI57qn77ya5omL5Yqo6KaG55uWID4g6L2u5pu/5Lq65ZGYID4g5q2j5byP5Lq65ZGY6Ieq5Yqo6L2u5o2i77yb6L2u5pu/5ZCN5Y2V5Li656m65pe26K+l5Yqf6IO95YWz6Zet44CCCmNsYXNzIEF1dG9TY2hlZHVsZXIgewogIHN0YXRpYyBMaXN0PER1dHlTbG90PiBhc3NpZ24oCiAgICBMaXN0PER1dHlTbG90PiBzbG90cywgewogICAgcmVxdWlyZWQgTGlzdDxTdHJpbmc+IHBlb3BsZSwKICAgIHJlcXVpcmVkIE1hcDxTdHJpbmcsIFN0cmluZz4gb3ZlcnJpZGVzLAogICAgRGF0ZVRpbWU/IGZyb21EYXRlLAogICAgTGlzdDxTdHJpbmc+IHJvdGF0aW5nUGVvcGxlID0gY29uc3QgW10sCiAgICBMaXN0PFJvdGF0b3JDb25maWc+IHJvdGF0aW5nQ29uZmlncyA9IGNvbnN0IFtdLAogICAgaW50IHJvdGF0ZUN5Y2xlRGF5cyA9IDcsCiAgfSkgewogICAgZmluYWwgc3RhcnQgPSBmcm9tRGF0ZSA9PSBudWxsCiAgICAgICAgPyBudWxsCiAgICAgICAgOiBEYXRlVGltZShmcm9tRGF0ZS55ZWFyLCBmcm9tRGF0ZS5tb250aCwgZnJvbURhdGUuZGF5KTsKCiAgICAvLyDmiYDmnInmnIjku73lkIjlnKjkuIDotbfmjInlvZLlsZ7ml6XljYfluo/pgJDlpKnmjqjov5vvvIzkv53or4Hot6jmnIjov57nu63ova7mjaIKICAgIGZpbmFsIGJ5RGF5ID0gPFN0cmluZywgTGlzdDxEdXR5U2xvdD4+e307CiAgICBmb3IgKGZpbmFsIHMgaW4gc2xvdHMpIHsKICAgICAgYnlEYXkucHV0SWZBYnNlbnQoRHV0eVNsb3QuZGF5S2V5KHMuZGF0ZSksICgpID0+IFtdKS5hZGQocyk7CiAgICB9CiAgICBmaW5hbCBkYXlLZXlzID0gYnlEYXkua2V5cy50b0xpc3QoKS4uc29ydCgpOwoKICAgIGZpbmFsIHJvdGF0b3JzID0gcm90YXRpbmdQZW9wbGUKICAgICAgICAubWFwKChlKSA9PiBlLnRyaW0oKSkKICAgICAgICAud2hlcmUoKGUpID0+IGUuaXNOb3RFbXB0eSkKICAgICAgICAudG9MaXN0KCk7CiAgICBmaW5hbCBkZWZhdWx0Q3ljbGUgPSByb3RhdGVDeWNsZURheXMgPCAxID8gNyA6IHJvdGF0ZUN5Y2xlRGF5czsKCiAgICB2YXIgdW5pdCA9IDA7CiAgICBmb3IgKGZpbmFsIGsgaW4gZGF5S2V5cykgewogICAgICBmaW5hbCBsaXN0ID0gYnlEYXlba10hOwogICAgICBmaW5hbCBkYXkgPSBsaXN0LmZpcnN0LmRhdGU7CiAgICAgIGlmIChzdGFydCAhPSBudWxsICYmIGRheS5pc0JlZm9yZShzdGFydCkpIHsKICAgICAgICBmb3IgKGZpbmFsIHMgaW4gbGlzdCkgewogICAgICAgICAgcy5wZXJzb25OYW1lID0gbnVsbDsKICAgICAgICB9CiAgICAgICAgY29udGludWU7CiAgICAgIH0KCiAgICAgIC8vIDEpIOato+W8j+S6uuWRmOaMieOAjOe7keWumuWNleWFg+OAjeiHquWKqOi9ruaNou+8m+aJi+WKqOimhuebluS8mOWFiAogICAgICBmaW5hbCBuID0gcGVvcGxlLmxlbmd0aDsKICAgICAgZm9yIChmaW5hbCBzIGluIGxpc3QpIHsKICAgICAgICBmaW5hbCBvdiA9IG92ZXJyaWRlc1tzLmlkXTsKICAgICAgICBpZiAob3YgIT0gbnVsbCAmJiBvdi50cmltKCkuaXNOb3RFbXB0eSkgewogICAgICAgICAgcy5wZXJzb25OYW1lID0gb3YudHJpbSgpOyAvLyDmiYvliqjopobnm5bkvJjlhYgKICAgICAgICAgIGNvbnRpbnVlOwogICAgICAgIH0KICAgICAgICBpZiAobiA9PSAwKSB7CiAgICAgICAgICBzLnBlcnNvbk5hbWUgPSBudWxsOwogICAgICAgICAgY29udGludWU7CiAgICAgICAgfQogICAgICAgIC8vIOS4i+WNiOauteWPluS4i+S4gOWNleWFg+eahOS6uu+8m+S4iuWNiCAvIOaZmuS4iiAvIOWFqOWkqeWPluacrOWNleWFg+eahOS6ugogICAgICAgIGZpbmFsIGlkeCA9IChzLnBhcnQgPT0gU2hpZnRQYXJ0LmFmdGVybm9vbiA/IHVuaXQgKyAxIDogdW5pdCkgJSBuOwogICAgICAgIHMucGVyc29uTmFtZSA9IHBlb3BsZVtpZHhdLnRyaW0oKTsKICAgICAgfQogICAgICB1bml0Kys7CgogICAgICAvLyAyKSDova7mm7/kurrlkZjpobbnj63vvJrmr4/kurrni6znq4vjgIzpppbkuKrova7mm7/ml6UgKyDlkajmnJ/jgI0KICAgICAgZm9yICh2YXIgcklkeCA9IDA7IHJJZHggPCByb3RhdG9ycy5sZW5ndGg7IHJJZHgrKykgewogICAgICAgIGZpbmFsIGNvbmZpZyA9IHJJZHggPCByb3RhdGluZ0NvbmZpZ3MubGVuZ3RoCiAgICAgICAgICAgID8gcm90YXRpbmdDb25maWdzW3JJZHhdCiAgICAgICAgICAgIDogUm90YXRvckNvbmZpZyhyb3RhdGVDeWNsZTogZGVmYXVsdEN5Y2xlICsgMSk7CiAgICAgICAgaWYgKCFjb25maWcuZW5hYmxlZCkgY29udGludWU7CiAgICAgICAgZmluYWwgYW5jaG9yID0gRGF0ZVRpbWUudHJ5UGFyc2UoY29uZmlnLnJvdGF0ZVN0YXJ0KTsKICAgICAgICBpZiAoYW5jaG9yID09IG51bGwpIGNvbnRpbnVlOwogICAgICAgIGZpbmFsIGN5Y2xlID0gY29uZmlnLnJvdGF0ZUN5Y2xlIDwgMQogICAgICAgICAgICA/IGRlZmF1bHRDeWNsZQogICAgICAgICAgICA6IGNvbmZpZy5yb3RhdGVDeWNsZTsKICAgICAgICBmaW5hbCBkaWZmID0gRGF0ZVRpbWUudXRjKGRheS55ZWFyLCBkYXkubW9udGgsIGRheS5kYXkpCiAgICAgICAgICAgIC5kaWZmZXJlbmNlKERhdGVUaW1lLnV0YyhhbmNob3IueWVhciwgYW5jaG9yLm1vbnRoLCBhbmNob3IuZGF5KSkKICAgICAgICAgICAgLmluRGF5czsKICAgICAgICBpZiAoZGlmZiA8IDAgfHwgZGlmZiAlIGN5Y2xlICE9IDApIGNvbnRpbnVlOwoKICAgICAgICBEdXR5U2xvdD8gdGFyZ2V0OwogICAgICAgIGlmIChsaXN0Lmxlbmd0aCA9PSAxICYmIGxpc3QuZmlyc3QucGFydCA9PSBTaGlmdFBhcnQuYWxsRGF5KSB7CiAgICAgICAgICB0YXJnZXQgPSBsaXN0LmZpcnN0OwogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICBmb3IgKGZpbmFsIHMgaW4gbGlzdCkgewogICAgICAgICAgICBpZiAocy5wYXJ0ID09IFNoaWZ0UGFydC5uaWdodCkgdGFyZ2V0ID0gczsKICAgICAgICAgIH0KICAgICAgICB9CiAgICAgICAgaWYgKHRhcmdldCAhPSBudWxsKSB7CiAgICAgICAgICBmaW5hbCBvdiA9IG92ZXJyaWRlc1t0YXJnZXQuaWRdOwogICAgICAgICAgaWYgKG92ID09IG51bGwgfHwgb3YudHJpbSgpLmlzRW1wdHkpIHsKICAgICAgICAgICAgdGFyZ2V0LnBlcnNvbk5hbWUgPSByb3RhdG9yc1tySWR4ICUgcm90YXRvcnMubGVuZ3RoXTsKICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIH0KICAgIH0KICAgIHJldHVybiBzbG90czsKICB9Cn0K
+import '../models/duty_slot.dart';
+import '../models/rotator_config.dart';
+
+/// 自动排班引擎：输入有序人员名单 + 班次骨架 → 按「绑定单元」规则分配值班人。
+///
+/// 规则：前一天的下午班 与 第二天的上午、晚上 是同一个人。
+/// 结构化后：第 j 个待排日期的「上午 + 晚上」= people[j % N]，
+///          「下午」= people[(j+1) % N]，周末/节假日「全天」= people[j % N]。
+/// 于是相邻两个工作日自动满足 D 下午 = D+1 上午 = D+1 晚上，
+/// 且每天只出现 2 个人、只换 1 次人。
+///
+/// 【跨月连续】以 fromDate（今天）为锚点，unit=0 对应今天，逐天推进，
+/// 下个月自动延续上个月的顺序，不再每月 1 号从头排。今天之前留空且不占序号。
+///
+/// 【轮替人员】每位轮替人员可单独设置「首个轮替日」和「轮替周期」：
+///   从各自的 rotateStart 起每 rotateCycle 天一个轮替日、跨月连续；
+///   未设置首个轮替日时该人员不生效；
+///   工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日把「全天」换成轮替人员；
+///   轮替不改变正式人员的轮换顺序；
+/// 优先级：手动覆盖 > 轮替人员 > 正式人员自动轮换；轮替名单为空时该功能关闭。
+class AutoScheduler {
+  static List<DutySlot> assign(
+    List<DutySlot> slots, {
+    required List<String> people,
+    required Map<String, String> overrides,
+    DateTime? fromDate,
+    List<String> rotatingPeople = const [],
+    List<RotatorConfig> rotatingConfigs = const [],
+    int rotateCycleDays = 7,
+  }) {
+    final start = fromDate == null
+        ? null
+        : DateTime(fromDate.year, fromDate.month, fromDate.day);
+
+    // 所有月份合在一起按归属日升序逐天推进，保证跨月连续轮换
+    final byDay = <String, List<DutySlot>>{};
+    for (final s in slots) {
+      byDay.putIfAbsent(DutySlot.dayKey(s.date), () => []).add(s);
+    }
+    final dayKeys = byDay.keys.toList()..sort();
+
+    final rotators = rotatingPeople
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final defaultCycle = rotateCycleDays < 1 ? 7 : rotateCycleDays;
+
+    var unit = 0;
+    for (final k in dayKeys) {
+      final list = byDay[k]!;
+      final day = list.first.date;
+      if (start != null && day.isBefore(start)) {
+        for (final s in list) {
+          s.personName = null;
+        }
+        continue;
+      }
+
+      // 1) 正式人员按「绑定单元」自动轮换；手动覆盖优先
+      final n = people.length;
+      for (final s in list) {
+        final ov = overrides[s.id];
+        if (ov != null && ov.trim().isNotEmpty) {
+          s.personName = ov.trim(); // 手动覆盖优先
+          continue;
+        }
+        if (n == 0) {
+          s.personName = null;
+          continue;
+        }
+        // 下午段取下一单元的人；上午 / 晚上 / 全天取本单元的人
+        final idx = (s.part == ShiftPart.afternoon ? unit + 1 : unit) % n;
+        s.personName = people[idx].trim();
+      }
+      unit++;
+
+      // 2) 轮替人员顶班：每人独立「首个轮替日 + 周期」
+      for (var rIdx = 0; rIdx < rotators.length; rIdx++) {
+        final config = rIdx < rotatingConfigs.length
+            ? rotatingConfigs[rIdx]
+            : RotatorConfig(rotateCycle: defaultCycle + 1);
+        if (!config.enabled) continue;
+        final anchor = DateTime.tryParse(config.rotateStart);
+        if (anchor == null) continue;
+        final cycle = config.rotateCycle < 1
+            ? defaultCycle
+            : config.rotateCycle;
+        final diff = DateTime.utc(day.year, day.month, day.day)
+            .difference(DateTime.utc(anchor.year, anchor.month, anchor.day))
+            .inDays;
+        if (diff < 0 || diff % cycle != 0) continue;
+
+        DutySlot? target;
+        if (list.length == 1 && list.first.part == ShiftPart.allDay) {
+          target = list.first;
+        } else {
+          for (final s in list) {
+            if (s.part == ShiftPart.night) target = s;
+          }
+        }
+        if (target != null) {
+          final ov = overrides[target.id];
+          if (ov == null || ov.trim().isEmpty) {
+            target.personName = rotators[rIdx % rotators.length];
+          }
+        }
+      }
+    }
+    return slots;
+  }
+}

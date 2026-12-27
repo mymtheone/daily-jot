@@ -1,1 +1,356 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgppbXBvcnQgJy4uL21vZGVscy9kdXR5X3Nsb3QuZGFydCc7CmltcG9ydCAnLi4vc2VydmljZXMvc2NoZWR1bGVfc2VydmljZS5kYXJ0JzsKaW1wb3J0ICcuLi9zdG9yZS9sb2NhbF9zdG9yZS5kYXJ0JzsKCi8vLyDplb/mjInjgIzku4rlpKnjgI3mjInpkq7miZPlvIDnmoTlgLznj63otLnorqHnrpflvLnlsYLjgIIKLy8vIOinhOWIme+8muS4iuWNiOS4jeiuoei0ue+8m+W3peS9nOaXpeS4i+WNiCDCpTUw44CB5pma5LiKIMKlMTAw77yb5ZGo5pyr5YWo5aSpIMKlNDAw77ybCi8vLyDms5XlrproioLlgYfml6XlhajlpKkgwqU2MDDvvIjmlL7lgYfljLrpl7TlhoXmgbDpgKLlkajlha0v5pel5oyJ5ZGo5pyrIMKlNDAw77yJ77yb6LCD5LyR5LiK54+t5pel5oyJ5bel5L2c5pel6K6h6LS544CCCkZ1dHVyZTx2b2lkPiBzaG93RHV0eVBheVNoZWV0KEJ1aWxkQ29udGV4dCBjb250ZXh0KSB7CiAgcmV0dXJuIHNob3dNb2RhbEJvdHRvbVNoZWV0PHZvaWQ+KAogICAgY29udGV4dDogY29udGV4dCwKICAgIGlzU2Nyb2xsQ29udHJvbGxlZDogdHJ1ZSwKICAgIGJ1aWxkZXI6IChfKSA9PiBjb25zdCBfRHV0eVBheVNoZWV0KCksCiAgKTsKfQoKY2xhc3MgX1BheURldGFpbCB7CiAgZmluYWwgRGF0ZVRpbWUgZGF0ZTsKICBmaW5hbCBTdHJpbmcgc2hpZnQ7CiAgZmluYWwgU3RyaW5nIGRldGFpbDsKICBmaW5hbCBTdHJpbmcgdHlwZTsKICBmaW5hbCBpbnQgcGF5OwoKICBjb25zdCBfUGF5RGV0YWlsKHsKICAgIHJlcXVpcmVkIHRoaXMuZGF0ZSwKICAgIHJlcXVpcmVkIHRoaXMuc2hpZnQsCiAgICByZXF1aXJlZCB0aGlzLmRldGFpbCwKICAgIHJlcXVpcmVkIHRoaXMudHlwZSwKICAgIHJlcXVpcmVkIHRoaXMucGF5LAogIH0pOwp9CgpjbGFzcyBfRHV0eVBheVNoZWV0IGV4dGVuZHMgU3RhdGVmdWxXaWRnZXQgewogIGNvbnN0IF9EdXR5UGF5U2hlZXQoKTsKCiAgQG92ZXJyaWRlCiAgU3RhdGU8X0R1dHlQYXlTaGVldD4gY3JlYXRlU3RhdGUoKSA9PiBfRHV0eVBheVNoZWV0U3RhdGUoKTsKfQoKY2xhc3MgX0R1dHlQYXlTaGVldFN0YXRlIGV4dGVuZHMgU3RhdGU8X0R1dHlQYXlTaGVldD4gewogIGZpbmFsIF9zZXJ2aWNlID0gU2NoZWR1bGVTZXJ2aWNlKCk7CiAgZmluYWwgX3N0b3JlID0gTG9jYWxTdG9yZSgpOwogIGZpbmFsIF9ub3cgPSBEYXRlVGltZS5ub3coKTsKCiAgbGF0ZSBpbnQgX3llYXI7CiAgbGF0ZSBpbnQgX21vbnRoOwogIFN0cmluZz8gX3BlcnNvbjsKICBMaXN0PFN0cmluZz4gX25hbWVzID0gW107CiAgTGlzdDxfUGF5RGV0YWlsPj8gX2RldGFpbHM7CiAgaW50IF90b3RhbFBheSA9IDA7CiAgYm9vbCBfbG9hZGluZyA9IGZhbHNlOwoKICBAb3ZlcnJpZGUKICB2b2lkIGluaXRTdGF0ZSgpIHsKICAgIHN1cGVyLmluaXRTdGF0ZSgpOwogICAgX3llYXIgPSBfbm93LnllYXI7CiAgICBfbW9udGggPSBfbm93Lm1vbnRoOwogICAgX2xvYWROYW1lcygpOwogIH0KCiAgRnV0dXJlPHZvaWQ+IF9sb2FkTmFtZXMoKSBhc3luYyB7CiAgICBmaW5hbCBwZW9wbGUgPSBhd2FpdCBfc3RvcmUubG9hZFBlb3BsZSgpOwogICAgZmluYWwgcm90YXRpbmcgPSBhd2FpdCBfc3RvcmUubG9hZFJvdGF0aW5nUGVvcGxlKCk7CiAgICBmaW5hbCBvdXQgPSA8U3RyaW5nPlsuLi5wZW9wbGVdOwogICAgZm9yIChmaW5hbCByIGluIHJvdGF0aW5nKSB7CiAgICAgIGlmICghb3V0LmNvbnRhaW5zKHIpKSBvdXQuYWRkKHIpOwogICAgfQogICAgaWYgKCFtb3VudGVkKSByZXR1cm47CiAgICBzZXRTdGF0ZSgoKSA9PiBfbmFtZXMgPSBvdXQpOwogIH0KCiAgaW50IF9wYXlPZihEdXR5U2xvdCBzKSB7CiAgICBzd2l0Y2ggKHMuZGF5VHlwZSkgewogICAgICBjYXNlIERheVR5cGUud29ya2RheToKICAgICAgY2FzZSBEYXlUeXBlLm1ha2VVcFdvcmtkYXk6CiAgICAgICAgaWYgKHMucGFydCA9PSBTaGlmdFBhcnQuYWZ0ZXJub29uKSByZXR1cm4gNTA7CiAgICAgICAgaWYgKHMucGFydCA9PSBTaGlmdFBhcnQubmlnaHQpIHJldHVybiAxMDA7CiAgICAgICAgcmV0dXJuIDA7CiAgICAgIGNhc2UgRGF5VHlwZS53ZWVrZW5kOgogICAgICAgIHJldHVybiBzLnBhcnQgPT0gU2hpZnRQYXJ0LmFsbERheSA/IDQwMCA6IDA7CiAgICAgIGNhc2UgRGF5VHlwZS5ob2xpZGF5OgogICAgICAgIGlmIChzLnBhcnQgIT0gU2hpZnRQYXJ0LmFsbERheSkgcmV0dXJuIDA7CiAgICAgICAgLy8g5pS+5YGH5Yy66Ze05YaF5oGw6YCi5ZGo5YWtIC8g5pel5oyJ5ZGo5pyrIDQwMO+8jOWFtuS9meaMieazleWumuiKguWBh+aXpSA2MDAKICAgICAgICBpZiAocy5kYXRlLndlZWtkYXkgPT0gRGF0ZVRpbWUuc2F0dXJkYXkgfHwKICAgICAgICAgICAgcy5kYXRlLndlZWtkYXkgPT0gRGF0ZVRpbWUuc3VuZGF5KSB7CiAgICAgICAgICByZXR1cm4gNDAwOwogICAgICAgIH0KICAgICAgICByZXR1cm4gNjAwOwogICAgfQogIH0KCiAgRnV0dXJlPHZvaWQ+IF9jYWxjKCkgYXN5bmMgewogICAgZmluYWwgcGVyc29uID0gX3BlcnNvbjsKICAgIGlmIChwZXJzb24gPT0gbnVsbCB8fCBwZXJzb24uaXNFbXB0eSkgcmV0dXJuOwogICAgc2V0U3RhdGUoKCkgewogICAgICBfbG9hZGluZyA9IHRydWU7CiAgICAgIF9kZXRhaWxzID0gbnVsbDsKICAgIH0pOwogICAgZmluYWwgYnVuZGxlID0gYXdhaXQgX3NlcnZpY2UuZnJvbVRvZGF5VG8oRGF0ZVRpbWUoX3llYXIsIF9tb250aCArIDEsIDApKTsKICAgIGZpbmFsIHJvd3MgPSBidW5kbGUuc2xvdHMKICAgICAgICAud2hlcmUoCiAgICAgICAgICAocykgPT4KICAgICAgICAgICAgICBzLmRhdGUueWVhciA9PSBfeWVhciAmJgogICAgICAgICAgICAgIHMuZGF0ZS5tb250aCA9PSBfbW9udGggJiYKICAgICAgICAgICAgICBzLnBlcnNvbk5hbWUgPT0gcGVyc29uLAogICAgICAgICkKICAgICAgICAubWFwKAogICAgICAgICAgKHMpID0+IF9QYXlEZXRhaWwoCiAgICAgICAgICAgIGRhdGU6IHMuZGF0ZSwKICAgICAgICAgICAgc2hpZnQ6IHMucGFydExhYmVsLAogICAgICAgICAgICBkZXRhaWw6IHMudGltZURldGFpbCwKICAgICAgICAgICAgdHlwZTogcy50eXBlTGFiZWwsCiAgICAgICAgICAgIHBheTogX3BheU9mKHMpLAogICAgICAgICAgKSwKICAgICAgICApCiAgICAgICAgLnRvTGlzdCgpOwogICAgdmFyIHRvdGFsID0gMDsKICAgIGZvciAoZmluYWwgciBpbiByb3dzKSB7CiAgICAgIHRvdGFsICs9IHIucGF5OwogICAgfQogICAgaWYgKCFtb3VudGVkKSByZXR1cm47CiAgICBzZXRTdGF0ZSgoKSB7CiAgICAgIF9kZXRhaWxzID0gcm93czsKICAgICAgX3RvdGFsUGF5ID0gdG90YWw7CiAgICAgIF9sb2FkaW5nID0gZmFsc2U7CiAgICB9KTsKICB9CgogIEBvdmVycmlkZQogIFdpZGdldCBidWlsZChCdWlsZENvbnRleHQgY29udGV4dCkgewogICAgZmluYWwgY3MgPSBUaGVtZS5vZihjb250ZXh0KS5jb2xvclNjaGVtZTsKICAgIGZpbmFsIHllYXJzID0gTGlzdDxpbnQ+LmdlbmVyYXRlKAogICAgICA1LAogICAgICAoaSkgPT4gX25vdy55ZWFyIC0gMiArIGksCiAgICAgIGdyb3dhYmxlOiBmYWxzZSwKICAgICk7CgogICAgcmV0dXJuIFNhZmVBcmVhKAogICAgICBjaGlsZDogUGFkZGluZygKICAgICAgICBwYWRkaW5nOiBFZGdlSW5zZXRzLm9ubHkoCiAgICAgICAgICBsZWZ0OiAxNiwKICAgICAgICAgIHJpZ2h0OiAxNiwKICAgICAgICAgIHRvcDogMTYsCiAgICAgICAgICBib3R0b206IE1lZGlhUXVlcnkub2YoY29udGV4dCkudmlld0luc2V0cy5ib3R0b20gKyAyMCwKICAgICAgICApLAogICAgICAgIGNoaWxkOiBTaW5nbGVDaGlsZFNjcm9sbFZpZXcoCiAgICAgICAgICBjaGlsZDogQ29sdW1uKAogICAgICAgICAgICBtYWluQXhpc1NpemU6IE1haW5BeGlzU2l6ZS5taW4sCiAgICAgICAgICAgIGNyb3NzQXhpc0FsaWdubWVudDogQ3Jvc3NBeGlzQWxpZ25tZW50LnN0cmV0Y2gsCiAgICAgICAgICAgIGNoaWxkcmVuOiBbCiAgICAgICAgICAgICAgVGV4dCgn5YC854+t6LS56K6h566XJywgc3R5bGU6IFRoZW1lLm9mKGNvbnRleHQpLnRleHRUaGVtZS50aXRsZUxhcmdlKSwKICAgICAgICAgICAgICBjb25zdCBTaXplZEJveChoZWlnaHQ6IDYpLAogICAgICAgICAgICAgIGNvbnN0IFRleHQoCiAgICAgICAgICAgICAgICAn6YCJ5oup5bm05Lu944CB5pyI5Lu95LiO5Lq65ZGY5ZCO77yM6K6h566X6K+l5Lq65Zyo5b2T5pyI55qE5omA5pyJ54+t5qyh5ZKM5oC76LS555So44CCJywKICAgICAgICAgICAgICAgIHN0eWxlOiBUZXh0U3R5bGUoY29sb3I6IENvbG9ycy5ncmV5LCBmb250U2l6ZTogMTIpLAogICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3goaGVpZ2h0OiAxMiksCiAgICAgICAgICAgICAgUm93KAogICAgICAgICAgICAgICAgY2hpbGRyZW46IFsKICAgICAgICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3goCiAgICAgICAgICAgICAgICAgICAgd2lkdGg6IDM0LAogICAgICAgICAgICAgICAgICAgIGNoaWxkOiBUZXh0KCflubTku70nLCBzdHlsZTogVGV4dFN0eWxlKGZvbnRTaXplOiAxMykpLAogICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICBjb25zdCBTaXplZEJveCh3aWR0aDogOCksCiAgICAgICAgICAgICAgICAgIEV4cGFuZGVkKAogICAgICAgICAgICAgICAgICAgIGNoaWxkOiBEcm9wZG93bkJ1dHRvbjxpbnQ+KAogICAgICAgICAgICAgICAgICAgICAgaXNFeHBhbmRlZDogdHJ1ZSwKICAgICAgICAgICAgICAgICAgICAgIHZhbHVlOiBfeWVhciwKICAgICAgICAgICAgICAgICAgICAgIGl0ZW1zOiB5ZWFycwogICAgICAgICAgICAgICAgICAgICAgICAgIC5tYXAoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAoeSkgPT4gRHJvcGRvd25NZW51SXRlbTxpbnQ+KAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICB2YWx1ZTogeSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2hpbGQ6IFRleHQoJyR5IOW5tCcpLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICAgICAgICAgICAgLnRvTGlzdCgpLAogICAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2VkOiAodikgewogICAgICAgICAgICAgICAgICAgICAgICBpZiAodiA9PSBudWxsKSByZXR1cm47CiAgICAgICAgICAgICAgICAgICAgICAgIHNldFN0YXRlKCgpIHsKICAgICAgICAgICAgICAgICAgICAgICAgICBfeWVhciA9IHY7CiAgICAgICAgICAgICAgICAgICAgICAgICAgX2RldGFpbHMgPSBudWxsOwogICAgICAgICAgICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgICAgICAgICAgIH0sCiAgICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3god2lkdGg6IDEyKSwKICAgICAgICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3goCiAgICAgICAgICAgICAgICAgICAgd2lkdGg6IDM0LAogICAgICAgICAgICAgICAgICAgIGNoaWxkOiBUZXh0KCfmnIjku70nLCBzdHlsZTogVGV4dFN0eWxlKGZvbnRTaXplOiAxMykpLAogICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICBjb25zdCBTaXplZEJveCh3aWR0aDogOCksCiAgICAgICAgICAgICAgICAgIEV4cGFuZGVkKAogICAgICAgICAgICAgICAgICAgIGNoaWxkOiBEcm9wZG93bkJ1dHRvbjxpbnQ+KAogICAgICAgICAgICAgICAgICAgICAgaXNFeHBhbmRlZDogdHJ1ZSwKICAgICAgICAgICAgICAgICAgICAgIHZhbHVlOiBfbW9udGgsCiAgICAgICAgICAgICAgICAgICAgICBpdGVtczogTGlzdDxpbnQ+LmdlbmVyYXRlKDEyLCAoaSkgPT4gaSArIDEpCiAgICAgICAgICAgICAgICAgICAgICAgICAgLm1hcCgKICAgICAgICAgICAgICAgICAgICAgICAgICAgIChtKSA9PiBEcm9wZG93bk1lbnVJdGVtPGludD4oCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhbHVlOiBtLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjaGlsZDogVGV4dCgnJG0g5pyIJyksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgICAgICAgICAgICAudG9MaXN0KCksCiAgICAgICAgICAgICAgICAgICAgICBvbkNoYW5nZWQ6ICh2KSB7CiAgICAgICAgICAgICAgICAgICAgICAgIGlmICh2ID09IG51bGwpIHJldHVybjsKICAgICAgICAgICAgICAgICAgICAgICAgc2V0U3RhdGUoKCkgewogICAgICAgICAgICAgICAgICAgICAgICAgIF9tb250aCA9IHY7CiAgICAgICAgICAgICAgICAgICAgICAgICAgX2RldGFpbHMgPSBudWxsOwogICAgICAgICAgICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgICAgICAgICAgIH0sCiAgICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgIF0sCiAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICBSb3coCiAgICAgICAgICAgICAgICBjaGlsZHJlbjogWwogICAgICAgICAgICAgICAgICBjb25zdCBTaXplZEJveCgKICAgICAgICAgICAgICAgICAgICB3aWR0aDogMzQsCiAgICAgICAgICAgICAgICAgICAgY2hpbGQ6IFRleHQoJ+S6uuWRmCcsIHN0eWxlOiBUZXh0U3R5bGUoZm9udFNpemU6IDEzKSksCiAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgIGNvbnN0IFNpemVkQm94KHdpZHRoOiA4KSwKICAgICAgICAgICAgICAgICAgRXhwYW5kZWQoCiAgICAgICAgICAgICAgICAgICAgY2hpbGQ6IERyb3Bkb3duQnV0dG9uPFN0cmluZz4oCiAgICAgICAgICAgICAgICAgICAgICBpc0V4cGFuZGVkOiB0cnVlLAogICAgICAgICAgICAgICAgICAgICAgdmFsdWU6IChfcGVyc29uICE9IG51bGwgJiYgX25hbWVzLmNvbnRhaW5zKF9wZXJzb24pKQogICAgICAgICAgICAgICAgICAgICAgICAgID8gX3BlcnNvbgogICAgICAgICAgICAgICAgICAgICAgICAgIDogbnVsbCwKICAgICAgICAgICAgICAgICAgICAgIGhpbnQ6IGNvbnN0IFRleHQoJ+KAlCDpgInmi6nkurrlkZgg4oCUJyksCiAgICAgICAgICAgICAgICAgICAgICBpdGVtczogX25hbWVzCiAgICAgICAgICAgICAgICAgICAgICAgICAgLm1hcCgKICAgICAgICAgICAgICAgICAgICAgICAgICAgIChuKSA9PiBEcm9wZG93bk1lbnVJdGVtPFN0cmluZz4oCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhbHVlOiBuLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjaGlsZDogVGV4dChuKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgICAgICAgKQogICAgICAgICAgICAgICAgICAgICAgICAgIC50b0xpc3QoKSwKICAgICAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlZDogKHYpID0+IHNldFN0YXRlKCgpID0+IF9wZXJzb24gPSB2KSwKICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgXSwKICAgICAgICAgICAgICApLAogICAgICAgICAgICAgIGNvbnN0IFNpemVkQm94KGhlaWdodDogMTIpLAogICAgICAgICAgICAgIEZpbGxlZEJ1dHRvbigKICAgICAgICAgICAgICAgIG9uUHJlc3NlZDogKF9wZXJzb24gPT0gbnVsbCB8fCBfcGVyc29uIS5pc0VtcHR5IHx8IF9sb2FkaW5nKQogICAgICAgICAgICAgICAgICAgID8gbnVsbAogICAgICAgICAgICAgICAgICAgIDogX2NhbGMsCiAgICAgICAgICAgICAgICBjaGlsZDogVGV4dChfbG9hZGluZyA/ICforqHnrpfkuK3igKYnIDogJ+iuoeeulycpLAogICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgaWYgKF9kZXRhaWxzICE9IG51bGwpIC4uLlsKICAgICAgICAgICAgICAgIGNvbnN0IFNpemVkQm94KGhlaWdodDogMTIpLAogICAgICAgICAgICAgICAgQ29udGFpbmVyKAogICAgICAgICAgICAgICAgICBwYWRkaW5nOiBjb25zdCBFZGdlSW5zZXRzLmFsbCgxMiksCiAgICAgICAgICAgICAgICAgIGRlY29yYXRpb246IEJveERlY29yYXRpb24oCiAgICAgICAgICAgICAgICAgICAgY29sb3I6IGNzLnN1cmZhY2VDb250YWluZXJMb3csCiAgICAgICAgICAgICAgICAgICAgYm9yZGVyOiBCb3JkZXIuYWxsKGNvbG9yOiBjcy5vdXRsaW5lVmFyaWFudCksCiAgICAgICAgICAgICAgICAgICAgYm9yZGVyUmFkaXVzOiBCb3JkZXJSYWRpdXMuY2lyY3VsYXIoMTApLAogICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICBjaGlsZDogQ29sdW1uKAogICAgICAgICAgICAgICAgICAgIGNyb3NzQXhpc0FsaWdubWVudDogQ3Jvc3NBeGlzQWxpZ25tZW50LnN0YXJ0LAogICAgICAgICAgICAgICAgICAgIGNoaWxkcmVuOiBbCiAgICAgICAgICAgICAgICAgICAgICBUZXh0KAogICAgICAgICAgICAgICAgICAgICAgICAnJF9wZXJzb24g5ZyoICRfeWVhciDlubQgJF9tb250aCDmnIjnmoTlgLznj63mg4XlhrXvvJonLAogICAgICAgICAgICAgICAgICAgICAgICBzdHlsZTogY29uc3QgVGV4dFN0eWxlKAogICAgICAgICAgICAgICAgICAgICAgICAgIGZvbnRTaXplOiAxNCwKICAgICAgICAgICAgICAgICAgICAgICAgICBmb250V2VpZ2h0OiBGb250V2VpZ2h0Lnc2MDAsCiAgICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgY29uc3QgU2l6ZWRCb3goaGVpZ2h0OiA4KSwKICAgICAgICAgICAgICAgICAgICAgIGlmIChfZGV0YWlscyEuaXNFbXB0eSkKICAgICAgICAgICAgICAgICAgICAgICAgY29uc3QgVGV4dCgKICAgICAgICAgICAgICAgICAgICAgICAgICAn6K+l5pyI5peg54+t5qyh6K6w5b2V44CCJywKICAgICAgICAgICAgICAgICAgICAgICAgICBzdHlsZTogVGV4dFN0eWxlKGNvbG9yOiBDb2xvcnMuZ3JleSwgZm9udFNpemU6IDEyKSwKICAgICAgICAgICAgICAgICAgICAgICAgKQogICAgICAgICAgICAgICAgICAgICAgZWxzZQogICAgICAgICAgICAgICAgICAgICAgICAuLi5fZGV0YWlscyEubWFwKAogICAgICAgICAgICAgICAgICAgICAgICAgIChkKSA9PiBQYWRkaW5nKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgcGFkZGluZzogY29uc3QgRWRnZUluc2V0cy5zeW1tZXRyaWModmVydGljYWw6IDUpLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgY2hpbGQ6IFJvdygKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2hpbGRyZW46IFsKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBFeHBhbmRlZCgKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNoaWxkOiBDb2x1bW4oCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNyb3NzQXhpc0FsaWdubWVudDoKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIENyb3NzQXhpc0FsaWdubWVudC5zdGFydCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2hpbGRyZW46IFsKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0KAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgJyR7ZC5kYXRlLm1vbnRofS8ke2QuZGF0ZS5kYXl9IMK3ICR7ZC5zaGlmdH0gwrcgJHtkLnR5cGV9JywKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0eWxlOiBjb25zdCBUZXh0U3R5bGUoZm9udFNpemU6IDEzKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBkLmRldGFpbCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0eWxlOiBjb25zdCBUZXh0U3R5bGUoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbG9yOiBDb2xvcnMuZ3JleSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZm9udFNpemU6IDExLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBdLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAnwqUke2QucGF5fScsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBzdHlsZTogVGV4dFN0eWxlKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBmb250U2l6ZTogMTQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZvbnRXZWlnaHQ6IEZvbnRXZWlnaHQudzYwMCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY29sb3I6IGNzLnByaW1hcnksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIF0sCiAgICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgICBjb25zdCBQYWRkaW5nKAogICAgICAgICAgICAgICAgICAgICAgICBwYWRkaW5nOiBFZGdlSW5zZXRzLm9ubHkodG9wOiAxMCksCiAgICAgICAgICAgICAgICAgICAgICAgIGNoaWxkOiBEaXZpZGVyKGhlaWdodDogMSksCiAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgUm93KAogICAgICAgICAgICAgICAgICAgICAgICBtYWluQXhpc0FsaWdubWVudDogTWFpbkF4aXNBbGlnbm1lbnQuc3BhY2VCZXR3ZWVuLAogICAgICAgICAgICAgICAgICAgICAgICBjaGlsZHJlbjogWwogICAgICAgICAgICAgICAgICAgICAgICAgIGNvbnN0IFRleHQoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAn5ZCI6K6hJywKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0eWxlOiBUZXh0U3R5bGUoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZvbnRTaXplOiAxNSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZm9udFdlaWdodDogRm9udFdlaWdodC53NjAwLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAnwqUkX3RvdGFsUGF5JywKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHN0eWxlOiBUZXh0U3R5bGUoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZvbnRTaXplOiAxNSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZm9udFdlaWdodDogRm9udFdlaWdodC53NjAwLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb2xvcjogY3MucHJpbWFyeSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICAgICAgICAgXSwKICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgXSwKICAgICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICBjb25zdCBTaXplZEJveChoZWlnaHQ6IDEwKSwKICAgICAgICAgICAgICAgIGNvbnN0IFRleHQoCiAgICAgICAgICAgICAgICAgICfor7TmmI7vvJrlt6XkvZzml6XkuIvljYggwqU1MOOAgeaZmuS4iiDCpTEwMO+8m+WRqOacq+WFqOWkqSDCpTQwMO+8m+azleWumuiKguWBh+aXpeWFqOWkqSDCpTYwMO+8m+iwg+S8keS4iuePreaXpeaMieW3peS9nOaXpeagh+WHhuiuoei0ue+8m+S4iuWNiOS4jeiuoei0ueOAgicsCiAgICAgICAgICAgICAgICAgIHN0eWxlOiBUZXh0U3R5bGUoY29sb3I6IENvbG9ycy5ncmV5LCBmb250U2l6ZTogMTIpLAogICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICBdLAogICAgICAgICAgICAgIGNvbnN0IFNpemVkQm94KGhlaWdodDogMTYpLAogICAgICAgICAgICAgIE91dGxpbmVkQnV0dG9uKAogICAgICAgICAgICAgICAgb25QcmVzc2VkOiAoKSA9PiBOYXZpZ2F0b3IucG9wKGNvbnRleHQpLAogICAgICAgICAgICAgICAgY2hpbGQ6IGNvbnN0IFRleHQoJ+WFs+mXrScpLAogICAgICAgICAgICAgICksCiAgICAgICAgICAgIF0sCiAgICAgICAgICApLAogICAgICAgICksCiAgICAgICksCiAgICApOwogIH0KfQo=
+import 'package:flutter/material.dart';
+
+import '../models/duty_slot.dart';
+import '../services/schedule_service.dart';
+import '../store/local_store.dart';
+
+/// 长按「今天」按钮打开的值班费计算弹层。
+/// 规则：上午不计费；工作日下午 ¥50、晚上 ¥100；周末全天 ¥400；
+/// 法定节假日全天 ¥600（放假区间内恰逢周六/日按周末 ¥400）；调休上班日按工作日计费。
+Future<void> showDutyPaySheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => const _DutyPaySheet(),
+  );
+}
+
+class _PayDetail {
+  final DateTime date;
+  final String shift;
+  final String detail;
+  final String type;
+  final int pay;
+
+  const _PayDetail({
+    required this.date,
+    required this.shift,
+    required this.detail,
+    required this.type,
+    required this.pay,
+  });
+}
+
+class _DutyPaySheet extends StatefulWidget {
+  const _DutyPaySheet();
+
+  @override
+  State<_DutyPaySheet> createState() => _DutyPaySheetState();
+}
+
+class _DutyPaySheetState extends State<_DutyPaySheet> {
+  final _service = ScheduleService();
+  final _store = LocalStore();
+  final _now = DateTime.now();
+
+  late int _year;
+  late int _month;
+  String? _person;
+  List<String> _names = [];
+  List<_PayDetail>? _details;
+  int _totalPay = 0;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _year = _now.year;
+    _month = _now.month;
+    _loadNames();
+  }
+
+  Future<void> _loadNames() async {
+    final people = await _store.loadPeople();
+    final rotating = await _store.loadRotatingPeople();
+    final out = <String>[...people];
+    for (final r in rotating) {
+      if (!out.contains(r)) out.add(r);
+    }
+    if (!mounted) return;
+    setState(() => _names = out);
+  }
+
+  int _payOf(DutySlot s) {
+    switch (s.dayType) {
+      case DayType.workday:
+      case DayType.makeUpWorkday:
+        if (s.part == ShiftPart.afternoon) return 50;
+        if (s.part == ShiftPart.night) return 100;
+        return 0;
+      case DayType.weekend:
+        return s.part == ShiftPart.allDay ? 400 : 0;
+      case DayType.holiday:
+        if (s.part != ShiftPart.allDay) return 0;
+        // 放假区间内恰逢周六 / 日按周末 400，其余按法定节假日 600
+        if (s.date.weekday == DateTime.saturday ||
+            s.date.weekday == DateTime.sunday) {
+          return 400;
+        }
+        return 600;
+    }
+  }
+
+  Future<void> _calc() async {
+    final person = _person;
+    if (person == null || person.isEmpty) return;
+    setState(() {
+      _loading = true;
+      _details = null;
+    });
+    final bundle = await _service.fromTodayTo(DateTime(_year, _month + 1, 0));
+    final rows = bundle.slots
+        .where(
+          (s) =>
+              s.date.year == _year &&
+              s.date.month == _month &&
+              s.personName == person,
+        )
+        .map(
+          (s) => _PayDetail(
+            date: s.date,
+            shift: s.partLabel,
+            detail: s.timeDetail,
+            type: s.typeLabel,
+            pay: _payOf(s),
+          ),
+        )
+        .toList();
+    var total = 0;
+    for (final r in rows) {
+      total += r.pay;
+    }
+    if (!mounted) return;
+    setState(() {
+      _details = rows;
+      _totalPay = total;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final years = List<int>.generate(
+      5,
+      (i) => _now.year - 2 + i,
+      growable: false,
+    );
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('值班费计算', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 6),
+              const Text(
+                '选择年份、月份与人员后，计算该人在当月的所有班次和总费用。',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 34,
+                    child: Text('年份', style: TextStyle(fontSize: 13)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: DropdownButton<int>(
+                      isExpanded: true,
+                      value: _year,
+                      items: years
+                          .map(
+                            (y) => DropdownMenuItem<int>(
+                              value: y,
+                              child: Text('$y 年'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) {
+                        if (v == null) return;
+                        setState(() {
+                          _year = v;
+                          _details = null;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const SizedBox(
+                    width: 34,
+                    child: Text('月份', style: TextStyle(fontSize: 13)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: DropdownButton<int>(
+                      isExpanded: true,
+                      value: _month,
+                      items: List<int>.generate(12, (i) => i + 1)
+                          .map(
+                            (m) => DropdownMenuItem<int>(
+                              value: m,
+                              child: Text('$m 月'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) {
+                        if (v == null) return;
+                        setState(() {
+                          _month = v;
+                          _details = null;
+                        });
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 34,
+                    child: Text('人员', style: TextStyle(fontSize: 13)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      value: (_person != null && _names.contains(_person))
+                          ? _person
+                          : null,
+                      hint: const Text('— 选择人员 —'),
+                      items: _names
+                          .map(
+                            (n) => DropdownMenuItem<String>(
+                              value: n,
+                              child: Text(n),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (v) => setState(() => _person = v),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: (_person == null || _person!.isEmpty || _loading)
+                    ? null
+                    : _calc,
+                child: Text(_loading ? '计算中…' : '计算'),
+              ),
+              if (_details != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerLow,
+                    border: Border.all(color: cs.outlineVariant),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$_person 在 $_year 年 $_month 月的值班情况：',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (_details!.isEmpty)
+                        const Text(
+                          '该月无班次记录。',
+                          style: TextStyle(color: Colors.grey, fontSize: 12),
+                        )
+                      else
+                        ..._details!.map(
+                          (d) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${d.date.month}/${d.date.day} · ${d.shift} · ${d.type}',
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
+                                      Text(
+                                        d.detail,
+                                        style: const TextStyle(
+                                          color: Colors.grey,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  '¥${d.pay}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: cs.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 10),
+                        child: Divider(height: 1),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '合计',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '¥$_totalPay',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: cs.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  '说明：工作日下午 ¥50、晚上 ¥100；周末全天 ¥400；法定节假日全天 ¥600；调休上班日按工作日标准计费；上午不计费。',
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+              ],
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('关闭'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

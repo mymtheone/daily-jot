@@ -1,1 +1,125 @@
-IyDlgLznj63ooaggQXBwIOKAlCBBbmRyb2lkIEFQSyDmiZPljIXmjIfljZcKCiMjIOeOr+Wig+WHhuWkh++8iOacrOacuuWwmuacquWuieijhe+8iQoK5Lul5LiL5bel5YW36ZO+5b+F6aG75a6J6KOF5ZCO5omN6IO95omn6KGMIGBmbHV0dGVyIGJ1aWxkYO+8mgoKIyMjIDEuIOWuieijhSBKYXZhL0pES++8iOW/hemcgO+8iQpgYGBiYXNoCiMgSG9tZWJyZXcg5pa55byPCmJyZXcgaW5zdGFsbCBvcGVuamRrQDE3CgojIOmFjee9riBKQVZBX0hPTUUKZXhwb3J0IEpBVkFfSE9NRT0kKC91c3IvbGliZXhlYy9qYXZhX2hvbWUgLXYgMTcpCmBgYAoKIyMjIDIuIOWuieijhSBGbHV0dGVyIFNESwpgYGBiYXNoCmJyZXcgdGFwIGZlbGlwZWFkL2ZsdXR0ZXItaW50ZWxsaWogJiYgYnJldyBpbnN0YWxsIGZsdXR0ZXIKIyDmiJbku47lrpjnvZHkuIvovb06IGh0dHBzOi8vZG9jcy5mbHV0dGVyLmRldi9nZXQtc3RhcnRlZC9pbnN0YWxsL21hY29zCmZsdXR0ZXIgLS12ZXJzaW9uICAgIyDnoa7orqQgPj0gMy4wLjAKYGBgCgojIyMgMy4g5a6J6KOFIEFuZHJvaWQgU0RLICYg5ZG95Luk6KGM5bel5YW3CmBgYGJhc2gKYnJldyBpbnN0YWxsIGFuZHJvaWQtcGxhdGZvcm0tdG9vbHMgICAjIGFkYgoKIyDmiJbpgJrov4cgSURFIOWuieijhSBBbmRyb2lkIFN0dWRpbyDoh6rliqjojrflj5YKIyDnoa7orqQgcGxhdGZvcm0tdG9vbHMg5Y+v55SoCmFkYiB2ZXJzaW9uCmBgYAoKIyMjIDQuIOi/nuaOpeecn+acuuiwg+ivle+8iOWPr+mAieS9huaOqOiNkO+8iQpgYGBiYXNoCmFkYiBkZXZpY2VzICAgICAgICAgICMg56Gu6K6k6K6+5aSH5bey6L+e5o6lCmFkYiBzaGVsbCAgICAgICAgICAgICMg6L+b5YWl5omL5py6CmBgYAoKLS0tCgojIyDpobnnm67nu5PmnoQKCmBgYApkYWlseV9qb3QvCuKUnOKUgOKUgCBwdWJzcGVjLnlhbWwgICAgICAgICAgICAgICAgICAgICAjIOS+nei1luWjsOaYju+8iOW3suWwsee7qu+8iQrilJzilIDilIAgYW5hbHlzaXNfb3B0aW9ucy55YW1sICAgICAgICAgICAgIyDliIbmnpDphY3nva4K4pSc4pSA4pSAIC5naXRpZ25vcmUK4pSc4pSA4pSAIHNpbXVsYXRvci5odG1sICAgICAgICAgICAgICAgICAgICMgSFRNTCDmqKHmi5/lmajvvIjmnIDmlrDniYjvvIzlip/og73mnIDlhajvvIkK4pSc4pSA4pSAIGxpYi8K4pSCICAg4pSc4pSA4pSAIG1haW4uZGFydCAgICAgICAgICAgICAgICAgICAgIyDlhaXlj6PvvIjml7bljLrliJ3lp4vljJbvvIkK4pSCICAg4pSc4pSA4pSAIG1vZGVscy9kdXR5X3Nsb3QuZGFydCAgICAgICAgIyDnj63mrKHmqKHlnovvvIjml6fvvJrlhajlpKkwMC0yNCzlm7rlrpoxNzozMOWknOePre+8iQrilIIgICDilJzilIDilIAgZW5naW5lL3NjaGVkdWxlX2VuZ2luZS5kYXJ0ICAjIOaOkuePreW8leaTju+8iOaXp+eJiOiKguWBh+aXpeWIpOWumu+8iQrilIIgICDilJzilIDilIAgZW5naW5lL2F1dG9fc2NoZWR1bGVyLmRhcnQgICAjIOiHquWKqOaOkuePre+8iOaXp+eJiOi9ruabv+mAu+i+ke+8iQrilIIgICDilJzilIDilIAgZW5naW5lL2NhbGVuZGFyX2hvbGlkYXlzLmRhcnQgIyDml6XljoboioLlgYfml6XvvIjml6fniYjvvIkK4pSCICAg4pSc4pSA4pSAIHNlcnZpY2VzL2NhbGVuZGFyX3N5bmMuZGFydCAgIyDml6Xljobor7vlhpnmnI3liqEK4pSCICAg4pSc4pSA4pSAIHN0b3JlL2xvY2FsX3N0b3JlLmRhcnQgICAgICAgIyBsb2NhbFN0b3JhZ2Uvc3RvcmUK4pSCICAg4pSc4pSA4pSAIHBhZ2VzL2hvbWVfcGFnZS5kYXJ0ICAgICAgICAgIyDku4rml6XlgLznj63pobUK4pSCICAg4pSc4pSA4pSAIHBhZ2VzL2NhbGVuZGFyX3BhZ2UuZGFydCAgICAgIyDnj63ooajmnIjljobpobUK4pSCICAg4pSc4pSA4pSAIHBhZ2VzL3NldHRpbmdzX3BhZ2UuZGFydCAgICAgIyDorr7nva7pobUK4pSCICAg4pSU4pSA4pSAIHdpZGdldHMvZGF5X2RldGFpbF9zaGVldC5kYXJ0ICMg5pel6K+m5oOF6Z2i5p2/CuKUgiAgIOKUlOKUgOKUgCB3aWRnZXRzL3BlcnNvbl9zaGVldC5kYXJ0ICAgICAjIOaJi+WKqOimhueblumdouadvwrilIIgICDilJTilIDilIAgd2lkZ2V0cy9kYXlfY29sb3JzLmRhcnQgICAgICAgIyDml6XmnJ/popzoibLlrprkuYkK4pSc4pSA4pSAIGFuZHJvaWQvCuKUgiAgIOKUlOKUgOKUgCBhcHAvc3JjL21haW4vQW5kcm9pZE1hbmlmZXN0LnhtbCAjIOS7heaXpeWOhuadg+mZkCArIGxhYmVsPSLlgLznj63ooagiCmBgYAoK4pqg77iPICoqRGFydCDku6PnoIHmu57lkI7kuo7mqKHmi5/lmaggdjYqKiDigJQgU2ltdWxhdG9yIOW3suacieacgOaWsOWKn+iDve+8iOWto+iKguePreasoeOAgeWkmui9ruabv+eLrOeri+mmluePreaXpeetie+8ie+8jOS9hiBgbGliL2Ag5LiLIERhcnQg5paH5Lu25LuN5rK/55So5pen6KeE5YiZ77yM5omT5YyF5YmN6ZyA5ZCM5q2l44CCCgotLS0KCiMjIOaJk+WMheatpemqpAoKIyMjIFN0ZXAgMTog5ZCM5q2l5qih5ouf5Zmo5pyA5paw5Luj56CB5YiwIERhcnQK5bCGIGBzaW11bGF0b3IuaHRtbGAg5Lit55qE5pyA5paw6YC76L6R56e75qSN5YiwIGBsaWIvYCDkuIvnmoQgRGFydCDmlofku7bvvJoKCnwg54m55oCnIHwgU2ltdWxhdG9yICh2NikgfCBEYXJ0IOW9k+WJjeeKtuaAgSB8CnwtLS0tLS18LS0tLS0tLS0tLS0tLS0tfC0tLS0tLS0tLS0tLS0tfAp8IOm7mOiupOS6uuWRmCB8IOWtmeOAgemZiOOAgeW8oOOAgeadjiB8IOKchSDlkIzmraUgfAp8IOWto+iKguePreasoSB8IDUtOeaciOS4i+WNiDEyLTE45pmaMTgtOCAvIDEwLTTkuIvljYgxMi0xNzozMOaZmjE3OjMwLTggfCDinYwg5b6F5ZCM5q2l77yI5penMTc6MzDvvIkgfAp8IOWRqOacq+iKguWBh+aXpeWFqOWkqSB8IDA4OjAwLeasoeaXpTA4OjAwIHwg4p2MIOW+heWQjOatpe+8iOaXpzAwOjAwLTI0OjAw77yJIHwKfCDova7mm7/kurrlkZjni6znq4vorr7nva4gfCDmr4/kurrni6znq4vpppbkuKrova7mm7/ml6Ur5ZGo5pyfIHwg4p2MIOW+heWQjOatpe+8iOaXp+WFqOWxgHJvdGF0ZVN0YXJ077yJIHwKfCDkuIvmnIjpobrlu7bkuIrmnIggfCB1bml06Leo5pyI57Sv6K6h5LiN6YeN572uIHwg4p2MIOW+heWQjOatpSB8Cnwg5YC854+t6LS56K6h566XIHwg5LiK5Y2I5LiN6K6hL+S4i+WNiDUwL+aZmuS4ijEwMC/lkajmnKs0MDAv5rOV5a6aNjAwIHwg4p2MIOacquWunueOsCB8Cnwg6LCD5LyR5LiK54+t5pelIHwg5oyJ5bel5L2c5pel6K6h6LS5IHwg4pyFIOexu+Wei+acieS9huacquaMieW3peS9nOaXpeiuoSB8CgojIyMgU3RlcCAyOiDmo4Dmn6XnvJbor5EKYGBgYmFzaApjZCAvVXNlcnMvc3VuaGFvL1dvcmtCdWRkeS8yMDI2LTEyLTI2LTE5LTIxLTAzL2RhaWx5X2pvdApmbHV0dGVyIGFuYWx5emUgICAgIyDpnZnmgIHliIbmnpDmo4Dmn6UKYGBgCgojIyMgU3RlcCAzOiDmiZPljIUgUmVsZWFzZSBBUEsKYGBgYmFzaApmbHV0dGVyIGJ1aWxkIGFwayAtLXJlbGVhc2UKYGBgCgrkuqfnianot6/lvoQ6CmBgYApidWlsZC9hcHAvb3V0cHV0cy9mbHV0dGVyLWFway9hcHAtcmVsZWFzZS5hcGsKYGBgCgojIyMgU3RlcCA0OiDlronoo4XliLDnnJ/mnLoKYGBgYmFzaAphZGIgaW5zdGFsbCAtciBidWlsZC9hcHAvb3V0cHV0cy9mbHV0dGVyLWFway9hcHAtcmVsZWFzZS5hcGsKYWRiIHNoZWxsIGFtIHN0YXJ0IC1uIGNvbS5leGFtcGxlLmRhaWx5X2pvdC8uTWFpbkFjdGl2aXR5CmBgYAoKLS0tCgojIyDlt7Lnn6Xpl67popjkuI7lvoXop6PlhrMKCjEuICoq5pys5py65pegIEZsdXR0ZXIgU0RLKiog4oCUIOaXoOazleWcqOacuuWZqOS4iuaJp+ihjOe8luivkQoyLiAqKuaXoCBKREsvSmF2YSoqIOKAlCBGbHV0dGVyIOmcgOimgSBKYXZhIOe8luivkeeOr+WigwozLiAqKuaXoCBBbmRyb2lkIFNESyoqIOKAlCBgcGxhdGZvcm1zYCDnm67lvZXkuI3lrZjlnKgKNC4gKipEYXJ0IOS7o+eggeiQveWQjuS6juaooeaLn+WZqCoqIOKAlCDlu7rorq7lhYjlrozmiJAgdjYg5ZCM5q2l5YaN5omT5YyFCgotLS0KCiMjIOabv+S7o+aWueahiAoK5aaC5p6c5pys5py65pqC5LiN5pa55L6/5a6J6KOF5byA5Y+R546v5aKD77yM5Y+v5Lul77yaCgoxLiAqKuS9v+eUqCBDSS9DRCoqOiBHaXRIdWIgQWN0aW9ucyAoYGFuZHJvaWQtYWN0aW9ucy9zZXR1cC1hbmRyb2lkYCkKMi4gKirkvb/nlKggRmlyZWJhc2UgQXBwIERpc3RyaWJ1dGlvbioqOiDkuIrkvKDliLDlhoXmtYsKMy4gKirov5znqIvnvJbor5HlkI7pgJrov4cgQURCIOWuieijhSoqCjQuICoq562J5b6F5Zui6Zif5YW25LuW5byA5Y+R6ICF5pyJIEZsdXR0ZXIg546v5aKD5Y2P5Yqp5omT5YyFKioK
+# 值班表 App — Android APK 打包指南
+
+## 环境准备（本机尚未安装）
+
+以下工具链必须安装后才能执行 `flutter build`：
+
+### 1. 安装 Java/JDK（必需）
+```bash
+# Homebrew 方式
+brew install openjdk@17
+
+# 配置 JAVA_HOME
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+```
+
+### 2. 安装 Flutter SDK
+```bash
+brew tap felipead/flutter-intellij && brew install flutter
+# 或从官网下载: https://docs.flutter.dev/get-started/install/macos
+flutter --version   # 确认 >= 3.0.0
+```
+
+### 3. 安装 Android SDK & 命令行工具
+```bash
+brew install android-platform-tools   # adb
+
+# 或通过 IDE 安装 Android Studio 自动获取
+# 确认 platform-tools 可用
+adb version
+```
+
+### 4. 连接真机调试（可选但推荐）
+```bash
+adb devices          # 确认设备已连接
+adb shell            # 进入手机
+```
+
+---
+
+## 项目结构
+
+```
+daily_jot/
+├── pubspec.yaml                     # 依赖声明（已就绪）
+├── analysis_options.yaml            # 分析配置
+├── .gitignore
+├── simulator.html                   # HTML 模拟器（最新版，功能最全）
+├── lib/
+│   ├── main.dart                    # 入口（时区初始化）
+│   ├── models/duty_slot.dart        # 班次模型（旧：全天00-24,固定17:30夜班）
+│   ├── engine/schedule_engine.dart  # 排班引擎（旧版节假日判定）
+│   ├── engine/auto_scheduler.dart   # 自动排班（旧版轮替逻辑）
+│   ├── engine/calendar_holidays.dart # 日历节假日（旧版）
+│   ├── services/calendar_sync.dart  # 日历读写服务
+│   ├── store/local_store.dart       # localStorage/store
+│   ├── pages/home_page.dart         # 今日值班页
+│   ├── pages/calendar_page.dart     # 班表月历页
+│   ├── pages/settings_page.dart     # 设置页
+│   └── widgets/day_detail_sheet.dart # 日详情面板
+│   └── widgets/person_sheet.dart     # 手动覆盖面板
+│   └── widgets/day_colors.dart       # 日期颜色定义
+├── android/
+│   └── app/src/main/AndroidManifest.xml # 仅日历权限 + label="值班表"
+```
+
+⚠️ **Dart 代码滞后于模拟器 v6** — Simulator 已有最新功能（季节班次、多轮替独立首班日等），但 `lib/` 下 Dart 文件仍沿用旧规则，打包前需同步。
+
+---
+
+## 打包步骤
+
+### Step 1: 同步模拟器最新代码到 Dart
+将 `simulator.html` 中的最新逻辑移植到 `lib/` 下的 Dart 文件：
+
+| 特性 | Simulator (v6) | Dart 当前状态 |
+|------|---------------|--------------|
+| 默认人员 | 孙、陈、张、李 | ✅ 同步 |
+| 季节班次 | 5-9月下午12-18晚18-8 / 10-4下午12-17:30晚17:30-8 | ❌ 待同步（旧17:30） |
+| 周末节假日全天 | 08:00-次日08:00 | ❌ 待同步（旧00:00-24:00） |
+| 轮替人员独立设置 | 每人独立首个轮替日+周期 | ❌ 待同步（旧全局rotateStart） |
+| 下月顺延上月 | unit跨月累计不重置 | ❌ 待同步 |
+| 值班费计算 | 上午不计/下午50/晚上100/周末400/法定600 | ❌ 未实现 |
+| 调休上班日 | 按工作日计费 | ✅ 类型有但未按工作日计 |
+
+### Step 2: 检查编译
+```bash
+cd /Users/sunhao/WorkBuddy/2026-12-26-19-21-03/daily_jot
+flutter analyze    # 静态分析检查
+```
+
+### Step 3: 打包 Release APK
+```bash
+flutter build apk --release
+```
+
+产物路径:
+```
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+### Step 4: 安装到真机
+```bash
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+adb shell am start -n com.example.daily_jot/.MainActivity
+```
+
+---
+
+## 已知问题与待解决
+
+1. **本机无 Flutter SDK** — 无法在机器上执行编译
+2. **无 JDK/Java** — Flutter 需要 Java 编译环境
+3. **无 Android SDK** — `platforms` 目录不存在
+4. **Dart 代码落后于模拟器** — 建议先完成 v6 同步再打包
+
+---
+
+## 替代方案
+
+如果本机暂不方便安装开发环境，可以：
+
+1. **使用 CI/CD**: GitHub Actions (`android-actions/setup-android`)
+2. **使用 Firebase App Distribution**: 上传到内测
+3. **远程编译后通过 ADB 安装**
+4. **等待团队其他开发者有 Flutter 环境协助打包**

@@ -1,1 +1,25 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgppbXBvcnQgJ3dpZGdldHMvbWFpbl9zaGVsbC5kYXJ0JzsKCi8vLyBBcHAg5YWl5Y+j77ya5bqV6YOo44CM5LuK5pelIC8g54+t6KGoIC8g6K6+572u44CN5LiJ5qCP77yM6IqC5YGH5pel5LuO572R5LiK6I635Y+W77yI5LiN55Sz6K+35pel5Y6G5p2D6ZmQ77yJ44CCCkZ1dHVyZTx2b2lkPiBtYWluKCkgYXN5bmMgewogIFdpZGdldHNGbHV0dGVyQmluZGluZy5lbnN1cmVJbml0aWFsaXplZCgpOwogIHJ1bkFwcChjb25zdCBKb3RBcHAoKSk7Cn0KCmNsYXNzIEpvdEFwcCBleHRlbmRzIFN0YXRlbGVzc1dpZGdldCB7CiAgY29uc3QgSm90QXBwKHtzdXBlci5rZXl9KTsKCiAgQG92ZXJyaWRlCiAgV2lkZ2V0IGJ1aWxkKEJ1aWxkQ29udGV4dCBjb250ZXh0KSB7CiAgICByZXR1cm4gTWF0ZXJpYWxBcHAoCiAgICAgIHRpdGxlOiAn5YC854+t6KGoJywKICAgICAgZGVidWdTaG93Q2hlY2tlZE1vZGVCYW5uZXI6IGZhbHNlLAogICAgICB0aGVtZTogVGhlbWVEYXRhKAogICAgICAgIGNvbG9yU2NoZW1lOiBDb2xvclNjaGVtZS5mcm9tU2VlZChzZWVkQ29sb3I6IENvbG9ycy5pbmRpZ28pLAogICAgICApLAogICAgICBob21lOiBjb25zdCBNYWluU2hlbGwoKSwKICAgICk7CiAgfQp9Cg==
+import 'package:flutter/material.dart';
+
+import 'widgets/main_shell.dart';
+
+/// App 入口：底部「今日 / 班表 / 设置」三栏，节假日从网上获取（不申请日历权限）。
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const JotApp());
+}
+
+class JotApp extends StatelessWidget {
+  const JotApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: '值班表',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+      ),
+      home: const MainShell(),
+    );
+  }
+}

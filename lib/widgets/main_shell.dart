@@ -1,1 +1,67 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgppbXBvcnQgJy4uL3BhZ2VzL2NhbGVuZGFyX3BhZ2UuZGFydCc7CmltcG9ydCAnLi4vcGFnZXMvaG9tZV9wYWdlLmRhcnQnOwppbXBvcnQgJy4uL3BhZ2VzL3NldHRpbmdzX3BhZ2UuZGFydCc7CmltcG9ydCAnLi4vc2VydmljZXMvc2NoZWR1bGVfc2VydmljZS5kYXJ0JzsKCi8vLyDlupXpg6jlr7zoiKrmoI/vvJrku4rml6UgLyDnj63ooaggLyDorr7nva7vvIjkuI7mqKHmi5/lmajkuIDoh7TvvInjgIIKLy8vIOS4ieS4qumhtemdoueUqCBJbmRleGVkU3RhY2sg5L+d5oyB5ZCE6Ieq54q25oCB77yb6K6+572u6aG15Yi35paw6IqC5YGH5pel5ZCO5pW05L2T6YeN5bu65Lul5ZCM5q2l5o6S54+t44CCCmNsYXNzIE1haW5TaGVsbCBleHRlbmRzIFN0YXRlZnVsV2lkZ2V0IHsKICBjb25zdCBNYWluU2hlbGwoe3N1cGVyLmtleX0pOwoKICBAb3ZlcnJpZGUKICBTdGF0ZTxNYWluU2hlbGw+IGNyZWF0ZVN0YXRlKCkgPT4gX01haW5TaGVsbFN0YXRlKCk7Cn0KCmNsYXNzIF9NYWluU2hlbGxTdGF0ZSBleHRlbmRzIFN0YXRlPE1haW5TaGVsbD4gewogIGludCBfaW5kZXggPSAwOwogIGludCBfcmVidWlsZEtleSA9IDA7CiAgZmluYWwgU2NoZWR1bGVTZXJ2aWNlIF9zZXJ2aWNlID0gU2NoZWR1bGVTZXJ2aWNlKCk7CgogIHZvaWQgX3N3aXRjaFRhYihpbnQgaW5kZXgpIHsKICAgIHNldFN0YXRlKCgpID0+IF9pbmRleCA9IGluZGV4KTsKICB9CgogIEZ1dHVyZTx2b2lkPiBfcmVmcmVzaEFsbCgpIGFzeW5jIHsKICAgIGF3YWl0IF9zZXJ2aWNlLnJlZnJlc2hIb2xpZGF5cygpOwogICAgaWYgKCFtb3VudGVkKSByZXR1cm47CiAgICBzZXRTdGF0ZSgoKSA9PiBfcmVidWlsZEtleSsrKTsKICB9CgogIEBvdmVycmlkZQogIFdpZGdldCBidWlsZChCdWlsZENvbnRleHQgY29udGV4dCkgewogICAgcmV0dXJuIFNjYWZmb2xkKAogICAgICBib2R5OiBJbmRleGVkU3RhY2soCiAgICAgICAga2V5OiBWYWx1ZUtleShfcmVidWlsZEtleSksCiAgICAgICAgaW5kZXg6IF9pbmRleCwKICAgICAgICBjaGlsZHJlbjogWwogICAgICAgICAgSG9tZVBhZ2Uob25Td2l0Y2hUYWI6IF9zd2l0Y2hUYWIpLAogICAgICAgICAgQ2FsZW5kYXJQYWdlKG9uU3dpdGNoVGFiOiBfc3dpdGNoVGFiKSwKICAgICAgICAgIFNldHRpbmdzUGFnZShvblN3aXRjaFRhYjogX3N3aXRjaFRhYiwgb25Ib2xpZGF5VXBkYXRlZDogX3JlZnJlc2hBbGwpLAogICAgICAgIF0sCiAgICAgICksCiAgICAgIGJvdHRvbU5hdmlnYXRpb25CYXI6IE5hdmlnYXRpb25CYXIoCiAgICAgICAgc2VsZWN0ZWRJbmRleDogX2luZGV4LAogICAgICAgIG9uRGVzdGluYXRpb25TZWxlY3RlZDogX3N3aXRjaFRhYiwKICAgICAgICBkZXN0aW5hdGlvbnM6IGNvbnN0IFsKICAgICAgICAgIE5hdmlnYXRpb25EZXN0aW5hdGlvbigKICAgICAgICAgICAgaWNvbjogSWNvbihJY29ucy5ob21lX291dGxpbmVkKSwKICAgICAgICAgICAgc2VsZWN0ZWRJY29uOiBJY29uKEljb25zLmhvbWUpLAogICAgICAgICAgICBsYWJlbDogJ+S7iuaXpScsCiAgICAgICAgICApLAogICAgICAgICAgTmF2aWdhdGlvbkRlc3RpbmF0aW9uKAogICAgICAgICAgICBpY29uOiBJY29uKEljb25zLmNhbGVuZGFyX21vbnRoX291dGxpbmVkKSwKICAgICAgICAgICAgc2VsZWN0ZWRJY29uOiBJY29uKEljb25zLmNhbGVuZGFyX21vbnRoKSwKICAgICAgICAgICAgbGFiZWw6ICfnj63ooagnLAogICAgICAgICAgKSwKICAgICAgICAgIE5hdmlnYXRpb25EZXN0aW5hdGlvbigKICAgICAgICAgICAgaWNvbjogSWNvbihJY29ucy5zZXR0aW5nc19vdXRsaW5lZCksCiAgICAgICAgICAgIHNlbGVjdGVkSWNvbjogSWNvbihJY29ucy5zZXR0aW5ncyksCiAgICAgICAgICAgIGxhYmVsOiAn6K6+572uJywKICAgICAgICAgICksCiAgICAgICAgXSwKICAgICAgKSwKICAgICk7CiAgfQp9Cg==
+import 'package:flutter/material.dart';
+
+import '../pages/calendar_page.dart';
+import '../pages/home_page.dart';
+import '../pages/settings_page.dart';
+import '../services/schedule_service.dart';
+
+/// 底部导航栏：今日 / 班表 / 设置（与模拟器一致）。
+/// 三个页面用 IndexedStack 保持各自状态；设置页刷新节假日后整体重建以同步排班。
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _index = 0;
+  int _rebuildKey = 0;
+  final ScheduleService _service = ScheduleService();
+
+  void _switchTab(int index) {
+    setState(() => _index = index);
+  }
+
+  Future<void> _refreshAll() async {
+    await _service.refreshHolidays();
+    if (!mounted) return;
+    setState(() => _rebuildKey++);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        key: ValueKey(_rebuildKey),
+        index: _index,
+        children: [
+          HomePage(onSwitchTab: _switchTab),
+          CalendarPage(onSwitchTab: _switchTab),
+          SettingsPage(onSwitchTab: _switchTab, onHolidayUpdated: _refreshAll),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _switchTab,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: '今日',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: '班表',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: '设置',
+          ),
+        ],
+      ),
+    );
+  }
+}
