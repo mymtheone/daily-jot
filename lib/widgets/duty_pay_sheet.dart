@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../engine/calendar_holidays.dart';
 import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
 
-/// 长按「今天」按钮打开的值班费计算弹层。
-/// 规则：上午不计费；工作日下午 ¥50、晚上 ¥100；周末全天 ¥400；
-/// 法定节假日全天 ¥600（放假区间内恰逢周六/日按周末 ¥400）；调休上班日按工作日计费。
+/// 隐藏入口：长按班表页「只看」按钮打开的值班费计算弹层，不在常规界面露出任何费用信息。
 Future<void> showDutyPaySheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -70,7 +69,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
     setState(() => _names = out);
   }
 
-  int _payOf(DutySlot s) {
+  int _payOf(DutySlot s, CalendarHolidays holidays) {
     switch (s.dayType) {
       case DayType.workday:
       case DayType.makeUpWorkday:
@@ -81,12 +80,8 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
         return s.part == ShiftPart.allDay ? 400 : 0;
       case DayType.holiday:
         if (s.part != ShiftPart.allDay) return 0;
-        // 放假区间内恰逢周六 / 日按周末 400，其余按法定节假日 600
-        if (s.date.weekday == DateTime.saturday ||
-            s.date.weekday == DateTime.sunday) {
-          return 400;
-        }
-        return 600;
+        // 仅每年 13 天法定节假日 ¥600；放假区间其余日子（含周末）均为 ¥400
+        return holidays.isStatutoryHoliday(DutySlot.dayKey(s.date)) ? 600 : 400;
     }
   }
 
@@ -97,7 +92,9 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
       _loading = true;
       _details = null;
     });
-    final bundle = await _service.fromTodayTo(DateTime(_year, _month + 1, 0));
+    final bundle = await _service.fromMonthStartTo(
+      DateTime(_year, _month + 1, 0),
+    );
     final rows = bundle.slots
         .where(
           (s) =>
@@ -111,7 +108,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
             shift: s.partLabel,
             detail: s.timeDetail,
             type: s.typeLabel,
-            pay: _payOf(s),
+            pay: _payOf(s, bundle.holidays),
           ),
         )
         .toList();
@@ -335,11 +332,6 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  '说明：工作日下午 ¥50、晚上 ¥100；周末全天 ¥400；法定节假日全天 ¥600；调休上班日按工作日标准计费；上午不计费。',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ],
               const SizedBox(height: 16),

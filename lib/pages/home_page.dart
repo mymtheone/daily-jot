@@ -5,6 +5,7 @@ import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
 import '../widgets/day_colors.dart';
+import '../widgets/glass_button.dart';
 import '../widgets/person_sheet.dart';
 
 /// 页面 1 · 首页「今日值班」：当前时段值班人 + 今日分段 + 两个入口。
@@ -32,8 +33,8 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _load() async {
     final now = DateTime.now();
-    // 与班表页共用排班服务（今天起连续、跨月延续、含轮替人员）
-    final bundle = await _service.fromTodayTo(
+    // 与班表页共用排班服务（当月 1 号起、含今天之前倒推、跨月延续、含轮替人员）
+    final bundle = await _service.fromMonthStartTo(
       DateTime(now.year, now.month, now.day + 1),
     );
     final key = DutySlot.dayKey(now);
@@ -125,7 +126,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '已按 ${bundle?.people.length ?? 0} 人自动排表（今天及之后）$rotText',
+                              '已按 ${bundle?.people.length ?? 0} 人自动排表（当月及之后）$rotText',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
@@ -154,9 +155,9 @@ class _HomePageState extends State<HomePage> {
                                         ? ' · 已手动覆盖'
                                         : ''),
                               ),
-                              trailing: TextButton(
+                              trailing: GlassMiniButton(
+                                label: '修改',
                                 onPressed: () => _editPerson(s),
-                                child: const Text('修改'),
                               ),
                               onTap: () => _editPerson(s),
                             ),

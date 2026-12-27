@@ -2,42 +2,44 @@ import 'package:flutter/material.dart';
 
 import '../models/duty_slot.dart';
 
-/// 日期类型统一配色：节假日 / 周末 / 补班日三色明显区分。
+/// 日期类型统一配色（微信清爽风）：节假日 / 周末 / 补班日三色明显区分。
 /// 首页卡片、班表页格子、当日详情弹层与图例共用这里，避免各处颜色不一致。
 Color? dayBackground(ColorScheme cs, DayType type) {
   switch (type) {
     case DayType.holiday:
-      return cs.errorContainer.withValues(alpha: 0.65);
+      return const Color(0xFFFFEAE6);
     case DayType.weekend:
-      return cs.secondaryContainer.withValues(alpha: 0.6);
+      return const Color(0xFFE9EDFF);
     case DayType.makeUpWorkday:
-      return cs.tertiaryContainer.withValues(alpha: 0.7);
+      return const Color(0xFFE5F7EC);
     case DayType.workday:
       return null;
   }
 }
 
-/// 三色图例。
+/// 三色图例：节假日 / 周末 / 补班日。
 Widget dayColorLegend(BuildContext context) {
-  final cs = Theme.of(context).colorScheme;
   Widget item(String label, DayType type) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       Container(
-        width: 12,
-        height: 12,
+        width: 11,
+        height: 11,
         decoration: BoxDecoration(
-          color: dayBackground(cs, type),
-          border: Border.all(color: cs.outlineVariant),
-          borderRadius: BorderRadius.circular(3),
+          color: dayBackground(Theme.of(context).colorScheme, type),
+          border: Border.all(color: Colors.white, width: 1),
+          borderRadius: BorderRadius.circular(4),
         ),
       ),
       const SizedBox(width: 5),
-      Text(label, style: const TextStyle(fontSize: 11)),
+      Text(
+        label,
+        style: const TextStyle(fontSize: 11, color: Color(0xFF5D6475)),
+      ),
     ],
   );
   return Wrap(
-    spacing: 14,
+    spacing: 12,
     runSpacing: 6,
     children: [
       item('节假日', DayType.holiday),

@@ -40,6 +40,69 @@ jobs:
           sed -i 's/android:label="daily_jot"/android:label="值班表"/' android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
 
+      # 固定 release 签名：Flutter 生成的 android 目录每次都是全新的，默认用 debug 签名，
+      # CI 上 debug keystore 每次随机生成 → 每次 APK 签名不同 → 覆盖安装报签名冲突。
+      # 这里复用仓库中的固定 keystore（signing/release.jks.base64）给 release 签名，保证每次一致。
+      - name: Configure fixed release signing
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p signing android/app
+          if [ -f signing/release.jks.base64 ]; then
+            base64 -d signing/release.jks.base64 > android/app/release.jks
+            echo "使用仓库内固定签名（每次构建签名一致，可覆盖安装）"
+          else
+            echo "首次构建：生成固定签名并上传为 artifact，需把 base64 提交回仓库"
+            keytool -genkeypair -v -keystore android/app/release.jks \
+              -alias dailyjot -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass dailyjot2026 -keypass dailyjot2026 \
+              -dname "CN=dailyjot, OU=dailyjot, O=dailyjot, L=CN, ST=CN, C=CN"
+            base64 -w0 android/app/release.jks > /tmp/release.jks.base64
+          fi
+          python3 - <<'PY'
+          import pathlib
+          kts = pathlib.Path('android/app/build.gradle.kts')
+          groovy = pathlib.Path('android/app/build.gradle')
+          p = kts if kts.exists() else groovy
+          s = p.read_text()
+          if p == kts:
+              cfg = '''    signingConfigs {
+        create("release") {
+            keyAlias = "dailyjot"
+            keyPassword = "dailyjot2026"
+            storeFile = file("release.jks")
+            storePassword = "dailyjot2026"
+        }
+    }
+'''
+              s = s.replace('android {', 'android {\n' + cfg, 1)
+              s = s.replace('signingConfig = signingConfigs.getByName("debug")',
+                            'signingConfig = signingConfigs.getByName("release")')
+              assert 'signingConfigs.getByName("release")' in s, '未能把 release 指向固定签名'
+          else:
+              cfg = '''    signingConfigs {
+        release {
+            keyAlias 'dailyjot'
+            keyPassword 'dailyjot2026'
+            storeFile file('release.jks')
+            storePassword 'dailyjot2026'
+        }
+    }
+'''
+              s = s.replace('android {', 'android {\n' + cfg, 1)
+              s = s.replace('signingConfig signingConfigs.debug', 'signingConfig signingConfigs.release')
+              assert 'signingConfig signingConfigs.release' in s, '未能把 release 指向固定签名'
+          p.write_text(s)
+          print('已为 release 配置固定签名:', p)
+          PY
+
+      - name: Upload keystore for first build
+        if: ${{ hashFiles('signing/release.jks.base64') == '' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-keystore-base64
+          path: /tmp/release.jks.base64
+          retention-days: 30
+
       - name: Get dependencies
         run: flutter pub get
 

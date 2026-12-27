@@ -42,8 +42,8 @@ class ScheduleBundle {
   }
 }
 
-/// 统一排班入口：从「今天」起连续排到指定日期，保证跨月顺序延续、轮替日跨月连续。
-/// 今天之前留空、不占轮换序号；节假日 / 调休从网上获取并缓存，不读取手机日历。
+/// 统一排班入口：以「今天」为锚点，向前倒推、向后顺延，保证跨月顺序延续、轮替日跨月连续。
+/// 只排当月及之后；节假日 / 调休从网上获取并缓存，不读取手机日历。
 class ScheduleService {
   final LocalStore _store;
   final HolidayFetcher _fetcher;
@@ -70,10 +70,28 @@ class ScheduleService {
     return h;
   }
 
+  /// 从「今天」起排到指定日期（首页、节假日状态查询用）。
   Future<ScheduleBundle> fromTodayTo(DateTime endDay) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final end = endDay.isBefore(today) ? today : endDay;
+    return _build(today, endDay, anchorDay: today);
+  }
+
+  /// 从当月 1 号起排到指定日期；今天之前按今天的值班人员倒推排上。
+  /// 只排当月及之后，上个月不排。
+  Future<ScheduleBundle> fromMonthStartTo(DateTime endDay) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return _build(DateTime(now.year, now.month, 1), endDay, anchorDay: today);
+  }
+
+  Future<ScheduleBundle> _build(
+    DateTime fromDay,
+    DateTime endDay, {
+    required DateTime anchorDay,
+  }) async {
+    final start = DateTime(fromDay.year, fromDay.month, fromDay.day);
+    final end = endDay.isBefore(start) ? start : endDay;
 
     final people = await _store.loadPeople();
     final rotating = await _store.loadRotatingPeople();
@@ -83,12 +101,12 @@ class ScheduleService {
     final holidays = await _loadHolidays();
 
     final engine = ScheduleEngine(holidays: holidays);
-    final slots = engine.range(today, end);
+    final slots = engine.range(start, end);
     AutoScheduler.assign(
       slots,
       people: people,
       overrides: overrides,
-      fromDate: today,
+      anchorDate: anchorDay,
       rotatingPeople: rotating,
       rotatingConfigs: rotatingConfigs,
       rotateCycleDays: cycleDays,

@@ -4,6 +4,7 @@ import '../models/duty_slot.dart';
 import '../models/rotator_config.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
+import '../widgets/glass_button.dart';
 
 /// 页面 3 · 设置页：人员名单（点姓名框直接改、框上 × 删人、↑↓ 调顺序）、
 /// 轮替人员（每人单独设置「首个轮替日」和「轮替周期」）、网络节假日状态、规则说明。
@@ -210,19 +211,20 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.arrow_upward, size: 18),
-            tooltip: '上移',
+          GlassMiniButton(
+            icon: Icons.keyboard_arrow_up,
             onPressed: index == 0 ? null : () => onMove(index, index - 1),
+            foreground: const Color(0xFF5B6273),
+            horizontalPadding: 7,
           ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.arrow_downward, size: 18),
-            tooltip: '下移',
+          const SizedBox(width: 6),
+          GlassMiniButton(
+            icon: Icons.keyboard_arrow_down,
             onPressed: index == total - 1
                 ? null
                 : () => onMove(index, index + 1),
+            foreground: const Color(0xFF5B6273),
+            horizontalPadding: 7,
           ),
         ],
       ),
@@ -247,15 +249,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         '人员名单',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      TextButton.icon(
+                      GlassMiniButton(
+                        label: '添加',
                         onPressed: _addPerson,
-                        icon: const Icon(Icons.add),
-                        label: const Text('添加'),
                       ),
                     ],
                   ),
                   const Text(
-                    '系统按名单顺序自动排班；点姓名框直接改姓名，点框上的 × 删除人员，↑↓ 调整顺序。名单变更只影响今天及之后，下个月自动延续上个月的顺序。',
+                    '系统按名单顺序自动排班；点姓名框直接改姓名，点框上的 × 删除人员，↑↓ 调整顺序。影响当月及之后（今天之前按今天的值班人员倒推），下个月自动延续上个月的顺序。',
                     style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
@@ -290,10 +291,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         '轮替人员',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      TextButton.icon(
+                      GlassMiniButton(
+                        label: '添加',
                         onPressed: _addRotating,
-                        icon: const Icon(Icons.add),
-                        label: const Text('添加'),
                       ),
                     ],
                   ),
@@ -365,10 +365,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     '周末与节假日：全天 08:00–次日 08:00，不分时段。\n'
                     '判定优先级：调休上班日 > 节假日 > 周末 > 工作日。\n'
                     '节假日 / 放假 / 调休安排从网上获取（国务院放假安排），不读取手机系统日历、不申请日历权限。\n'
-                    '只排今天及之后的日期，今天之前留空且不占轮换序号；从今天起跨月连续轮换，下个月自动延续上个月的顺序。\n'
+                    '只排当月及之后的日期；今天之前按今天的值班人员倒推排上，今天之后跨月连续轮换，下个月自动延续上个月的顺序。\n'
                     '轮换规则：前一天下午 与 第二天上午、晚上 为同一人；每天上午+晚上同一人、下午为下一人；周末与节假日全天段独立轮换。\n'
-                    '轮替人员：每人单独设置「首个轮替日」与「轮替周期」，从该日起每 N 天一个轮替日、跨月连续；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。\n'
-                    '长按班表页右上角「今天」按钮可计算值班费。',
+                    '轮替人员：每人单独设置「首个轮替日（中文日历）」与「轮替周期」，按周期向前倒推、向后顺延、跨月连续；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。',
                     style: TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 24),
@@ -440,6 +439,12 @@ class _RotatorRowState extends State<_RotatorRow> {
     widget.onSaveCycle(_cycleCtrl.text);
   }
 
+  static String _fmtCN(String key) {
+    final p = key.split('-');
+    if (p.length != 3) return key;
+    return '${p[0]}年${int.tryParse(p[1]) ?? p[1]}月${int.tryParse(p[2]) ?? p[2]}日';
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.config;
@@ -469,21 +474,22 @@ class _RotatorRowState extends State<_RotatorRow> {
                   ),
                 ),
               ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.arrow_upward, size: 18),
-                tooltip: '上移',
+              GlassMiniButton(
+                icon: Icons.keyboard_arrow_up,
                 onPressed: widget.index == 0
                     ? null
                     : () => widget.onMove(widget.index, widget.index - 1),
+                foreground: const Color(0xFF5B6273),
+                horizontalPadding: 7,
               ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.arrow_downward, size: 18),
-                tooltip: '下移',
+              const SizedBox(width: 6),
+              GlassMiniButton(
+                icon: Icons.keyboard_arrow_down,
                 onPressed: widget.index == widget.total - 1
                     ? null
                     : () => widget.onMove(widget.index, widget.index + 1),
+                foreground: const Color(0xFF5B6273),
+                horizontalPadding: 7,
               ),
             ],
           ),
@@ -491,13 +497,12 @@ class _RotatorRowState extends State<_RotatorRow> {
             padding: const EdgeInsets.only(left: 36),
             child: Row(
               children: [
-                OutlinedButton.icon(
+                GlassMiniButton(
+                  icon: Icons.calendar_today,
+                  label: c.enabled
+                      ? '首个轮替日 ${_fmtCN(c.rotateStart)}'
+                      : '设置首个轮替日',
                   onPressed: widget.onPickStart,
-                  icon: const Icon(Icons.calendar_today, size: 14),
-                  label: Text(
-                    c.enabled ? '首个轮替日 ${c.rotateStart}' : '设置首个轮替日',
-                    style: const TextStyle(fontSize: 12),
-                  ),
                 ),
                 const SizedBox(width: 10),
                 SizedBox(

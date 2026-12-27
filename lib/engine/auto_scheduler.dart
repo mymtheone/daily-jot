@@ -9,11 +9,12 @@ import '../models/rotator_config.dart';
 /// 于是相邻两个工作日自动满足 D 下午 = D+1 上午 = D+1 晚上，
 /// 且每天只出现 2 个人、只换 1 次人。
 ///
-/// 【跨月连续】以 fromDate（今天）为锚点，unit=0 对应今天，逐天推进，
-/// 下个月自动延续上个月的顺序，不再每月 1 号从头排。今天之前留空且不占序号。
+/// 【跨月连续】以 anchorDate（今天）为锚点，unit=0 对应今天，
+/// 今天之前用负 unit 倒推、之后逐天顺延；下个月自动延续上个月的顺序。
+/// 排班范围仅限当月 1 号及之后，不排上个月。
 ///
 /// 【轮替人员】每位轮替人员可单独设置「首个轮替日」和「轮替周期」：
-///   从各自的 rotateStart 起每 rotateCycle 天一个轮替日、跨月连续；
+///   从各自的 rotateStart 起每 rotateCycle 天一个轮替日，向前倒推、向后顺延，跨月连续；
 ///   未设置首个轮替日时该人员不生效；
 ///   工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日把「全天」换成轮替人员；
 ///   轮替不改变正式人员的轮换顺序；
@@ -23,15 +24,11 @@ class AutoScheduler {
     List<DutySlot> slots, {
     required List<String> people,
     required Map<String, String> overrides,
-    DateTime? fromDate,
+    DateTime? anchorDate,
     List<String> rotatingPeople = const [],
     List<RotatorConfig> rotatingConfigs = const [],
     int rotateCycleDays = 7,
   }) {
-    final start = fromDate == null
-        ? null
-        : DateTime(fromDate.year, fromDate.month, fromDate.day);
-
     // 所有月份合在一起按归属日升序逐天推进，保证跨月连续轮换
     final byDay = <String, List<DutySlot>>{};
     for (final s in slots) {
@@ -45,16 +42,18 @@ class AutoScheduler {
         .toList();
     final defaultCycle = rotateCycleDays < 1 ? 7 : rotateCycleDays;
 
-    var unit = 0;
+    // 今天对应 unit=0；今天之前为负，保证「根据今天的值班人员倒推」且今天人员不变
+    final anchorKey = anchorDate == null
+        ? null
+        : DutySlot.dayKey(
+            DateTime(anchorDate.year, anchorDate.month, anchorDate.day),
+          );
+    final anchorIdx = anchorKey == null ? -1 : dayKeys.indexOf(anchorKey);
+    var unit = anchorIdx >= 0 ? -anchorIdx : 0;
+
     for (final k in dayKeys) {
       final list = byDay[k]!;
       final day = list.first.date;
-      if (start != null && day.isBefore(start)) {
-        for (final s in list) {
-          s.personName = null;
-        }
-        continue;
-      }
 
       // 1) 正式人员按「绑定单元」自动轮换；手动覆盖优先
       final n = people.length;
@@ -88,7 +87,7 @@ class AutoScheduler {
         final diff = DateTime.utc(day.year, day.month, day.day)
             .difference(DateTime.utc(anchor.year, anchor.month, anchor.day))
             .inDays;
-        if (diff < 0 || diff % cycle != 0) continue;
+        if (diff % cycle != 0) continue;
 
         DutySlot? target;
         if (list.length == 1 && list.first.part == ShiftPart.allDay) {

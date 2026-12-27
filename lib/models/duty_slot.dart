@@ -44,6 +44,20 @@ class DutySlot {
     }
   }
 
+  /// 月历格子用的单字段名：上 / 下 / 晚 / 全，给完整人名留出宽度，不省略姓名
+  String get partShort {
+    switch (part) {
+      case ShiftPart.morning:
+        return '上';
+      case ShiftPart.afternoon:
+        return '下';
+      case ShiftPart.night:
+        return '晚';
+      case ShiftPart.allDay:
+        return '全';
+    }
+  }
+
   /// 夏令时段：5/1–9/30 下午顺延到 18:00、晚班 18:00–次日 08:00；
   /// 其余月份（10/1–次年 4/30）下午 12:00–17:30、晚班 17:30–次日 08:00。
   static bool isSummer(DateTime d) => d.month >= 5 && d.month <= 9;
