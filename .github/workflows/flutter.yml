@@ -53,6 +53,14 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Patch flutter_native_timezone namespace (legacy dependency)
+        run: |
+          for f in "$HOME"/.pub-cache/hosted/pub.dev/flutter_native_timezone-*/android/build.gradle; do
+            if [ -f "$f" ] && ! grep -q "namespace" "$f"; then
+              sed -i '/^android {/a\    namespace "com.whelksoft.flutter_native_timezone"' "$f"
+            fi
+          done
+
       - name: Analyze code
         run: flutter analyze || true
 
