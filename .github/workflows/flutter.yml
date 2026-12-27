@@ -58,42 +58,7 @@ jobs:
               -dname "CN=dailyjot, OU=dailyjot, O=dailyjot, L=CN, ST=CN, C=CN"
             base64 -w0 android/app/release.jks > /tmp/release.jks.base64
           fi
-          python3 - <<'PY'
-          import pathlib
-          kts = pathlib.Path('android/app/build.gradle.kts')
-          groovy = pathlib.Path('android/app/build.gradle')
-          p = kts if kts.exists() else groovy
-          s = p.read_text()
-          if p == kts:
-              cfg = '''    signingConfigs {
-        create("release") {
-            keyAlias = "dailyjot"
-            keyPassword = "dailyjot2026"
-            storeFile = file("release.jks")
-            storePassword = "dailyjot2026"
-        }
-    }
-'''
-              s = s.replace('android {', 'android {\n' + cfg, 1)
-              s = s.replace('signingConfig = signingConfigs.getByName("debug")',
-                            'signingConfig = signingConfigs.getByName("release")')
-              assert 'signingConfigs.getByName("release")' in s, '未能把 release 指向固定签名'
-          else:
-              cfg = '''    signingConfigs {
-        release {
-            keyAlias 'dailyjot'
-            keyPassword 'dailyjot2026'
-            storeFile file('release.jks')
-            storePassword 'dailyjot2026'
-        }
-    }
-'''
-              s = s.replace('android {', 'android {\n' + cfg, 1)
-              s = s.replace('signingConfig signingConfigs.debug', 'signingConfig signingConfigs.release')
-              assert 'signingConfig signingConfigs.release' in s, '未能把 release 指向固定签名'
-          p.write_text(s)
-          print('已为 release 配置固定签名:', p)
-          PY
+          python3 signing/configure_signing.py
 
       - name: Upload keystore for first build
         if: ${{ hashFiles('signing/release.jks.base64') == '' }}
