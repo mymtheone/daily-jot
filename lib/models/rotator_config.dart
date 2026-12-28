@@ -4,7 +4,9 @@ class RotatorConfig {
   final String rotateStart;
   final int rotateCycle;
 
-  const RotatorConfig({this.rotateStart = '', this.rotateCycle = 8});
+  /// 新建轮替人员的默认周期由 LocalStore 计算：首位 = 值班人员数量 + 1，
+  /// 后一位 = 前一位周期 + 1 天；这里的 5 仅作旧数据兜底。
+  const RotatorConfig({this.rotateStart = '', this.rotateCycle = 5});
 
   bool get enabled => rotateStart.isNotEmpty;
 
@@ -18,7 +20,7 @@ class RotatorConfig {
     final cycle = json['rotateCycle'];
     return RotatorConfig(
       rotateStart: start is String ? start : '',
-      rotateCycle: (cycle is num && cycle >= 1) ? cycle.toInt() : 8,
+      rotateCycle: (cycle is num && cycle >= 1) ? cycle.toInt() : 5,
     );
   }
 }

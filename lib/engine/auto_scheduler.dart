@@ -27,7 +27,6 @@ class AutoScheduler {
     DateTime? anchorDate,
     List<String> rotatingPeople = const [],
     List<RotatorConfig> rotatingConfigs = const [],
-    int rotateCycleDays = 7,
   }) {
     // 所有月份合在一起按归属日升序逐天推进，保证跨月连续轮换
     final byDay = <String, List<DutySlot>>{};
@@ -40,7 +39,9 @@ class AutoScheduler {
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-    final defaultCycle = rotateCycleDays < 1 ? 7 : rotateCycleDays;
+    // 首位轮替人员默认周期 = 值班人员数量 + 1；之后每位在前一位基础上 + 1 天
+    // 无配置兜底时按此递推：第 i 位 = 值班人员数量 + 1 + i
+    final defaultRotateCycle = people.length + 1;
 
     // 今天对应 unit=0；今天之前为负，保证「根据今天的值班人员倒推」且今天人员不变
     final anchorKey = anchorDate == null
@@ -74,16 +75,18 @@ class AutoScheduler {
       unit++;
 
       // 2) 轮替人员顶班：每人独立「首个轮替日 + 周期」
+      // 缺失配置时按「首位 = 值班人数 + 1，后一位 = 前一位 + 1」递推兜底
+      var prevCycle = defaultRotateCycle - 1;
       for (var rIdx = 0; rIdx < rotators.length; rIdx++) {
+        final fallbackCycle = prevCycle + 1;
         final config = rIdx < rotatingConfigs.length
             ? rotatingConfigs[rIdx]
-            : RotatorConfig(rotateCycle: defaultCycle + 1);
+            : RotatorConfig(rotateCycle: fallbackCycle);
+        if (config.rotateCycle >= 1) prevCycle = config.rotateCycle;
         if (!config.enabled) continue;
         final anchor = DateTime.tryParse(config.rotateStart);
         if (anchor == null) continue;
-        final cycle = config.rotateCycle < 1
-            ? defaultCycle
-            : config.rotateCycle;
+        final cycle = config.rotateCycle < 1 ? fallbackCycle : config.rotateCycle;
         final diff = DateTime.utc(day.year, day.month, day.day)
             .difference(DateTime.utc(anchor.year, anchor.month, anchor.day))
             .inDays;

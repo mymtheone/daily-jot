@@ -173,7 +173,7 @@
     <div class="side">
       <button class="btn out" style="margin:0 0 12px" onclick="loadDemo()">载入示例：2027年10月 · 完整姓名</button>
       <h2>怎么试</h2>
-      1. 「设置」里「轮替人员」加人（如 赵六、孙七）、把周期设成 <strong>7 天</strong>，再选<strong>「首个轮替日」</strong>（中文日历）→ 回「班表」看轮替日。<br>
+      1. 「设置」里「轮替人员」加人（如 赵六、孙七），周期默认按<strong>值班人员数量 + 1</strong> 填好，再选<strong>「首个轮替日」</strong>（中文日历）→ 回「班表」看轮替日。<br>
       2. 看寒冬和盛夏的差别：<strong>2026 年 12 月</strong>晚班 17:30–次日 08:00；<strong>2027 年 5 月</strong>下午 12:00–18:00、晚班 18:00–次日 08:00；周末 / 节假日全天 08:00–次日 08:00。<br>
       3. 周五晚班结束于周六 08:00，正好接上周六全天班 08:00，<strong>不再重叠</strong>。<br>
       4. 点某天格子看当日详情与手动覆盖（覆盖优先于轮替）。<br>
@@ -290,9 +290,19 @@ const pad = n => String(n).padStart(2,'0');
 const dk = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hm = d => pad(d.getHours())+':'+pad(d.getMinutes());
 
+// 首位轮替人员的默认轮替周期 = 值班人员数量 + 1；后一位在前一位基础上 + 1 天
+function defaultRotateCycle(peopleList) { return Math.max(1, (peopleList || (typeof S !== 'undefined' && S ? S.people : ['孙','陈','张','李'])).length + 1); }
+function defaultRotateCycleAt(i, configs, peopleList) {
+  const base = defaultRotateCycle(peopleList);
+  const list = configs || (typeof S !== 'undefined' && S ? S.rotatingConfig : []) || [];
+  if (i <= 0) return base;
+  const prev = i - 1 < list.length && list[i - 1] && list[i - 1].rotateCycle >= 1
+    ? list[i - 1].rotateCycle : base + i - 1;
+  return prev + 1;
+}
 function load() {
   const base = {
-    people:['孙','陈','张','李'], rotating:[], cycle:7, rotateStart:'', overrides:{}, synced:{}
+    people:['孙','陈','张','李'], rotating:[], rotatingConfig:[], cycle:7, rotateStart:'', overrides:{}, synced:{}
   };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -300,19 +310,15 @@ function load() {
     if (!Array.isArray(merged.rotating)) merged.rotating = [];
     if (!merged.cycle || merged.cycle < 1) merged.cycle = 7;
     if (typeof merged.rotateStart !== 'string') merged.rotateStart = '';
-    // 每个轮替人员的独立配置（首次加载时生成默认值）
-    if (!Array.isArray(merged.rotatingConfig)) {
-      merged.rotatingConfig = merged.rotating.map(r => ({
-        rotateStart: '',     // 首个轮替日（每个人独立设置）
-        rotateCycle: merged.cycle + 1   // 默认周期 = 基准周期+1
-      }));
-    } else {
-      // 补齐旧数据：如果人数变化则重新生成
-      while (merged.rotatingConfig.length < merged.rotating.length) {
-        merged.rotatingConfig.push({ rotateStart: '', rotateCycle: merged.cycle + 1 });
-      }
-      merged.rotatingConfig = merged.rotatingConfig.slice(0, merged.rotating.length);
+    // 每个轮替人员的独立配置（首次加载时按「首位 = 值班人数 + 1，后每位 + 1」生成默认值）
+    if (!Array.isArray(merged.rotatingConfig)) merged.rotatingConfig = [];
+    while (merged.rotatingConfig.length < merged.rotating.length) {
+      merged.rotatingConfig.push({
+        rotateStart: '',   // 首个轮替日（每个人独立设置）
+        rotateCycle: defaultRotateCycleAt(merged.rotatingConfig.length, merged.rotatingConfig, merged.people)
+      });
     }
+    merged.rotatingConfig = merged.rotatingConfig.slice(0, merged.rotating.length);
     return merged;
   } catch(e) { return base; }
 }
@@ -320,7 +326,7 @@ function save() { HD = null; localStorage.setItem(KEY, JSON.stringify(S)); }
 function loadDemo() {
   S.people = ['孙浩','陈明','张伟','李静'];
   S.rotating = ['牛世杰'];
-  S.rotatingConfig = [{ rotateStart: '2026-12-29', rotateCycle: 8 }];
+  S.rotatingConfig = [{ rotateStart: '2026-12-29', rotateCycle: defaultRotateCycle() }];
   S.overrides = {};
   save();
   cy = 2027; cm = 9; ALL_SLOTS = null;
@@ -429,8 +435,7 @@ function assign(slots) {
   uniqueDays.sort();
   
   const rotators = (S.rotating || []).map(x => String(x).trim()).filter(Boolean);
-  const cycle = Math.max(1, parseInt(S.cycle, 10) || 7);
-  
+
   // 今天所在位置对应 unit=0；今天之前为负、之后为正
   const todayKey = dk(TODAY);
   const todayIdx = uniqueDays.indexOf(todayKey);
@@ -456,7 +461,7 @@ function assign(slots) {
         if (!config || !config.rotateStart) return;
         
         const personAnchor = parseDay(config.rotateStart);
-        const personCycle = config.rotateCycle || cycle;
+        const personCycle = config.rotateCycle >= 1 ? config.rotateCycle : defaultRotateCycleAt(rIdx);
         
         const diff = Math.round((day - personAnchor) / 86400000);
         if (diff % personCycle === 0) {
@@ -593,7 +598,7 @@ function calHTML() {
   h += '<details style="margin-top:8px;padding:0;background:transparent;border:0"><summary style="font-size:12px;color:#6b7284">规则说明与统计</summary><div class="rule" style="margin-top:6px">'+
     '工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>'+
     '周末与节假日：全天 08:00–次日 08:00。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排，无日历权限），已识别 '+Object.keys(H.off).length+' 个放假日 / '+H.makeUp.size+' 个调休上班日'+(H.online?'（已联网更新）':'（内置数据兜底）')+'。<br>'+
-    ((S.rotating||[]).length ? '轮替人员：'+(S.rotating||[]).map((n,i)=>{const c=(S.rotatingConfig||[])[i]||{};return esc(fn(n))+'（'+(c.rotateStart||'未设起始日')+' / 每 '+(c.rotateCycle||(S.cycle+1))+' 天）';}).join('、')+'。<br>' : '')+
+    ((S.rotating||[]).length ? '轮替人员：'+(S.rotating||[]).map((n,i)=>{const c=(S.rotatingConfig||[])[i]||{};return esc(fn(n))+'（'+(c.rotateStart||'未设起始日')+' / 每 '+(c.rotateCycle>=1?c.rotateCycle:defaultRotateCycleAt(i))+' 天）';}).join('、')+'。<br>' : '')+
     '只排当月及之后（今天之前按今天的值班人员倒推），下个月自动延续上个月的顺序；点格子可单段微调。<br>'+
     '点月份栏下方左侧「只看」可选一人，把他当月的排班高亮显示，或隐藏其他人、只显示他的排班；右侧「今天」回到本月。</div></details></div>';
   return h;
@@ -640,7 +645,7 @@ function nameRows(kind) {
 function rotatorRows() {
   const list = S.rotating || [];
   return list.map((n, i) => {
-    const config = (S.rotatingConfig && S.rotatingConfig[i]) || { rotateStart: '', rotateCycle: S.cycle + 1 };
+    const config = (S.rotatingConfig && S.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i) };
     let h = '<div class="row">';
     h += '<div class="t" style="display:flex;align-items:center;gap:8px"><span class="num" style="margin-right:0">'+(i+1)+'</span>';
     h += nameChip('r', i, n);
@@ -685,7 +690,11 @@ function delName(kind, i) {
 function moveName(kind, i, delta) {
   const list = kind === 'r' ? S.rotating : S.people;
   const j = i + delta; if (j < 0 || j >= list.length) return;
-  const n = list.splice(i,1)[0]; list.splice(j,0,n); save(); render();
+  const n = list.splice(i,1)[0]; list.splice(j,0,n);
+  if (kind === 'r' && S.rotatingConfig && i < S.rotatingConfig.length) {
+    const c = S.rotatingConfig.splice(i,1)[0]; S.rotatingConfig.splice(j,0,c);
+  }
+  save(); render();
 }
 function addPerson() {
   const n = prompt('输入人员姓名'); if(!n || !n.trim()) return;
@@ -696,8 +705,8 @@ function addRotating() {
   const n = prompt('输入轮替人员姓名'); if(!n || !n.trim()) return;
   const v = n.trim(); if (S.rotating.includes(v)) { toast('已存在同名轮替人员'); return; }
   S.rotating.push(v);
-  // 初始化配置：周期 = 基准周期+1，起始日未设置
-  const defaultCycle = S.cycle + 1;
+  // 初始化配置：首位周期 = 值班人员数量 + 1，后一位 = 前一位 + 1 天；起始日未设置
+  const defaultCycle = defaultRotateCycleAt(S.rotatingConfig.length, S.rotatingConfig);
   S.rotatingConfig.push({ rotateStart: '', rotateCycle: defaultCycle });
   save(); render();
   toast('已添加轮替人员「'+fn(v)+'」，请在下方设置首个轮替日和周期');
@@ -718,7 +727,7 @@ function setRotateStart(v) {
   }
   if (s === S.rotateStart) { render(); return; }
   S.rotateStart = s; save(); render();
-  toast(s ? '首个轮替日已设为 ' + s + '（从这天起每 ' + (S.cycle||7) + ' 天一个轮替日）' : '已清空首个轮替日，轮替不生效');
+  toast(s ? '首个轮替日已设为 ' + s + '（从这天起每 ' + ((S.rotatingConfig && S.rotatingConfig[0] && S.rotatingConfig[0].rotateCycle >= 1) ? S.rotatingConfig[0].rotateCycle : defaultRotateCycleAt(0)) + ' 天一个轮替日）' : '已清空首个轮替日，轮替不生效');
 }
 // 中文日期格式化：2027-01-31 → 2027年1月31日
 function fmtCN(key) {
@@ -728,7 +737,7 @@ function fmtCN(key) {
 let dpState = null;
 // 中文日历：选择第 i 位轮替人员的首个轮替日（替代浏览器 input[type=date] 的英文界面）
 function openChineseDatePicker(i) {
-  const cfg = (S.rotatingConfig && S.rotatingConfig[i]) || { rotateStart: '', rotateCycle: S.cycle + 1 };
+  const cfg = (S.rotatingConfig && S.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i) };
   const cur = parseDay(cfg.rotateStart) || new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
   dpState = { idx: i, year: cur.getFullYear(), month: cur.getMonth(), day: cfg.rotateStart || '' };
   renderChineseDatePicker();
@@ -774,7 +783,7 @@ function dpClear() {
 function setRotatorStart(i, v) {
   const s = String(v == null ? '' : v).trim();
   if (s && !/^\d{4}-\d{2}-\d{2}$/.test(s)) { return; }
-  if (!S.rotatingConfig[i]) S.rotatingConfig[i] = { rotateStart: '', rotateCycle: S.cycle + 1 };
+  if (!S.rotatingConfig[i]) S.rotatingConfig[i] = { rotateStart: '', rotateCycle: defaultRotateCycleAt(i) };
   S.rotatingConfig[i].rotateStart = s;
   save(); render();
   toast((i+1)+'号轮替人员「'+esc(fn(S.rotating[i]))+'」的首个轮替日已设为 '+fmtCN(s)+(s ? '' : '（未设置，该人员暂不生效）'));
@@ -782,7 +791,7 @@ function setRotatorStart(i, v) {
 // 设置第 i 个轮替人员的「轮替周期」
 function setRotatorCycle(i, v) {
   const d = parseInt(v, 10);
-  const c = (!d || d < 1) ? (S.cycle || 7) + 1 : d;
+  const c = (!d || d < 1) ? defaultRotateCycleAt(i) : d;
   if (!S.rotatingConfig[i]) S.rotatingConfig[i] = { rotateStart: '', rotateCycle: c };
   S.rotatingConfig[i].rotateCycle = c;
   save();
@@ -795,13 +804,13 @@ function setHTML() {
   h += S.people.length ? nameRows('p') : '<div class="rule">名单为空，点「添加」输入姓名后即可自动排表</div>';
   h += '<div style="clear:both"></div>';
   h += '<div class="sec">轮替人员 <button class="btn mini" style="float:right" onclick="addRotating()">添加</button></div>';
-  h += '<div class="rule">按周期顶替正式人员的晚班：工作日只把「晚上」换成轮替人员，周末 / 节假日则「全天」换成轮替人员；手动覆盖优先。<br>每位轮替人员可单独设置「首个轮替日」和「轮替周期」。</div>';
+  h += '<div class="rule">按周期顶替正式人员的晚班：工作日只把「晚上」换成轮替人员，周末 / 节假日则「全天」换成轮替人员；手动覆盖优先。<br>每位轮替人员可单独设置「首个轮替日」和「轮替周期」；默认首位周期 = 值班人员数量 + 1，后一位在前一位基础上 + 1 天。</div>';
   h += S.rotating.length ? rotatorRows() : '<div class="rule">还没有轮替人员，添加后直接在姓名旁设置起始日和周期</div>';
   h += '<div style="clear:both"></div>';
   h += '<div class="sec">节假日来源：网络（国务院放假安排）</div>';
   h += '<div class="rule">已识别 '+(Object.keys(H.off).length)+' 个节假日 / '+H.makeUp.size+' 个调休上班日。<br>自动从网上拉取年度放假与调休安排并缓存在本机；'+(H.online?'当前为联网数据':'当前使用内置 2026–2027 官方数据兜底')+'。不读取手机日历，不需要日历权限。</div>';
   h += '<button class="btn out" onclick="refreshHolidayUI()">'+(holidaySyncing?'正在获取…':'从网上更新节假日')+'</button>';
-  h += '<div class="sec">规则说明（只读）</div><div class="rule">工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>周末与节假日：全天 08:00–次日 08:00，不分时段。<br>优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排），不读取手机系统日历、不申请日历权限。<br>只排当月及之后，今天之前按今天的值班人员倒推排上；下个月自动延续上个月的顺序。<br>轮替人员：每人单独设置「首个轮替日（中文日历）」和「轮替周期」，按周期跨月连续；未设置首个轮替日时该人员不生效；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。</div>';
+  h += '<div class="sec">规则说明（只读）</div><div class="rule">工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>周末与节假日：全天 08:00–次日 08:00，不分时段。<br>优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排），不读取手机系统日历、不申请日历权限。<br>只排当月及之后，今天之前按今天的值班人员倒推排上；下个月自动延续上个月的顺序。<br>轮替人员：每人单独设置「首个轮替日（中文日历）」和「轮替周期」，按周期跨月连续；默认首位周期 = 值班人员数量 + 1，后一位在前一位基础上 + 1 天；未设置首个轮替日时该人员不生效；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。</div>';
   h += '<button class="btn fill" onclick="go(\'home\')">保存并返回首页（自动重排）</button>';
   return h;
 }

@@ -13,7 +13,7 @@ class LocalStore {
   static const _defaultPeople = ['孙', '陈', '张', '李'];
   static const _rotatingKey = 'duty_rotating_people_v1'; // 有序轮替人员名单
   static const _rotatingConfigKey = 'duty_rotating_config_v2'; // 每人独立起始日+周期
-  static const _cycleKey = 'duty_rotate_cycle_days_v1'; // 基准周期（天），默认 7
+  static const _cycleKey = 'duty_rotate_cycle_days_v1'; // 旧版基准周期（保留兼容，默认周期已改为首位=值班人数+1，后每位+1）
   static const _overridesKey = 'duty_overrides_v1'; // slotId -> 手动覆盖姓名
   static const _holidayCacheKey = 'duty_holiday_cache_v1'; // 年 -> {off, makeUp}
 
@@ -93,11 +93,34 @@ class LocalStore {
   Future<void> saveRotatingPeople(List<String> list) =>
       _writeList(_rotatingKey, list);
 
+  /// 首位轮替人员的默认轮替周期 = 值班人员数量 + 1
+  Future<int> defaultRotateCycle() async {
+    final people = await loadPeople();
+    return people.length + 1;
+  }
+
+  /// 第 index 位轮替人员的默认周期：首位 = 值班人数 + 1，
+  /// 后一位在前一位的周期上 + 1 天（前一位为默认时即 值班人数 + 1 + index）。
+  int _defaultCycleAt(List<RotatorConfig> configs, int index, int base) {
+    if (index <= 0) return base;
+    final prev =
+        index - 1 < configs.length && configs[index - 1].rotateCycle >= 1
+        ? configs[index - 1].rotateCycle
+        : base + index - 1;
+    return prev + 1;
+  }
+
+  /// 取第 index 位轮替人员的默认周期（供设置页输入留空时兜底）。
+  Future<int> defaultRotateCycleFor(int index) async {
+    final configs = await loadRotatingConfigs();
+    return _defaultCycleAt(configs, index, await defaultRotateCycle());
+  }
+
   Future<List<RotatorConfig>> loadRotatingConfigs() async {
     final p = await SharedPreferences.getInstance();
     final raw = p.getString(_rotatingConfigKey);
     final rotating = await loadRotatingPeople();
-    final cycle = await loadCycleDays();
+    final defaultCycle = await defaultRotateCycle();
     List<RotatorConfig> list = [];
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -114,7 +137,11 @@ class LocalStore {
       }
     }
     while (list.length < rotating.length) {
-      list.add(RotatorConfig(rotateCycle: cycle + 1));
+      list.add(
+        RotatorConfig(
+          rotateCycle: _defaultCycleAt(list, list.length, defaultCycle),
+        ),
+      );
     }
     return list.take(rotating.length).toList();
   }
@@ -142,7 +169,9 @@ class LocalStore {
     if (index < 0 || index >= list.length) return;
     list[index] = RotatorConfig(
       rotateStart: list[index].rotateStart,
-      rotateCycle: cycle < 1 ? 7 : cycle,
+      rotateCycle: cycle < 1
+          ? _defaultCycleAt(list, index, await defaultRotateCycle())
+          : cycle,
     );
     await _writeRotatingConfigs(list);
   }
@@ -153,9 +182,13 @@ class LocalStore {
     final l = await loadRotatingPeople();
     if (l.contains(n)) return;
     final configs = await loadRotatingConfigs();
-    final cycle = await loadCycleDays();
+    final defaultCycle = await defaultRotateCycle();
     l.add(n);
-    configs.add(RotatorConfig(rotateCycle: cycle + 1));
+    configs.add(
+      RotatorConfig(
+        rotateCycle: _defaultCycleAt(configs, configs.length, defaultCycle),
+      ),
+    );
     await saveRotatingPeople(l);
     await _writeRotatingConfigs(configs);
   }
@@ -197,7 +230,7 @@ class LocalStore {
     return true;
   }
 
-  /// 基准周期（天）：新增轮替人员时的默认周期；未设置或非法时默认 7 天。
+  /// 旧版基准周期（天）：仅保留读取兼容，轮替人员默认周期已改为「首位 = 值班人数 + 1，后每位 + 1」。
   Future<int> loadCycleDays() async {
     final p = await SharedPreferences.getInstance();
     final v = p.getInt(_cycleKey);

@@ -96,7 +96,6 @@ class ScheduleService {
     final people = await _store.loadPeople();
     final rotating = await _store.loadRotatingPeople();
     final rotatingConfigs = await _store.loadRotatingConfigs();
-    final cycleDays = await _store.loadCycleDays();
     final overrides = await _store.loadOverrides();
     final holidays = await _loadHolidays();
 
@@ -109,7 +108,6 @@ class ScheduleService {
       anchorDate: anchorDay,
       rotatingPeople: rotating,
       rotatingConfigs: rotatingConfigs,
-      rotateCycleDays: cycleDays,
     );
 
     return ScheduleBundle(
