@@ -32,7 +32,9 @@ class LunarDayInfo {
   String get detailLabel {
     final parts = <String>['农历$lunarLabel'];
     if (festival.isNotEmpty) parts.add(festival);
-    if (solarTerm.isNotEmpty) parts.add(solarTerm);
+    if (solarTerm.isNotEmpty && !festival.contains(solarTerm)) {
+      parts.add(solarTerm);
+    }
     return parts.join(' · ');
   }
 }
@@ -46,6 +48,16 @@ class LunarLabel {
 }
 
 class LunarCalendar {
+  /// 从手机日历读取到的农历 / 节气 / 节日覆盖数据（'yyyy-MM-dd' -> {lunarLabel, solarTerm, festival}）。
+  /// 命中时优先采用手机日历数据，未覆盖的字段继续用内置 1900–2100 查表兜底。
+  static Map<String, Map<String, String>> _phoneData = const {};
+
+  static void setPhoneCalendarData(Map<String, Map<String, String>> data) {
+    _phoneData = data;
+  }
+
+  static bool get hasPhoneCalendarData => _phoneData.isNotEmpty;
+
   /// 1900–2100 每年一个 17-bit 整数：低 4 位闰月，0x10000 闰月大小，其余 12 个月大小。
   static const List<String> _lunarHex = <String>[
     '0x4bd8',
@@ -563,6 +575,25 @@ class LunarCalendar {
     '12-23': '小年',
   };
 
+  /// 公历节日（'月-日' -> 名称），仅标注在节日当天，不蔓延到整个假期。
+  static const Map<String, String> _solarFestivals = <String, String>{
+    '1-1': '元旦节',
+    '2-14': '情人节',
+    '3-8': '妇女节',
+    '3-12': '植树节',
+    '4-1': '愚人节',
+    '5-1': '劳动节',
+    '5-4': '青年节',
+    '6-1': '儿童节',
+    '7-1': '建党节',
+    '8-1': '建军节',
+    '9-10': '教师节',
+    '9-30': '烈士纪念日',
+    '10-1': '国庆节',
+    '12-24': '平安夜',
+    '12-25': '圣诞节',
+  };
+
   static int _info(int y) => int.parse(_lunarHex[y - 1900]);
   static int _leapMonth(int y) => _info(y) & 0xf;
   static int _leapDays(int y) =>
@@ -648,9 +679,33 @@ class LunarCalendar {
     final lm = i, ld = offset + 1;
     final monthName = '${isLeap ? '闰' : ''}${_monthChars[lm]}月';
     final dayName = _dayName(ld);
-    var festival = isLeap ? '' : (_festivals['$lm-$ld'] ?? '');
+    final term = _solarTerm(y, m, d);
+    // 清明既是节气也是节日；农历传统节日优先于公历节日（如春节 / 中秋）
+    var festival = term == '清明'
+        ? '清明节'
+        : (isLeap ? '' : (_festivals['$lm-$ld'] ?? ''));
     if (!isLeap && festival.isEmpty && lm == 12 && ld == _monthDays(ly, 12)) {
       festival = '除夕';
+    }
+    if (festival.isEmpty) {
+      festival = _solarFestivals['$m-$d'] ?? '';
+    }
+    // 手机日历读到的农历 / 节气 / 节日优先；未读到的字段沿用内置查表
+    var label = '$monthName$dayName';
+    var finalTerm = term;
+    var finalFestival = festival;
+    final phone = _phoneData['$y-${m.toString().padLeft(2, '0')}-${d.toString().padLeft(2, '0')}'];
+    if (phone != null) {
+      final pl = phone['lunarLabel'];
+      if (pl != null && pl.isNotEmpty) label = pl;
+      final pt = phone['solarTerm'];
+      if (pt != null && pt.isNotEmpty) finalTerm = pt;
+      final pf = phone['festival'];
+      if (pf != null && pf.isNotEmpty) {
+        finalFestival = pf;
+      } else if (finalTerm == '清明') {
+        finalFestival = '清明节';
+      }
     }
     final gan = _stems[(ly - 4) % 10], zhi = _branches[(ly - 4) % 12];
     return LunarDayInfo(
@@ -658,18 +713,18 @@ class LunarCalendar {
       lunarMonth: lm,
       lunarDay: ld,
       isLeap: isLeap,
-      solarTerm: _solarTerm(y, m, d),
+      solarTerm: finalTerm,
       lunarMonthName: monthName,
       lunarDayName: dayName,
-      lunarLabel: '$monthName$dayName',
-      festival: festival,
+      lunarLabel: label,
+      festival: finalFestival,
       zodiac: _zodiac[(ly - 4) % 12],
       ganZhiYear: '$gan$zhi',
     );
   }
 
-  /// 月历格子的农历/节气/节日短标签。
-  /// 法定节假日行已显示「春节 / 清明节 / 端午节 / 中秋节」时，农历行补农历日期避免重复。
+  /// 月历格子的农历/节气/节日短标签（含公历节日）。
+  /// 法定假期行已显示节日名时，农历行补农历日期避免重复。
   static LunarLabel cellLabel(DateTime date, {String? holidayName}) {
     final info = of(date);
     if (info == null) return const LunarLabel('', 'normal');
@@ -681,6 +736,45 @@ class LunarCalendar {
       return LunarLabel(info.solarTerm, 'term');
     }
     return LunarLabel(info.lunarLabel, 'normal');
+  }
+
+  /// 法定假期行的显示名：只有「节日正日」显示节日名，假期其余日期返回空串
+  /// （靠假期底色区分，不再标注「XX假期」）。
+  /// 例如 1/1 显示「元旦节」，1/2、1/3 留空；春节正月初一显示「春节」，其余留空。
+  static String holidayDisplayLabel(DateTime date, String? holidayName) {
+    final raw = (holidayName ?? '').trim();
+    if (raw.isEmpty || !_isFestivalMainDay(date, raw, of(date))) return '';
+    return raw == '元旦' ? '元旦节' : raw;
+  }
+
+  static bool _isFestivalMainDay(
+    DateTime date,
+    String raw,
+    LunarDayInfo? info,
+  ) {
+    if (raw.contains('元旦')) return date.month == 1 && date.day == 1;
+    if (raw.contains('春节')) {
+      return info != null &&
+          !info.isLeap &&
+          info.lunarMonth == 1 &&
+          info.lunarDay == 1;
+    }
+    if (raw.contains('清明')) return info?.solarTerm == '清明';
+    if (raw.contains('劳动')) return date.month == 5 && date.day == 1;
+    if (raw.contains('端午')) {
+      return info != null &&
+          !info.isLeap &&
+          info.lunarMonth == 5 &&
+          info.lunarDay == 5;
+    }
+    if (raw.contains('中秋')) {
+      return info != null &&
+          !info.isLeap &&
+          info.lunarMonth == 8 &&
+          info.lunarDay == 15;
+    }
+    if (raw.contains('国庆')) return date.month == 10 && date.day == 1;
+    return false;
   }
 
   /// 月份栏的干支生肖年，例如「丙午马年」。

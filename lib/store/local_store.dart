@@ -7,7 +7,7 @@ import '../models/rotator_config.dart';
 /// 本地存储层：页面不直接碰 shared_preferences。
 /// 只存「正式人员名单 + 轮替人员名单 + 每位轮替人员的起始日/周期 + 手动覆盖 + 节假日缓存」，
 /// 不落盘整张班表 —— 每次按名单+网上节假日重算，改动立刻生效。
-/// 节假日从网上获取并缓存；不读取手机系统日历、不申请日历权限。
+/// 节假日从网上获取并缓存；农历 / 节气 / 节日可从手机日历读取并缓存。
 class LocalStore {
   static const _peopleKey = 'duty_people_v1'; // 有序正式人员名单
   static const _defaultPeople = ['孙', '陈', '张', '李'];
@@ -16,6 +16,7 @@ class LocalStore {
   static const _cycleKey = 'duty_rotate_cycle_days_v1'; // 旧版基准周期（保留兼容，默认周期已改为首位=值班人数+1，后每位+1）
   static const _overridesKey = 'duty_overrides_v1'; // slotId -> 手动覆盖姓名
   static const _holidayCacheKey = 'duty_holiday_cache_v1'; // 年 -> {off, makeUp}
+  static const _phoneLunarKey = 'duty_phone_calendar_lunar_v1'; // 手机日历农历/节气/节日缓存
 
   Future<Map<String, String>> _readMap(String key) async {
     final p = await SharedPreferences.getInstance();
@@ -290,5 +291,32 @@ class LocalStore {
   Future<void> saveHolidayCache(Map<String, dynamic> cache) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(_holidayCacheKey, jsonEncode(cache));
+  }
+
+  // ---- 手机日历农历 / 节气 / 节日缓存 ----
+  Future<Map<String, Map<String, String>>> loadPhoneLunarCache() async {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString(_phoneLunarKey);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map(
+        (k, v) => MapEntry(
+          k,
+          (v as Map<String, dynamic>).map(
+            (fk, fv) => MapEntry(fk, fv.toString()),
+          ),
+        ),
+      );
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> savePhoneLunarCache(
+    Map<String, Map<String, String>> data,
+  ) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_phoneLunarKey, jsonEncode(data));
   }
 }

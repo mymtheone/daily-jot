@@ -38,7 +38,11 @@ jobs:
           rm -rf android
           cp -r /tmp/flutter_app/android ./android
           sed -i 's/android:label="daily_jot"/android:label="值班表"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.READ_CALENDAR"/><application|' android/app/src/main/AndroidManifest.xml
+          # 只读手机日历中的农历 / 节气 / 节日事件
+          rm -f android/app/src/main/kotlin/com/example/daily_jot/MainActivity.kt android/app/src/main/java/com/example/daily_jot/MainActivity.java
+          mkdir -p android/app/src/main/kotlin/com/example/daily_jot
+          cp android_extra/MainActivity.kt android/app/src/main/kotlin/com/example/daily_jot/MainActivity.kt
 
       # 固定 release 签名：Flutter 生成的 android 目录每次都是全新的，默认用 debug 签名，
       # CI 上 debug keystore 每次随机生成 → 每次 APK 签名不同 → 覆盖安装报签名冲突。

@@ -7,11 +7,11 @@ import '../models/duty_slot.dart';
 Color? dayBackground(ColorScheme cs, DayType type) {
   switch (type) {
     case DayType.holiday:
-      return const Color(0xFFFFEAE6);
+      return const Color(0xFFFFEFEC);
     case DayType.weekend:
-      return const Color(0xFFE9EDFF);
+      return const Color(0xFFEDF0FF);
     case DayType.makeUpWorkday:
-      return const Color(0xFFE5F7EC);
+      return const Color(0xFFE7F7EE);
     case DayType.workday:
       return null;
   }

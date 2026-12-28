@@ -5,14 +5,12 @@ import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
 import '../widgets/day_colors.dart';
-import '../widgets/glass_button.dart';
 import '../widgets/name_display.dart';
 import '../widgets/person_sheet.dart';
 
-/// 页面 1 · 首页「今日值班」：当前时段值班人 + 今日分段 + 两个入口。
+/// 页面 1 · 首页「今日值班」：当前时段值班人 + 今日分段（切换页面用底部导航）。
 class HomePage extends StatefulWidget {
-  final void Function(int tab)? onSwitchTab;
-  const HomePage({super.key, this.onSwitchTab});
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -72,13 +70,6 @@ class _HomePageState extends State<HomePage> {
     await _load();
   }
 
-  void _go(int tab) {
-    final cb = widget.onSwitchTab;
-    if (cb != null) {
-      cb(tab); // 通过底部导航栏切换
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final cur = _current;
@@ -93,12 +84,8 @@ class _HomePageState extends State<HomePage> {
         ? cs.primaryContainer
         : (dayBackground(cs, _today.first.dayType) ?? cs.primaryContainer);
     final bundle = _bundle;
-    final rotText = (bundle != null && bundle.hasActiveRotating)
-        ? ' · 轮替 ${bundle.rotating.length} 人'
-        : '';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('今日值班')),
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
@@ -124,11 +111,6 @@ class _HomePageState extends State<HomePage> {
                             Text(
                               subtitle,
                               style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '已按 ${bundle?.people.length ?? 0} 人自动排表（当月及之后）$rotText',
-                              style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
                         ),
@@ -156,25 +138,11 @@ class _HomePageState extends State<HomePage> {
                                         ? ' · 已手动覆盖'
                                         : ''),
                               ),
-                              trailing: GlassMiniButton(
-                                label: '修改',
-                                onPressed: () => _editPerson(s),
-                              ),
                               onTap: () => _editPerson(s),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: () => _go(1),
-                      child: const Text('查看整月班表'),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      onPressed: () => _go(2),
-                      child: const Text('人员 / 节假日 / 设置'),
                     ),
                   ],
                 ),

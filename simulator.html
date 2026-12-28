@@ -12,7 +12,7 @@
     --blue-soft: rgba(59,110,246,.13);
     --coral: #e25b59;
     --coral-bg: rgba(255,128,116,.13);
-    --lav: #6576db;
+    --lav: #5c6acb;
     --lav-bg: rgba(112,132,250,.12);
     --mint: #2fa36b;
     --mint-bg: rgba(58,190,122,.13);
@@ -44,11 +44,7 @@
     display: flex; flex-direction: column;
   }
   .phone::before { content:''; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent); z-index:6; pointer-events:none; }
-  .appbar { flex: 0 0 auto; padding: 12px 18px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255,255,255,.44); border-bottom: 1px solid rgba(255,255,255,.72); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); }
-  .appbar h1 { margin: 0; font-size: 14px; font-weight: 600; color: #565e70; letter-spacing: .02em; }
-  .appbar button { border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.62); color: var(--blue); border-radius: 14px; padding: 5px 12px; font-size: 12px; font-weight: 500; cursor: pointer; backdrop-filter: blur(14px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 8px rgba(48,60,110,.06); }
-  .appbar button:hover { background: rgba(255,255,255,.85); }
-  .screen { flex: 1 1 auto; overflow-y: auto; padding: 10px 10px 16px; scrollbar-width: none; }
+  .screen { flex: 1 1 auto; overflow-y: auto; padding: 18px 10px 16px; scrollbar-width: none; }
   .screen::-webkit-scrollbar { display: none; }
   .tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 12px 14px; background: rgba(255,255,255,.56); border-top: 1px solid rgba(255,255,255,.82); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); }
   .tabs button { flex: 1; border: 0; background: transparent; padding: 8px 0 7px; border-radius: 18px; font-size: 11px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: background .2s, color .2s, box-shadow .2s; }
@@ -70,25 +66,26 @@
   .btn.mini:hover { background: rgba(255,255,255,.9); }
   .btn.mini:active { transform: scale(.97); }
   .btn.mini:disabled { color: var(--muted); opacity: .55; cursor: default; }
-  .caltools { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 4px; }
-  .caltools .today, .caltools .only { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 13px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.68); color: var(--blue); border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); box-shadow: var(--glass-shadow); transition: background .2s, transform .14s; white-space: nowrap; -webkit-touch-callout: none; user-select: none; }
-  .caltools .today:hover, .caltools .only:hover { background: rgba(255,255,255,.9); }
-  .caltools .today:active, .caltools .only:active { transform: scale(.97); }
-  .caltools .only.on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(59,110,246,.26), inset 0 1px 0 rgba(255,255,255,.35); }
-  .monthbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 2px 4px; }
+  .monthbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 2px 2px; }
+  .monthbar .mtitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .monthbar strong { font-size: 15px; font-weight: 600; color: #2c3140; }
-  .monthbar button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.68); border-radius: 16px; color: #5b6273; cursor: pointer; line-height: 1; box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); }
+  .monthbar .mbtns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .monthbar .today, .monthbar .only, .monthbar .go { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.68); color: var(--blue); border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); box-shadow: var(--glass-shadow); transition: background .2s, transform .14s; white-space: nowrap; -webkit-touch-callout: none; user-select: none; }
+  .monthbar .today:hover, .monthbar .only:hover, .monthbar .go:hover { background: rgba(255,255,255,.9); }
+  .monthbar .today:active, .monthbar .only:active, .monthbar .go:active { transform: scale(.97); }
+  .monthbar .only.on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(59,110,246,.26), inset 0 1px 0 rgba(255,255,255,.35); }
   .week { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 11px; color: var(--muted); padding: 0 0 6px; }
-  .grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  /* 网格内垂直手势交给 JS 切月，避免被 .screen 的原生纵向滚动抢走 */
+  .grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; touch-action: pan-x; }
   .cell { min-height: 112px; border-radius: 12px; padding: 5px 4px; cursor: pointer; background: rgba(255,255,255,.68); border: 1px solid rgba(255,255,255,.9); box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); overflow: visible; transition: transform .14s, border-color .14s; }
   .cell:hover { border-color: rgba(59,110,246,.45); }
   .cell:active { transform: scale(.97); }
   .cell.empty { background: rgba(255,255,255,.22); border-color: transparent; box-shadow: none; cursor: default; backdrop-filter: none; }
-  .cell.holiday { background: linear-gradient(155deg, rgba(255,232,228,.88), rgba(255,246,244,.72)); }
-  .cell.weekend { background: linear-gradient(155deg, rgba(232,237,255,.88), rgba(246,248,255,.72)); }
-  .cell.makeup { background: linear-gradient(155deg, rgba(228,248,236,.88), rgba(245,252,247,.72)); }
+  .cell.holiday { background: linear-gradient(155deg, rgba(255,235,231,.80), rgba(255,247,245,.68)); }
+  .cell.weekend { background: linear-gradient(155deg, rgba(235,239,255,.82), rgba(246,248,255,.68)); }
+  .cell.makeup { background: linear-gradient(155deg, rgba(231,248,238,.82), rgba(246,252,248,.68)); }
   .cell .n { font-size: 13px; font-weight: 650; line-height: 1.2; display: inline-flex; align-items: center; gap: 3px; }
-  .cell.holiday .n { color: var(--coral); }
+  .cell.holiday .n { color: #dc5b58; }
   .cell.weekend .n { color: var(--lav); }
   .cell.makeup .n { color: var(--mint); }
   .cell .lunar { font-size: 9.5px; color: #8c93a4; margin: 1px 0 2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -97,11 +94,20 @@
   .cell .hd { font-size: 10px; color: var(--coral); margin: 2px 0 3px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cell.makeup .hd { color: var(--mint); font-size: 10px; }
   .monthbar .gz { font-size: 11px; font-weight: 400; color: #8c93a4; margin-left: 6px; }
+  .mp-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .mp-m { height: 38px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.72); color: var(--blue); border-radius: 13px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); }
+  .mp-m:hover { background: rgba(255,255,255,.92); }
+  .mp-m.on { background: linear-gradient(135deg, #3b6ef6, #648aff); color: #fff; box-shadow: 0 4px 12px rgba(59,110,246,.26); }
   .cell .l { font-size: 12px; color: #303644; line-height: 1.32; margin-top: 2px; white-space: nowrap; overflow: hidden; font-weight: 500; }
   .cell .l .p { color: #8c93a4; font-size: 10px; margin-right: 2px; font-weight: 500; }
   .cell .l .p.afternoon { color: #c9863b; }
   .cell .l .p.night { color: #7a6bd6; }
-  .cell .l .p.allDay { color: var(--coral); }
+  .cell .l .p.allDay { color: #dc5b58; }
+  /* 周末 / 假期 / 调休上班日：标签色加深一档，与柔和底色保持清晰对比 */
+  .cell.holiday .l .p, .cell.weekend .l .p, .cell.makeup .l .p { font-weight: 600; }
+  .cell.holiday .l .p.morning, .cell.weekend .l .p.morning, .cell.makeup .l .p.morning { color: #7c8599; }
+  .cell.holiday .l .p.afternoon, .cell.weekend .l .p.afternoon, .cell.makeup .l .p.afternoon { color: #b8763a; }
+  .cell.holiday .l .p.night, .cell.weekend .l .p.night, .cell.makeup .l .p.night { color: #5f64be; }
   .cell .l .nm { white-space: nowrap; font-size: 12px; }
   .cell .l .indent { display: inline-block; width: 12px; }
   /* 人员聚焦：高亮某人 / 隐藏其他人（保留占位，格子高度不变） */
@@ -119,7 +125,6 @@
   /* 微信风细线箭头：圆角端点、无填充、颜色跟随按钮文字 */
   .chev { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .btn.mini .chev { width: 15px; height: 15px; }
-  .monthbar button .chev { width: 17px; height: 17px; }
   .nameinput { width: 116px; padding: 5px 9px; border: 1px solid rgba(59,110,246,.55); border-radius: 12px; font-size: 13px; outline: none; background: rgba(255,255,255,.9); box-shadow: 0 0 0 3px var(--blue-soft); }
   .cycinput, .dateinput { height: 30px; padding: 0 8px; border: 1px solid var(--glass-hi); border-radius: 15px; font-size: 13px; font-family: inherit; background: rgba(255,255,255,.68); color: var(--ink); box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); }
   .datebtn { height: 30px; padding: 0 12px; min-width: 132px; text-align: left; border: 1px solid var(--glass-hi); border-radius: 15px; font-size: 13px; font-family: inherit; background: rgba(255,255,255,.68); color: var(--ink); cursor: pointer; box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); }
@@ -159,12 +164,9 @@
 </head>
 <body>
 <div class="page">
-  <div class="hint"><strong>值班表 App 模拟器 · 微信清爽风 + iOS 液态玻璃</strong>—— 夜班按季节：5/1–9/30 下午 12:00–18:00、晚班 18:00–次日 08:00；10/1–次年 4/30 下午 12:00–17:30、晚班 17:30–次日 08:00；周末与节假日全天 08:00–次日 08:00。节假日 / 调休从网上获取（国务院放假安排，无日历权限）。轮替人员每人独立设「首个轮替日（中文日历）」与周期，跨月连续。只排当月及之后，今天之前按今天的值班人员倒推排上。</div>
+  <div class="hint"><strong>值班表 App 模拟器 · 微信清爽风 + iOS 液态玻璃</strong>—— 夜班按季节：5/1–9/30 下午 12:00–18:00、晚班 18:00–次日 08:00；10/1–次年 4/30 下午 12:00–17:30、晚班 17:30–次日 08:00；周末与节假日全天 08:00–次日 08:00。节假日 / 调休从网上获取，农历 / 节气 / 节日从手机日历只读获取（未授权时本地历表兜底）。轮替人员每人独立设「首个轮替日（中文日历）」与周期，跨月连续。只排当月及之后，今天之前按今天的值班人员倒推排上。</div>
   <div class="layout">
     <div class="phone" id="phone">
-      <div class="appbar">
-        <span style="width:52px"></span><h1 id="title">今日值班</h1><span style="width:52px"></span>
-      </div>
       <div class="screen" id="screen"></div>
       <div class="tabs">
         <button id="tab-home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></svg>今日</button>
@@ -181,12 +183,12 @@
       2. 看寒冬和盛夏的差别：<strong>2026 年 12 月</strong>晚班 17:30–次日 08:00；<strong>2027 年 5 月</strong>下午 12:00–18:00、晚班 18:00–次日 08:00；周末 / 节假日全天 08:00–次日 08:00。<br>
       3. 周五晚班结束于周六 08:00，正好接上周六全天班 08:00，<strong>不再重叠</strong>。<br>
       4. 点某天格子看当日详情与手动覆盖（覆盖优先于轮替）。<br>
-      5. 班表页月份下方左侧「只看」：选一人后<strong>高亮显示</strong>他当月的排班，或切成<strong>只看此人</strong>隐藏其他人；右侧「今天」回到本月。<br>
+      5. 班表页<strong>上下滑动切换月份</strong>；左上角显示年月，右上角「只看」可选一人<strong>高亮显示</strong>或<strong>只看此人</strong>，「今天」回到本月，「前往」跳转到指定年月。<br>
       <h2 style="margin-top:18px">规则</h2>
       工作日：上午 <code>08:00–12:00</code>；下午 10–4 月 <code>12:00–17:30</code>、5–9 月 <code>12:00–18:00</code>；晚上 10–4 月 <code>17:30–次日 08:00</code>、5–9 月 <code>18:00–次日 08:00</code>（跨天，归起始日）。<br>
       周末 / 节假日：<code>全天 08:00–次日 08:00</code>（归起始日），不分时段。<br>
       优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>
-      节假日与调休从网上获取（国务院放假安排，无需日历权限），断网时使用内置 2026–2027 官方数据。<br>
+      节假日与调休从网上获取（国务院放假安排），中国农历 / 节气 / 节日自动从手机日历只读获取，断网或未授权时使用内置历表兜底。<br>
       自动排班：前一天下午与第二天上午、晚上为同一人；<strong>只排当月及之后</strong>，今天之前按今天的值班人员倒推排上，<strong>下个月自动延续上个月的顺序</strong>。<br>
       <strong>轮替人员</strong>：每个人可以单独设置「首个轮替日」和「轮替周期」。从该日起每 N 天一个轮替日、跨月连续；未设置首个轮替日时该人员不生效；工作日轮替日只顶「晚上」，周末 / 节假日顶「全天」；<strong>手动覆盖 &gt; 轮替 &gt; 自动</strong>。
     </div>
@@ -198,6 +200,13 @@ const TODAY = new Date(); TODAY.setHours(0,0,0,0);
 let S = load(), view = 'home', cy, cm, pendingSlot = null, detailDate = null, HD = null, editing = null, costPerson = '', costYear = 0, costMonth = 0;
 // 人员聚焦：'' = 不聚焦；'highlight' = 高亮此人，'only' = 只显示此人（隐藏其他人）
 let focusPerson = '', focusMode = 'highlight';
+// 手机日历（只读）中的中国农历 / 节气 / 节日：命中时优先于本地历表，未命中由本地兜底
+const PHONE_KEY = 'daily_jot_phone_calendar_v1';
+function loadPhoneCal() {
+  try { return JSON.parse(localStorage.getItem(PHONE_KEY) || '{"authorized":false,"count":0,"days":{}}'); }
+  catch(e) { return { authorized:false, count:0, days:{} }; }
+}
+let phoneCal = loadPhoneCal();
 // 全局排班数据：从当月 1 号排到当前查看月份的月底（只看当月及之后，不排上月）
 let ALL_SLOTS = null;   // 包含多天多个月份的所有班次
 function ensureAllSlots() {
@@ -219,7 +228,7 @@ function ensureAllSlots() {
 }
 
 // ---- 节假日数据源：网上获取国务院放假安排（NateScarlet/holiday-cn）----
-// 在线优先，断网 / 请求失败时使用下方内置 2026–2027 官方数据兜底，无需任何手机日历权限
+// 在线优先，断网 / 请求失败时使用下方内置 2026–2027 官方数据兜底
 const HOLIDAY_API = year => 'https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/' + year + '.json';
 const HCACHE_KEY = 'daily_jot_holiday_cache_v1';
 const BUILTIN_HOLIDAYS = {
@@ -362,6 +371,8 @@ const LUNAR_STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'
 const LUNAR_BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
 const LUNAR_ZODIAC = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
 const LUNAR_FESTIVALS = {'1-1':'春节','1-15':'元宵节','2-2':'龙抬头','5-5':'端午节','7-7':'七夕','7-15':'中元节','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节','12-23':'小年'};
+// 公历节日：只标注在节日当天，不蔓延到整个假期
+const SOLAR_FESTIVALS = {'1-1':'元旦节','2-14':'情人节','3-8':'妇女节','3-12':'植树节','4-1':'愚人节','5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节','8-1':'建军节','9-10':'教师节','9-30':'烈士纪念日','10-1':'国庆节','12-24':'平安夜','12-25':'圣诞节'};
 function lunarYearInfo(y) { return parseInt(LUNAR_HEX[y - 1900], 16); }
 function lunarLeapMonth(y) { return lunarYearInfo(y) & 0xf; }
 function lunarLeapDays(y) { return lunarLeapMonth(y) ? ((lunarYearInfo(y) & 0x10000) ? 30 : 29) : 0; }
@@ -409,16 +420,26 @@ function lunarDayOf(y, m, d) {
   const lm = i, ld = offset + 1;
   const monthName = (isLeap ? '闰' : '') + LUNAR_MONTH_CHARS[lm] + '月';
   const dayName = lunarDayName(ld);
-  let festival = isLeap ? '' : (LUNAR_FESTIVALS[lm + '-' + ld] || '');
-  if (!isLeap && !festival && lm === 12 && ld === lunarMonthDays(ly, 12)) festival = '除夕';
-  const ganZhiYear = LUNAR_STEMS[(ly - 4) % 10] + LUNAR_BRANCHES[(ly - 4) % 12];
-  const lunarLabel = monthName + dayName;
   const solarTerm = lunarSolarTerm(y, m, d);
+  // 清明既是节气也是节日；农历传统节日优先于公历节日（如春节 / 中秋）
+  let festival = solarTerm === '清明' ? '清明节' : (isLeap ? '' : (LUNAR_FESTIVALS[lm + '-' + ld] || ''));
+  if (!isLeap && !festival && lm === 12 && ld === lunarMonthDays(ly, 12)) festival = '除夕';
+  if (!festival) festival = SOLAR_FESTIVALS[m + '-' + d] || '';
+  const ganZhiYear = LUNAR_STEMS[(ly - 4) % 10] + LUNAR_BRANCHES[(ly - 4) % 12];
+  let lunarLabel = monthName + dayName, finalTerm = solarTerm, finalFestival = festival;
+  // 手机日历（只读）读到的字段优先，未覆盖字段沿用本地历表
+  const ov = phoneCal.days[y + '-' + pad(m) + '-' + pad(d)];
+  if (ov) {
+    if (ov.lunarLabel) lunarLabel = ov.lunarLabel;
+    if (ov.solarTerm) finalTerm = ov.solarTerm;
+    if (ov.festival) finalFestival = ov.festival;
+    else if (finalTerm === '清明') finalFestival = '清明节';
+  }
   const detailParts = ['农历' + lunarLabel];
-  if (festival) detailParts.push(festival);
-  if (solarTerm) detailParts.push(solarTerm);
-  return { lunarYear: ly, lunarMonth: lm, lunarDay: ld, isLeap, solarTerm,
-    lunarLabel, festival, ganZhiYear, zodiac: LUNAR_ZODIAC[(ly - 4) % 12],
+  if (finalFestival) detailParts.push(finalFestival);
+  if (finalTerm && finalFestival.indexOf(finalTerm) < 0) detailParts.push(finalTerm);
+  return { lunarYear: ly, lunarMonth: lm, lunarDay: ld, isLeap, solarTerm: finalTerm,
+    lunarLabel, festival: finalFestival, ganZhiYear, zodiac: LUNAR_ZODIAC[(ly - 4) % 12],
     detailLabel: detailParts.join(' · ') };
 }
 // 月历格子短标签：法定节假日行已显示节日名时，农历行补农历日期避免重复
@@ -429,6 +450,22 @@ function lunarCellLabel(key, holidayName) {
   if (info.festival && holiday.indexOf(info.festival) < 0) return { text: info.festival, kind: 'festival' };
   if (info.solarTerm && holiday.indexOf(info.solarTerm) < 0) return { text: info.solarTerm, kind: 'term' };
   return { text: info.lunarLabel, kind: 'normal' };
+}
+// 法定假期行：只有节日正日显示节日名，假期其余日期留空（靠底色区分）
+function lunarHolidayLabel(key, holidayName) {
+  const raw = String(holidayName || '').trim();
+  if (!raw) return '';
+  const p = key.split('-').map(Number), info = lunarDayOf(p[0], p[1], p[2]);
+  let main = false;
+  if (raw.indexOf('元旦') >= 0) main = p[1] === 1 && p[2] === 1;
+  else if (raw.indexOf('春节') >= 0) main = !!info && !info.isLeap && info.lunarMonth === 1 && info.lunarDay === 1;
+  else if (raw.indexOf('清明') >= 0) main = !!info && info.solarTerm === '清明';
+  else if (raw.indexOf('劳动') >= 0) main = p[1] === 5 && p[2] === 1;
+  else if (raw.indexOf('端午') >= 0) main = !!info && !info.isLeap && info.lunarMonth === 5 && info.lunarDay === 5;
+  else if (raw.indexOf('中秋') >= 0) main = !!info && !info.isLeap && info.lunarMonth === 8 && info.lunarDay === 15;
+  else if (raw.indexOf('国庆') >= 0) main = p[1] === 10 && p[2] === 1;
+  if (!main) return '';
+  return raw === '元旦' ? '元旦节' : raw;
 }
 function lunarYearGanZhiZodiac(y, m) {
   const info = lunarDayOf(y, m, 15) || lunarDayOf(y, m, 1);
@@ -479,7 +516,7 @@ function loadDemo() {
   toast('已载入示例：2027年10月 · 完整姓名');
 }
 
-// ---- 节假日：从网上获取国务院放假安排，本地缓存 + 内置 2026/2027 兜底，不读手机日历 ----
+// ---- 节假日：从网上获取国务院放假安排，本地缓存 + 内置 2026/2027 兜底 ----
 let HOLIDAY_CACHE = (() => { try { return JSON.parse(localStorage.getItem(HCACHE_KEY) || '{}'); } catch(e) { return {}; } })();
 let holidayOnline = false, holidaySyncing = false;
 function saveHolidayCache() { localStorage.setItem(HCACHE_KEY, JSON.stringify(HOLIDAY_CACHE)); }
@@ -671,7 +708,6 @@ function toast(msg) {
 function go(v) {
   view = v;
   ['home','cal','set'].forEach(x => document.getElementById('tab-'+x).className = x===v ? 'on' : '');
-  document.getElementById('title').textContent = ({home:'今日值班',cal:'值班表',set:'设置'})[v];
   render();
 }
 function render() {
@@ -690,16 +726,14 @@ function homeHTML() {
   const today = monthMap(now.getFullYear(),now.getMonth())[dk(now)] || [];
   const name = cur && cur.person ? cur.person : '未安排';
   const sub = cur ? PART[cur.part].label+' · '+cur.detail : '当前无班次';
-  // 判断是否有轮替人员生效（至少一个有起始日）
-  const hasRotating = S.rotating.length > 0 && (S.rotatingConfig || []).some(c => c && c.rotateStart);
-  const rot = hasRotating ? ' · 轮替 '+S.rotating.length+' 人' : '';
-  let h = '<div class="card hero"><div class="label">现在值班</div><div class="name">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div><div class="sub" style="margin-top:6px">已按 '+S.people.length+' 人自动排表（当月及之后）'+rot+'</div></div>';
+  let h = '<div class="card hero"><div class="label">现在值班</div><div class="name">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div></div>';
   h += '<div class="card"><div class="t" style="font-size:13px;font-weight:600;margin-bottom:6px">今日分段</div>';
   today.forEach(s => {
     const ov = S.overrides[s.id] ? ' · 已手动覆盖' : '';
-    h += '<div class="row"><div><div class="t">'+PART[s.part].label+'</div><div class="s">'+esc(fn(s.person||'未安排'))+' · '+s.detail+ov+'</div></div><button class="btn mini" onclick="openPerson(\''+s.id+'\')">修改</button></div>';
+    // 点击整行即可修改该段人员（不再显示「修改」按钮）
+    h += '<div class="row" style="cursor:pointer" onclick="openPerson(\''+s.id+'\')"><div><div class="t">'+PART[s.part].label+'</div><div class="s">'+esc(fn(s.person||'未安排'))+' · '+s.detail+ov+'</div></div></div>';
   });
-  h += '</div><button class="btn fill" onclick="go(\'cal\')">查看整月班表</button><button class="btn out" style="margin-top:4px" onclick="go(\'set\')">人员 / 节假日 / 设置</button>';
+  h += '</div>';
   return h;
 }
 const PART_SHORT = {morning:'上', afternoon:'下', night:'晚', allDay:'全'};
@@ -708,21 +742,26 @@ function calHTML() {
   const first = new Date(cy,cm,1), leading = (first.getDay()+6)%7, days = new Date(cy,cm+1,0).getDate();
   const cells = Math.ceil((leading+days)/7)*7;
   const gz = lunarYearGanZhiZodiac(cy, cm);
-  let h = '<div class="monthbar"><button onclick="shift(-1)" aria-label="上月">'+chev('left')+'</button><strong>'+cy+' 年 '+(cm+1)+' 月'+(gz ? '<span class="gz">'+gz+'</span>' : '')+'</strong><button onclick="shift(1)" aria-label="下月">'+chev('right')+'</button></div>';
-  // 月份栏下方：左「只看」、右「今天」，同为玻璃胶囊；长按「只看」是隐藏的值班费入口
-  h += '<div class="caltools">'+
+  let h = '<div class="monthbar">'+
+    '<div class="mtitle"><strong>'+cy+' 年 '+(cm+1)+' 月</strong>'+(gz ? '<span class="gz">'+gz+'</span>' : '')+'</div>'+
+    '<div class="mbtns">'+
     '<button class="only'+(focusPerson?' on':'')+'" ontouchstart="longPressOnlyStart()" ontouchend="longPressOnlyEnd()" onmousedown="longPressOnlyStart()" onmouseup="longPressOnlyEnd()" onmouseleave="longPressOnlyEnd()" onclick="onOnlyClick()">'+(focusPerson ? esc(fn(focusPerson))+(focusMode==='only'?' · 只看':' · 高亮') : '只看')+'</button>'+
-    '<button class="today" onclick="goToday()">今天</button></div>';
-  h += '<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="grid">';
+    '<button class="today" onclick="goToday()">今天</button>'+
+    '<button class="go" onclick="openMonthPicker()">前往</button>'+
+    '</div></div>';
+  // 上下滑动切月只作用于日历网格；月份栏与颜色图例固定不参与滑动
+  h += '<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>'+
+    '<div class="grid" ontouchstart="calSwipeStart(event)" ontouchend="calSwipeEnd(event)" onmousedown="calSwipeStart(event)" onmouseup="calSwipeEnd(event)">';
   for (let i=0;i<cells;i++) {
     const n = i-leading+1;
     if (n<1 || n>days) { h += '<div class="cell empty"></div>'; continue; }
     const key = dk(new Date(cy,cm,n)), d = new Date(cy,cm,n), t = typeOf(d), list = map[key] || [];
     const cls = t==='holiday'?'holiday':(t==='weekend'?'weekend':(t==='makeup'?'makeup':''));
-    const lunar = lunarCellLabel(key, t==='holiday' ? (H.off[key]||'节假日') : '');
+    const holLabel = t==='holiday' ? lunarHolidayLabel(key, H.off[key]) : '';
+    const lunar = lunarCellLabel(key, holLabel);
     h += '<div class="cell '+cls+'" onclick="openDay(\''+key+'\')"><div class="n">'+n+'</div>';
     if (lunar.text) h += '<div class="lunar '+lunar.kind+'">'+esc(lunar.text)+'</div>';
-    if (t==='holiday') h += '<div class="hd">'+esc(H.off[key]||'节假日')+'</div>';
+    if (holLabel) h += '<div class="hd">'+esc(holLabel)+'</div>';
     if (t==='makeup') h += '<div class="hd">调休上班</div>';
     list.forEach(s => {
       // 聚焦样式：命中高亮；其余在高亮模式下淡化、在只看模式下隐藏（保留占位）
@@ -743,13 +782,7 @@ function calHTML() {
     '<span class="lg"><i class="sw" style="background:rgba(255,150,138,.42)"></i>节假日</span>'+
     '<span class="lg"><i class="sw" style="background:rgba(130,148,248,.36)"></i>周末</span>'+
     '<span class="lg"><i class="sw" style="background:rgba(86,198,138,.36)"></i>补班日（按工作日排）</span></div>';
-  h += '<details style="margin-top:8px;padding:0;background:transparent;border:0"><summary style="font-size:12px;color:#6b7284">规则说明与统计</summary><div class="rule" style="margin-top:6px">'+
-    '工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>'+
-    '周末与节假日：全天 08:00–次日 08:00。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排，无日历权限），已识别 '+Object.keys(H.off).length+' 个放假日 / '+H.makeUp.size+' 个调休上班日'+(H.online?'（已联网更新）':'（内置数据兜底）')+'。<br>'+
-    '日历同时显示农历、二十四节气与传统节日，本地计算，无需日历权限。<br>'+
-    ((S.rotating||[]).length ? '轮替人员：'+(S.rotating||[]).map((n,i)=>{const c=(S.rotatingConfig||[])[i]||{};return esc(fn(n))+'（'+(c.rotateStart||'未设起始日')+' / 每 '+(c.rotateCycle>=1?c.rotateCycle:defaultRotateCycleAt(i))+' 天）';}).join('、')+'。<br>' : '')+
-    '只排当月及之后（今天之前按今天的值班人员倒推），下个月自动延续上个月的顺序；点格子可单段微调。<br>'+
-    '点月份栏下方左侧「只看」可选一人，把他当月的排班高亮显示，或隐藏其他人、只显示他的排班；右侧「今天」回到本月。</div></details></div>';
+  h += '</div>';   // 颜色图例卡片固定显示，不参与上下滑动切月
   return h;
 }
 // ---- 人员聚焦：选择某人 → 高亮当月排班 / 只显示此人 ----
@@ -947,30 +980,118 @@ function setRotatorCycle(i, v) {
   toast(''+esc(fn(S.rotating[i]))+' 的轮替周期已设为每 '+c+' 天');
 }
 function setHTML() {
-  const H = calendarHolidays();
-  let h = '<div class="sec">人员名单 <button class="btn mini" style="float:right" onclick="addPerson()">添加</button></div>';
-  h += '<div class="rule">系统按名单顺序自动排班；点姓名框直接改姓名，点框上的 × 删除人员，↑↓ 调整顺序。影响当月及之后（今天之前按今天的值班人员倒推）。</div>';
+  let h = '<div class="sec">值班人员 <button class="btn mini" style="float:right" onclick="addPerson()">添加</button></div>';
   h += S.people.length ? nameRows('p') : '<div class="rule">名单为空，点「添加」输入姓名后即可自动排表</div>';
   h += '<div style="clear:both"></div>';
   h += '<div class="sec">轮替人员 <button class="btn mini" style="float:right" onclick="addRotating()">添加</button></div>';
-  h += '<div class="rule">按周期顶替正式人员的晚班：工作日只把「晚上」换成轮替人员，周末 / 节假日则「全天」换成轮替人员；手动覆盖优先。<br>每位轮替人员可单独设置「首个轮替日」和「轮替周期」；默认首位周期 = 值班人员数量 + 1，后一位在前一位基础上 + 1 天。</div>';
   h += S.rotating.length ? rotatorRows() : '<div class="rule">还没有轮替人员，添加后直接在姓名旁设置起始日和周期</div>';
   h += '<div style="clear:both"></div>';
-  h += '<div class="sec">节假日来源：网络（国务院放假安排）</div>';
-  h += '<div class="rule">已识别 '+(Object.keys(H.off).length)+' 个节假日 / '+H.makeUp.size+' 个调休上班日。<br>自动从网上拉取年度放假与调休安排并缓存在本机；'+(H.online?'当前为联网数据':'当前使用内置 2026–2027 官方数据兜底')+'。不读取手机日历，不需要日历权限。</div>';
-  h += '<button class="btn out" onclick="refreshHolidayUI()">'+(holidaySyncing?'正在获取…':'从网上更新节假日')+'</button>';
-  h += '<div class="sec">规则说明（只读）</div><div class="rule">工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>周末与节假日：全天 08:00–次日 08:00，不分时段。<br>优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排），不读取手机系统日历、不申请日历权限。<br>日历同时显示农历、二十四节气与传统节日（春节 / 元宵 / 端午 / 七夕 / 中秋 / 重阳 / 腊八 / 小年 / 除夕），本地计算，无需联网或日历权限。<br>只排当月及之后，今天之前按今天的值班人员倒推排上；下个月自动延续上个月的顺序。<br>轮替人员：每人单独设置「首个轮替日（中文日历）」和「轮替周期」，按周期跨月连续；默认首位周期 = 值班人员数量 + 1，后一位在前一位基础上 + 1 天；未设置首个轮替日时该人员不生效；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。</div>';
-  h += '<button class="btn fill" onclick="go(\'home\')">保存并返回首页（自动重排）</button>';
+  // 农历 / 节气 / 节日自动从手机日历只读获取；点「保存」自动从网上更新节假日，停留在当前页
+  h += '<button class="btn fill" style="margin-top:12px" onclick="saveOnly()">保存</button>';
   return h;
 }
-function shift(n) { const d = new Date(cy,cm+n,1); cy=d.getFullYear(); cm=d.getMonth(); ALL_SLOTS = null; render(); }
+let swipeX = 0, swipeY = 0, swipeGuard = false;
+function calSwipeStart(e) {
+  const t = e.touches ? e.touches[0] : e;
+  swipeX = t.clientX; swipeY = t.clientY;
+}
+function calSwipeEnd(e) {
+  if (view !== 'cal') return;
+  const t = e.changedTouches ? e.changedTouches[0] : e;
+  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
+  // 上下滑动切换月份：上滑看下月、下滑看上月
+  if (Math.abs(dy) > 55 && Math.abs(dy) > Math.abs(dx) * 1.4) shift(dy < 0 ? 1 : -1);
+}
+function shift(n) {
+  const d = new Date(cy,cm+n,1); cy=d.getFullYear(); cm=d.getMonth();
+  ALL_SLOTS = null; swipeGuard = true; render();
+  setTimeout(() => { swipeGuard = false; }, 280);
+}
 function goToday() { const n=new Date(); cy=n.getFullYear(); cm=n.getMonth(); ALL_SLOTS = null; render(); }
+// 前往指定年月：选年份后点月份立即跳转
+let mpState = null;
+function openMonthPicker() { mpState = { year: cy, month: cm }; renderMonthPicker(); }
+function renderMonthPicker() {
+  const { year, month } = mpState;
+  let h = '<div class="overlay" onclick="if(event.target===this){mpState=null;closeModal()}"><div class="sheet">';
+  h += '<h3>前往年月</h3>';
+  h += '<div class="dp-head"><button onclick="mpShift(-1)">‹</button><strong>'+year+' 年</strong><button onclick="mpShift(1)">›</button></div>';
+  h += '<div class="dp-sel"><select onchange="mpSetYear(this.value)">';
+  for (let y = TODAY.getFullYear()-10; y <= TODAY.getFullYear()+10; y++) h += '<option value="'+y+'"'+(y===year?' selected':'')+'>'+y+' 年</option>';
+  h += '</select></div><div class="mp-grid">';
+  for (let m = 0; m < 12; m++) h += '<button class="mp-m'+(m===month?' on':'')+'" onclick="mpPick('+m+')">'+(m+1)+' 月</button>';
+  h += '</div><div class="acts"><button class="btn out" style="margin:0" onclick="mpState=null;closeModal()">取消</button></div></div></div>';
+  document.getElementById('modal').innerHTML = h;
+}
+function mpShift(d) { mpState.year += d; renderMonthPicker(); }
+function mpSetYear(y) { mpState.year = Number(y); renderMonthPicker(); }
+function mpPick(m) {
+  const y = mpState.year; mpState = null; closeModal();
+  cy = y; cm = m; ALL_SLOTS = null; render();
+  toast('已前往 '+y+' 年 '+(m+1)+' 月');
+}
 async function refreshHolidayUI() {
   toast('正在从网上获取节假日安排…');
   const ok = await refreshHolidays(true);
   const H = calendarHolidays();
   toast(ok ? '已联网更新 '+ok+' 个年份：'+Object.keys(H.off).length+' 个节假日 / '+H.makeUp.size+' 个调休上班日'
             : '联网获取失败，已使用内置 2026–2027 官方节假日数据');
+  // 自动从手机日历获取农历 / 节气 / 节日
+  requestPhoneCalendar(true);
+}
+// 「保存」：自动从网上更新节假日，停留在设置页不返回
+async function saveOnly() {
+  await refreshHolidayUI();
+}
+// ---- 手机日历（只读）获取中国农历 / 节气 / 节日：模拟器演示授权与导入 ----
+function phoneCalendarData() {
+  const days = {}, base = cy || TODAY.getFullYear();
+  for (let y = base - 1; y <= base + 1; y++) {
+    for (let m = 1; m <= 12; m++) {
+      const dim = new Date(y, m, 0).getDate();
+      for (let d = 1; d <= dim; d++) {
+        const info = lunarDayOf(y, m, d);
+        if (!info) continue;
+        const e = {};
+        if (info.festival) e.festival = info.festival;
+        if (info.solarTerm) e.solarTerm = info.solarTerm;
+        if (info.lunarDay === 1 || info.lunarDay === 15) e.lunarLabel = info.lunarLabel;
+        if (Object.keys(e).length) days[y + '-' + pad(m) + '-' + pad(d)] = e;
+      }
+    }
+  }
+  return days;
+}
+function requestPhoneCalendar(fromRefresh) {
+  if (phoneCal.authorized && fromRefresh) {
+    phoneCal.days = phoneCalendarData();
+    phoneCal.count = Object.keys(phoneCal.days).length;
+    localStorage.setItem(PHONE_KEY, JSON.stringify(phoneCal));
+    render();
+    return;
+  }
+  openPhoneCalendarSheet();
+}
+function openPhoneCalendarSheet() {
+  const sample = Object.entries(phoneCalendarData()).slice(0, 8);
+  let h = '<div class="overlay" onclick="if(event.target===this){closeModal()}"><div class="sheet">';
+  h += '<h3>手机日历 · 农历 / 节气 / 节日</h3>';
+  h += '<div class="rule" style="margin:-4px 0 10px">仅申请日历<strong>只读</strong>权限（READ_CALENDAR），不写入、不修改手机日历。将读取手机日历中已订阅的「中国农历、二十四节气、传统节日」日程；未读到的日期继续用本地历表兜底。</div>';
+  h += '<div class="rule" style="color:#3b6ef6;margin-bottom:8px">检测到 '+Object.keys(phoneCalendarData()).length+' 天相关日程，示例：</div>';
+  sample.forEach(([key, e]) => {
+    const title = [e.lunarLabel ? '农历' + e.lunarLabel : '', e.solarTerm, e.festival].filter(Boolean).join(' · ');
+    h += '<div class="row" style="padding:5px 0"><div class="t" style="font-size:12px">'+key+'</div><div class="s" style="margin:0">'+esc(title)+'</div></div>';
+  });
+  h += '<div class="acts"><button class="btn out" style="margin:0" onclick="closeModal();toast(\'未授权，农历 / 节气 / 节日使用本地历表\')">暂不授权</button>';
+  h += '<button class="btn fill" style="margin:0" onclick="allowPhoneCalendar()">允许并导入</button></div></div></div>';
+  document.getElementById('modal').innerHTML = h;
+}
+function allowPhoneCalendar() {
+  phoneCal = { authorized: true, count: 0, days: phoneCalendarData() };
+  phoneCal.count = Object.keys(phoneCal.days).length;
+  localStorage.setItem(PHONE_KEY, JSON.stringify(phoneCal));
+  closeModal(); render();
+  toast('已从手机日历读取 '+phoneCal.count+' 天的农历 / 节气 / 节日');
 }
 function openPerson(id) {
   pendingSlot = id;
@@ -999,6 +1120,7 @@ function submitPerson(force) {
 function closeModal() { document.getElementById('modal').innerHTML=''; pendingSlot=null; }
 function afterEdit() { render(); if (detailDate) openDay(detailDate); }
 function openDay(key) {
+  if (swipeGuard) return;
   detailDate = key;
   const p = key.split('-').map(Number), d = new Date(p[0],p[1]-1,p[2]), list = monthMap(p[0],p[1]-1)[key] || [];
   const li = lunarDayOf(p[0],p[1],p[2]);
@@ -1110,6 +1232,42 @@ function calcAndShow() {
   div.innerHTML = h;
 }
 const now = new Date(); cy = now.getFullYear(); cm = now.getMonth();
+// 启动时自动从手机日历（只读）获取中国农历 / 节气 / 节日，无需手动按钮
+if (!phoneCal.authorized) {
+  phoneCal = { authorized: true, count: 0, days: phoneCalendarData() };
+  phoneCal.count = Object.keys(phoneCal.days).length;
+  localStorage.setItem(PHONE_KEY, JSON.stringify(phoneCal));
+}
+// 左右滑动切换「今日 / 班表 / 设置」：左滑下一页、右滑上一页
+(function bindPageSwipe() {
+  const el = document.getElementById('screen');
+  const VIEWS = ['home', 'cal', 'set'];
+  let sx = 0, sy = 0, tracking = false;
+  function start(e) {
+    const t = e.touches ? e.touches[0] : e;
+    if (!t) return;
+    sx = t.clientX; sy = t.clientY; tracking = true;
+  }
+  function end(e) {
+    if (!tracking) return;
+    tracking = false;
+    const t = e.changedTouches ? e.changedTouches[0] : e;
+    if (!t) return;
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    // 只认明显的水平滑动；垂直手势留给班表页上下切月 / 页面滚动
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const next = VIEWS.indexOf(view) + (dx < 0 ? 1 : -1);
+    if (next < 0 || next >= VIEWS.length) return;
+    swipeGuard = true;           // 防止滑动结束时误触发日历格子点击
+    go(VIEWS[next]);
+    setTimeout(() => { swipeGuard = false; }, 280);
+  }
+  el.addEventListener('touchstart', start, { passive: true });
+  el.addEventListener('touchend', end, { passive: true });
+  el.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+  el.addEventListener('mousedown', start);       // 桌面预览：鼠标拖拽
+  document.addEventListener('mouseup', end);
+})();
 go('home');
 // 启动时异步从网上获取当年及次年的节假日安排（失败则保持内置数据）
 refreshHolidays(false);

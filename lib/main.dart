@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'services/phone_calendar_service.dart';
 import 'widgets/main_shell.dart';
 
-/// App 入口：底部「今日 / 班表 / 设置」三栏，节假日从网上获取（不申请日历权限）。
+/// App 入口：底部「今日 / 班表 / 设置」三栏，节假日从网上获取，
+/// 农历 / 节气 / 节日优先从手机日历读取（只读权限），本地表兜底。
 /// 微信清爽配色 + iOS 液态玻璃质感；强制中文时区/日历本地化，showDatePicker 显示中文。
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await PhoneCalendarService().applyCached();
   runApp(const JotApp());
 }
 

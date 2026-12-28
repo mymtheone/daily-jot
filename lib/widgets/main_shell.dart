@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../pages/calendar_page.dart';
 import '../pages/home_page.dart';
 import '../pages/settings_page.dart';
+import '../services/phone_calendar_service.dart';
 import '../services/schedule_service.dart';
 
 /// 底部导航栏：今日 / 班表 / 设置（与模拟器一致）。
@@ -19,8 +20,29 @@ class _MainShellState extends State<MainShell> {
   int _rebuildKey = 0;
   final ScheduleService _service = ScheduleService();
 
+  @override
+  void initState() {
+    super.initState();
+    _autoSyncPhoneCalendar();
+  }
+
+  /// 自动从手机日历（只读）获取农历 / 节气 / 节日，完成后重建各页以应用新数据。
+  Future<void> _autoSyncPhoneCalendar() async {
+    await PhoneCalendarService().sync();
+    if (mounted) setState(() => _rebuildKey++);
+  }
+
   void _switchTab(int index) {
     setState(() => _index = index);
+  }
+
+  /// 左右滑动切换「今日 / 班表 / 设置」：左滑下一页、右滑上一页。
+  /// 各页内部只有垂直滚动 / 垂直切月手势，不会与水平拖拽竞争。
+  void _onHorizontalDragEnd(DragEndDetails d) {
+    final v = d.primaryVelocity;
+    if (v == null || v.abs() < 300) return;
+    final next = (_index + (v < 0 ? 1 : -1)).clamp(0, 2);
+    if (next != _index) _switchTab(next);
   }
 
   Future<void> _refreshAll() async {
@@ -33,14 +55,18 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        key: ValueKey(_rebuildKey),
-        index: _index,
-        children: [
-          HomePage(onSwitchTab: _switchTab),
-          CalendarPage(onSwitchTab: _switchTab),
-          SettingsPage(onSwitchTab: _switchTab, onHolidayUpdated: _refreshAll),
-        ],
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: _onHorizontalDragEnd,
+        child: IndexedStack(
+          key: ValueKey(_rebuildKey),
+          index: _index,
+          children: [
+            const HomePage(),
+            const CalendarPage(),
+            SettingsPage(onHolidayUpdated: _refreshAll),
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),

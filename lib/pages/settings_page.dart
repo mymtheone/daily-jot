@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../models/duty_slot.dart';
 import '../models/rotator_config.dart';
+import '../services/phone_calendar_service.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
 import '../widgets/glass_button.dart';
 import '../widgets/name_display.dart';
 
-/// 页面 3 · 设置页：人员名单（点姓名框直接改、框上 × 删人、↑↓ 调顺序）、
-/// 轮替人员（每人单独设置「首个轮替日」和「轮替周期」）、网络节假日状态、规则说明。
-/// 【已确认】节假日从网上获取（无需日历权限），不读取/写入手机系统日历。
+/// 页面 3 · 设置页：值班人员（点姓名框直接改、框上 × 删人、↑↓ 调顺序）、
+/// 轮替人员（每人单独设置「首个轮替日」和「轮替周期」）。
+/// 农历 / 节气 / 节日自动从手机日历只读获取；点「保存」自动从网上更新节假日。
 class SettingsPage extends StatefulWidget {
-  final void Function(int tab)? onSwitchTab;
   final Future<void> Function()? onHolidayUpdated;
 
-  const SettingsPage({super.key, this.onSwitchTab, this.onHolidayUpdated});
+  const SettingsPage({super.key, this.onHolidayUpdated});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -26,9 +26,6 @@ class _SettingsPageState extends State<SettingsPage> {
   List<String> _people = [];
   List<String> _rotating = [];
   List<RotatorConfig> _configs = [];
-  int _holidayCount = 0;
-  int _makeUpCount = 0;
-  bool _holidayOnline = false;
   bool _refreshing = false;
   bool _loading = true;
 
@@ -42,15 +39,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final people = await _store.loadPeople();
     final rotating = await _store.loadRotatingPeople();
     final configs = await _store.loadRotatingConfigs();
-    final holidays = await _service.fromTodayTo(DateTime.now());
+    await PhoneCalendarService().applyCached();
     if (!mounted) return;
     setState(() {
       _people = people;
       _rotating = rotating;
       _configs = configs;
-      _holidayCount = holidays.holidays.holidayCount;
-      _makeUpCount = holidays.holidays.makeUpCount;
-      _holidayOnline = holidays.holidays.online;
       _loading = false;
     });
   }
@@ -165,23 +159,20 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('${displayName(_rotating[index])} 的轮替周期已设为每 $c 天');
   }
 
-  Future<void> _refreshHolidays() async {
+  /// 「保存」：自动从手机日历只读获取农历 / 节气 / 节日，
+  /// 并自动从网上更新节假日（重建各页数据），停留在当前页不返回。
+  Future<void> _save() async {
     if (_refreshing) return;
     setState(() => _refreshing = true);
-    final h = await _service.refreshHolidays();
+    await PhoneCalendarService().sync();
+    final cb = widget.onHolidayUpdated;
+    if (cb != null) {
+      await cb();
+    } else {
+      await _service.refreshHolidays();
+    }
     if (!mounted) return;
-    setState(() {
-      _holidayCount = h.holidayCount;
-      _makeUpCount = h.makeUpCount;
-      _holidayOnline = h.online;
-      _refreshing = false;
-    });
-    await widget.onHolidayUpdated?.call();
-    _msg(
-      _holidayOnline
-          ? '已从网上更新节假日：$_holidayCount 个节假日 / $_makeUpCount 个调休上班日'
-          : '联网获取失败，已使用内置 2026–2027 官方节假日数据',
-    );
+    setState(() => _refreshing = false);
   }
 
   /// 正式人员一行：序号 + 姓名框（点一下直接改、点 × 删人）+ ↑↓ 调顺序。
@@ -237,30 +228,22 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // ---- 正式人员名单 ----
+                  // ---- 值班人员 ----
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '人员名单',
+                        '值班人员',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      GlassMiniButton(
-                        label: '添加',
-                        onPressed: _addPerson,
-                      ),
+                      GlassMiniButton(label: '添加', onPressed: _addPerson),
                     ],
-                  ),
-                  const Text(
-                    '系统按名单顺序自动排班；点姓名框直接改姓名，点框上的 × 删除人员，↑↓ 调整顺序。影响当月及之后（今天之前按今天的值班人员倒推），下个月自动延续上个月的顺序。',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   if (_people.isEmpty)
@@ -294,15 +277,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         '轮替人员',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      GlassMiniButton(
-                        label: '添加',
-                        onPressed: _addRotating,
-                      ),
+                      GlassMiniButton(label: '添加', onPressed: _addRotating),
                     ],
-                  ),
-                  const Text(
-                    '按各自「首个轮替日 + 周期」顶替正式人员的晚班：工作日只把「晚上」换成轮替人员，周末 / 节假日则「全天」换成轮替人员；手动覆盖优先。未设置首个轮替日的人员暂不生效。',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   if (_rotating.isEmpty)
@@ -333,46 +309,17 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   const Divider(height: 32),
 
-                  // ---- 节假日来源：网络 ----
-                  Text(
-                    '节假日来源：网络（国务院放假安排）',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '已识别 $_holidayCount 个节假日 / $_makeUpCount 个调休上班日',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '自动从网上拉取年度放假与调休安排并缓存在本机；'
-                    '${_holidayOnline ? '当前为联网数据' : '当前使用内置 2026–2027 官方数据兜底'}。'
-                    '不读取手机日历，不需要日历权限。',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _refreshHolidays,
-                    icon: const Icon(Icons.cloud_download),
-                    label: Text(_refreshing ? '正在获取…' : '从网上更新节假日'),
-                  ),
-                  const Divider(height: 32),
-
-                  Text(
-                    '规则说明（只读）',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。\n'
-                    '周末与节假日：全天 08:00–次日 08:00，不分时段。\n'
-                    '判定优先级：调休上班日 > 节假日 > 周末 > 工作日。\n'
-                    '节假日 / 放假 / 调休安排从网上获取（国务院放假安排），不读取手机系统日历、不申请日历权限。\n'
-                    '日历同时显示农历、二十四节气与传统节日（春节 / 元宵 / 端午 / 七夕 / 中秋 / 重阳 / 腊八 / 小年 / 除夕），本地计算，无需联网或日历权限。\n'
-                    '只排当月及之后的日期；今天之前按今天的值班人员倒推排上，今天之后跨月连续轮换，下个月自动延续上个月的顺序。\n'
-                    '轮换规则：前一天下午 与 第二天上午、晚上 为同一人；每天上午+晚上同一人、下午为下一人；周末与节假日全天段独立轮换。\n'
-                    '轮替人员：每人单独设置「首个轮替日（中文日历）」与「轮替周期」，按周期向前倒推、向后顺延、跨月连续；默认首位周期 = 值班人员数量 + 1，后一位在前一位基础上 + 1 天；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。',
-                    style: TextStyle(fontSize: 12),
+                  // 点「保存」自动从网上更新节假日，停留在当前页
+                  FilledButton.icon(
+                    onPressed: _save,
+                    icon: _refreshing
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.save_outlined),
+                    label: const Text('保存'),
                   ),
                   const SizedBox(height: 24),
                 ],
