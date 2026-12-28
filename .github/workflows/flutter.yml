@@ -78,8 +78,21 @@ jobs:
       - name: Analyze code
         run: flutter analyze || true
 
+      # Maven Central 对 GitHub Actions 共享 IP 偶发 429 (Too Many Requests)，
+      # 会让 Gradle 解析 kotlin-gradle-plugins-bom 失败；等待后重试即可恢复。
       - name: Build Release APK
-        run: flutter build apk --release
+        run: |
+          for i in 1 2 3 4 5; do
+            echo "=== flutter build apk --release (attempt $i) ==="
+            if flutter build apk --release; then
+              echo "BUILD OK"
+              exit 0
+            fi
+            echo "attempt $i failed, wait 40s before retry"
+            sleep 40
+          done
+          echo "all build attempts failed"
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
