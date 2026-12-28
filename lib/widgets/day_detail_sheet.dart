@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/duty_slot.dart';
 import 'day_colors.dart';
 import 'glass_button.dart';
+import 'name_display.dart';
 import 'person_sheet.dart';
 
 /// 当日详情底部弹层：列出当天所有班次，每行可手动覆盖。
@@ -84,7 +85,9 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
             ...widget.slots.map((s) {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text('${s.partLabel}　${s.personName ?? '未安排'}'),
+                title: Text(
+                  '${s.partLabel}　${displayNameOrNull(s.personName) ?? '未安排'}',
+                ),
                 subtitle: Text(
                   s.timeDetail +
                       (s.isOvernight ? ' · 跨天' : '') +

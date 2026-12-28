@@ -5,6 +5,7 @@ import '../models/rotator_config.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
 import '../widgets/glass_button.dart';
+import '../widgets/name_display.dart';
 
 /// 页面 3 · 设置页：人员名单（点姓名框直接改、框上 × 删人、↑↓ 调顺序）、
 /// 轮替人员（每人单独设置「首个轮替日」和「轮替周期」）、网络节假日状态、规则说明。
@@ -98,7 +99,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (n == null || n.isEmpty) return;
     await _store.addRotatingPerson(n);
     await _load();
-    _msg('已添加轮替人员「$n」，请在下方设置首个轮替日和周期');
+    _msg('已添加轮替人员「${displayName(n)}」，请在下方设置首个轮替日和周期');
   }
 
   Future<void> _renamePerson(String oldName, String newName) async {
@@ -109,7 +110,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     await _load();
-    _msg('已将「$oldName」改为「$newName」，班表已按新姓名重算');
+    _msg('已将「${displayName(oldName)}」改为「${displayName(newName)}」，班表已按新姓名重算');
   }
 
   Future<void> _renameRotating(String oldName, String newName) async {
@@ -120,19 +121,19 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     await _load();
-    _msg('轮替人员「$oldName」已改为「$newName」');
+    _msg('轮替人员「${displayName(oldName)}」已改为「${displayName(newName)}」');
   }
 
   Future<void> _deletePerson(String name) async {
     await _store.removePerson(name);
     await _load();
-    _msg('已删除「$name」');
+    _msg('已删除「${displayName(name)}」');
   }
 
   Future<void> _deleteRotating(String name) async {
     await _store.removeRotatingPerson(name);
     await _load();
-    _msg('已删除轮替人员「$name」');
+    _msg('已删除轮替人员「${displayName(name)}」');
   }
 
   Future<void> _pickStartDate(int index) async {
@@ -151,7 +152,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final key = DutySlot.dayKey(picked);
     await _store.setRotatorStart(index, key);
     await _load();
-    _msg('${_rotating[index]} 的首个轮替日已设为 $key');
+    _msg('${displayName(_rotating[index])} 的首个轮替日已设为 $key');
   }
 
   Future<void> _saveCycle(int index, String text) async {
@@ -159,7 +160,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final c = (v == null || v < 1) ? 7 : v;
     await _store.setRotatorCycle(index, c);
     await _load();
-    _msg('${_rotating[index]} 的轮替周期已设为每 $c 天');
+    _msg('${displayName(_rotating[index])} 的轮替周期已设为每 $c 天');
   }
 
   Future<void> _refreshHolidays() async {
@@ -630,7 +631,7 @@ class _NameChipState extends State<_NameChip> {
       );
     }
     return InputChip(
-      label: Text(widget.name),
+      label: Text(displayName(widget.name)),
       onPressed: _start, // 点姓名框直接修改
       onDeleted: widget.onDelete, // 点框上的 × 删除人员
       deleteIcon: const Icon(Icons.close, size: 16),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'glass_button.dart';
+import 'name_display.dart';
 
 /// 班表页「只看」按钮的结果：person 为 null 表示取消只看。
 class FocusChoice {
@@ -113,7 +114,7 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
               children: widget.people
                   .map(
                     (n) => GlassMiniButton(
-                      label: n,
+                      label: displayName(n),
                       onPressed: () =>
                           Navigator.pop(context, FocusChoice(n, _only)),
                       background: n == widget.current ? blue : null,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'name_display.dart';
+
 /// 手动覆盖弹层（微调某一段的值班人）。
 /// 返回：姓名字符串 = 覆盖；空串 = 恢复自动；null = 取消。
 Future<String?> showPersonSheet(
@@ -98,7 +100,7 @@ class _PersonSheetState extends State<_PersonSheet> {
               children: widget.people
                   .map(
                     (n) => ActionChip(
-                      label: Text(n),
+                      label: Text(displayName(n)),
                       onPressed: () => Navigator.pop(context, n),
                     ),
                   )

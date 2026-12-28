@@ -6,6 +6,7 @@ import '../services/schedule_service.dart';
 import '../store/local_store.dart';
 import '../widgets/day_colors.dart';
 import '../widgets/glass_button.dart';
+import '../widgets/name_display.dart';
 import '../widgets/person_sheet.dart';
 
 /// 页面 1 · 首页「今日值班」：当前时段值班人 + 今日分段 + 两个入口。
@@ -116,7 +117,7 @@ class _HomePageState extends State<HomePage> {
                             const Text('现在值班'),
                             const SizedBox(height: 6),
                             Text(
-                              name,
+                              displayName(name),
                               style: Theme.of(context).textTheme.headlineMedium,
                             ),
                             const SizedBox(height: 4),
@@ -149,7 +150,7 @@ class _HomePageState extends State<HomePage> {
                             (s) => ListTile(
                               title: Text(s.partLabel),
                               subtitle: Text(
-                                '${s.personName ?? '未安排'} · ${s.timeDetail}' +
+                                '${displayNameOrNull(s.personName) ?? '未安排'} · ${s.timeDetail}' +
                                     ((bundle?.overrides.containsKey(s.id) ??
                                             false)
                                         ? ' · 已手动覆盖'

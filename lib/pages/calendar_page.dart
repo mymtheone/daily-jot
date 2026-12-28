@@ -8,6 +8,7 @@ import '../widgets/day_detail_sheet.dart';
 import '../widgets/duty_pay_sheet.dart';
 import '../widgets/focus_person_sheet.dart';
 import '../widgets/glass_button.dart';
+import '../widgets/name_display.dart';
 
 /// 页面 2 · 班表页：自绘 7 列月历（微信清爽风 + iOS 液态玻璃）。
 /// 月份栏下方左侧「只看」+ 右侧「今天」两个同风格玻璃按钮：短按「只看」可选人高亮 / 只看此人，
@@ -130,7 +131,7 @@ class _CalendarPageState extends State<CalendarPage> {
     ) {
       final c = b.rotatingConfigs[i];
       parts.add(
-        '${b.rotating[i]}（${c.enabled ? c.rotateStart : '未设起始日'} / 每 ${c.rotateCycle} 天）',
+        '${displayName(b.rotating[i])}（${c.enabled ? c.rotateStart : '未设起始日'} / 每 ${c.rotateCycle} 天）',
       );
     }
     return '轮替人员各自按「首个轮替日 + 周期」顶班：${parts.join('、')}。';
@@ -182,7 +183,7 @@ class _CalendarPageState extends State<CalendarPage> {
                         child: GlassMiniButton(
                           label: _focusPerson == null
                               ? '只看'
-                              : '$_focusPerson${_focusOnly ? ' · 只看' : ' · 高亮'}',
+                              : '${displayName(_focusPerson!)}${_focusOnly ? ' · 只看' : ' · 高亮'}',
                           horizontalPadding: 13,
                           background: _focusPerson == null
                               ? null
@@ -275,7 +276,7 @@ class _CalendarPageState extends State<CalendarPage> {
                                   Text(
                                     '$n',
                                     style: TextStyle(
-                                      fontWeight: FontWeight.w650,
+                                      fontWeight: FontWeight.w700,
                                       fontSize: 13,
                                       color: _dateColor(type),
                                     ),
@@ -435,7 +436,7 @@ class _CalendarPageState extends State<CalendarPage> {
               children: [
                 const SizedBox(width: 12),
                 Text(
-                  s.personName ?? '—',
+                  displayNameOrNull(s.personName) ?? '—',
                   style: nameStyle,
                   maxLines: 1,
                   softWrap: false,
@@ -450,7 +451,10 @@ class _CalendarPageState extends State<CalendarPage> {
           wrap(
             rich([
               TextSpan(text: '${s.partShort} ', style: labelStyle),
-              TextSpan(text: s.personName ?? '—', style: nameStyle),
+              TextSpan(
+                text: displayNameOrNull(s.personName) ?? '—',
+                style: nameStyle,
+              ),
             ]),
           ),
         );

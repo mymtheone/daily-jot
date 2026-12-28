@@ -4,6 +4,7 @@ import '../engine/calendar_holidays.dart';
 import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
+import 'name_display.dart';
 
 /// 隐藏入口：长按班表页「只看」按钮打开的值班费计算弹层，不在常规界面露出任何费用信息。
 Future<void> showDutyPaySheet(BuildContext context) {
@@ -228,7 +229,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
                           .map(
                             (n) => DropdownMenuItem<String>(
                               value: n,
-                              child: Text(n),
+                              child: Text(displayName(n)),
                             ),
                           )
                           .toList(),
@@ -257,7 +258,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$_person 在 $_year 年 $_month 月的值班情况：',
+                        '${displayName(_person ?? '')} 在 $_year 年 $_month 月的值班情况：',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
