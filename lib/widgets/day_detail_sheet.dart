@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/duty_slot.dart';
+import '../utils/lunar_calendar.dart';
 import 'day_colors.dart';
 import 'glass_button.dart';
 import 'name_display.dart';
@@ -53,6 +54,7 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
   Widget build(BuildContext context) {
     final type = widget.slots.isEmpty ? '' : widget.slots.first.typeLabel;
     final d = widget.date;
+    final lunar = LunarCalendar.of(d);
     final cs = Theme.of(context).colorScheme;
     final barColor = widget.slots.isEmpty
         ? cs.primaryContainer
@@ -81,6 +83,17 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
               '${d.month}月${d.day}日 · $type',
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            if (lunar != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  '${lunar.detailLabel} · ${lunar.ganZhiYear}${lunar.zodiac}年',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF8C93A4),
+                  ),
+                ),
+              ),
             const SizedBox(height: 8),
             ...widget.slots.map((s) {
               return ListTile(

@@ -80,7 +80,7 @@
   .monthbar button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.68); border-radius: 16px; color: #5b6273; cursor: pointer; line-height: 1; box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); }
   .week { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 11px; color: var(--muted); padding: 0 0 6px; }
   .grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
-  .cell { min-height: 96px; border-radius: 12px; padding: 5px 4px; cursor: pointer; background: rgba(255,255,255,.68); border: 1px solid rgba(255,255,255,.9); box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); overflow: visible; transition: transform .14s, border-color .14s; }
+  .cell { min-height: 112px; border-radius: 12px; padding: 5px 4px; cursor: pointer; background: rgba(255,255,255,.68); border: 1px solid rgba(255,255,255,.9); box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); overflow: visible; transition: transform .14s, border-color .14s; }
   .cell:hover { border-color: rgba(59,110,246,.45); }
   .cell:active { transform: scale(.97); }
   .cell.empty { background: rgba(255,255,255,.22); border-color: transparent; box-shadow: none; cursor: default; backdrop-filter: none; }
@@ -91,8 +91,12 @@
   .cell.holiday .n { color: var(--coral); }
   .cell.weekend .n { color: var(--lav); }
   .cell.makeup .n { color: var(--mint); }
+  .cell .lunar { font-size: 9.5px; color: #8c93a4; margin: 1px 0 2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell .lunar.term { color: var(--mint); }
+  .cell .lunar.festival { color: var(--coral); }
   .cell .hd { font-size: 10px; color: var(--coral); margin: 2px 0 3px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cell.makeup .hd { color: var(--mint); font-size: 10px; }
+  .monthbar .gz { font-size: 11px; font-weight: 400; color: #8c93a4; margin-left: 6px; }
   .cell .l { font-size: 12px; color: #303644; line-height: 1.32; margin-top: 2px; white-space: nowrap; overflow: hidden; font-weight: 500; }
   .cell .l .p { color: #8c93a4; font-size: 10px; margin-right: 2px; font-weight: 500; }
   .cell .l .p.afternoon { color: #c9863b; }
@@ -289,6 +293,147 @@ function calcDutyPay(slots, personName) {
 const pad = n => String(n).padStart(2,'0');
 const dk = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hm = d => pad(d.getHours())+':'+pad(d.getMinutes());
+
+// ---- 农历 / 二十四节气 / 传统节日（1900–2100 本地查表，零联网） ----
+const LUNAR_HEX = [
+  '0x4bd8', '0x4ae0', '0xa570', '0x54d5', '0xd260', '0xd950', '0x16554', '0x56a0', '0x9ad0', '0x55d2',
+  '0x4ae0', '0xa5b6', '0xa4d0', '0xd250', '0x1d255', '0xb540', '0xd6a0', '0xada2', '0x95b0', '0x14977',
+  '0x4970', '0xa4b0', '0xb4b5', '0x6a50', '0x6d40', '0x1ab54', '0x2b60', '0x9570', '0x52f2', '0x4970',
+  '0x6566', '0xd4a0', '0xea50', '0x6e95', '0x5ad0', '0x2b60', '0x186e3', '0x92e0', '0x1c8d7', '0xc950',
+  '0xd4a0', '0x1d8a6', '0xb550', '0x56a0', '0x1a5b4', '0x25d0', '0x92d0', '0xd2b2', '0xa950', '0xb557',
+  '0x6ca0', '0xb550', '0x15355', '0x4da0', '0xa5b0', '0x14573', '0x52b0', '0xa9a8', '0xe950', '0x6aa0',
+  '0xaea6', '0xab50', '0x4b60', '0xaae4', '0xa570', '0x5260', '0xf263', '0xd950', '0x5b57', '0x56a0',
+  '0x96d0', '0x4dd5', '0x4ad0', '0xa4d0', '0xd4d4', '0xd250', '0xd558', '0xb540', '0xb6a0', '0x195a6',
+  '0x95b0', '0x49b0', '0xa974', '0xa4b0', '0xb27a', '0x6a50', '0x6d40', '0xaf46', '0xab60', '0x9570',
+  '0x4af5', '0x4970', '0x64b0', '0x74a3', '0xea50', '0x6b58', '0x55c0', '0xab60', '0x96d5', '0x92e0',
+  '0xc960', '0xd954', '0xd4a0', '0xda50', '0x7552', '0x56a0', '0xabb7', '0x25d0', '0x92d0', '0xcab5',
+  '0xa950', '0xb4a0', '0xbaa4', '0xad50', '0x55d9', '0x4ba0', '0xa5b0', '0x15176', '0x52b0', '0xa930',
+  '0x7954', '0x6aa0', '0xad50', '0x5b52', '0x4b60', '0xa6e6', '0xa4e0', '0xd260', '0xea65', '0xd530',
+  '0x5aa0', '0x76a3', '0x96d0', '0x4afb', '0x4ad0', '0xa4d0', '0x1d0b6', '0xd250', '0xd520', '0xdd45',
+  '0xb5a0', '0x56d0', '0x55b2', '0x49b0', '0xa577', '0xa4b0', '0xaa50', '0x1b255', '0x6d20', '0xada0',
+  '0x14b63', '0x9370', '0x49f8', '0x4970', '0x64b0', '0x168a6', '0xea50', '0x6b20', '0x1a6c4', '0xaae0',
+  '0xa2e0', '0xd2e3', '0xc960', '0xd557', '0xd4a0', '0xda50', '0x5d55', '0x56a0', '0xa6d0', '0x55d4',
+  '0x52d0', '0xa9b8', '0xa950', '0xb4a0', '0xb6a6', '0xad50', '0x55a0', '0xaba4', '0xa5b0', '0x52b0',
+  '0xb273', '0x6930', '0x7337', '0x6aa0', '0xad50', '0x14b55', '0x4b60', '0xa570', '0x54e4', '0xd160',
+  '0xe968', '0xd520', '0xdaa0', '0x16aa6', '0x56d0', '0x4ae0', '0xa9d4', '0xa2d0', '0xd150', '0xf252',
+  '0xd520',
+];
+const SOLAR_TERM_DAYS = [
+  '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j6l6l6m7m8o8o8o9o8n8n', '6l5k7m6l7m7m8o9o9o9o8n8n', '7l5k6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m',
+  '6l5j6l6l6m6m8o8o8o9o8n8n', '6l5k7m6l7m7m8o9o9o9o8n8n', '7l5k6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j6l6l6m6m8o8o8o9o8n8n', '6l5k7m6l7m7m8o9o9o9o8n8n',
+  '7l5k6l5k6l6m7n8n8n9o8n7m', '6k4j6l5l6m6m8n8o8o9o8n8m', '6l4j6l5l6m6m8o8o8o9o8n8n', '6l5k6m6l6m7m8o8o9o9o8n8n', '6l5k6l5k6l6m7n8n8n8o8m7m', '6k4j6l5l6l6m8n8o8n9o8n7m',
+  '6l4j6l5l6m6m8o8o8o9o8n8m', '6l5k6m6l6m7m8o8o9o9o8n8n', '6l5k6l5k6l6m7n8n8n8o8m7m', '6k4j6l5k6l6m8n8o8n9o8n7m', '6l4j6l5l6m6m8o8o8o9o8n8m', '6l5j6l6l6m7m8o8o9o9o8n8n',
+  '6l5k6l5k6l6m7n8n8n8o8m7m', '6k4j6l5k6l6m8n8o8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j6l6l6m7m8o8o8o9o8n8n', '6l5k6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m',
+  '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j6l6l6m7m8o8o8o9o8n8n', '6l5k6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j6l6l6m6m8o8o8o9o8n8n',
+  '6l5k6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j6l6l6m6m8o8o8o9o8n8n', '6l5k6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m',
+  '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j6l6l6m6m8o8o8o9o8n8n', '6l5k6l5k5l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n8o8m7m', '6k4j6l5l6m6m8n8o8n9o8n8m', '6l4j6l5l6m6m8o8o8o9o8n8n',
+  '6l5k5l5k5l6l7n7n8n8n7m7m', '5k4j6l5k6l6m7n8n8n8o8m7m', '6k4j6l5k6l6m8n8o8n9o8n8m', '6l4j6l5l6m6m8o8o8o9o8n8n', '6l5k5l5k5l6l7n7n8n8n7m7m', '5k4j6l5k6l6m7n8n8n8o8m7m',
+  '6k4j6l5k6l6m8n8o8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5k5k5k5l6l7n7n8n8n7m7m', '5k4j6l5k6l6m7n8n8n8o8m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m',
+  '6l5j5k5k5l6l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j5k5k5l6l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8n7m7m',
+  '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m', '6l5j5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8o9o8n8m',
+  '6l5j5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j6l5l6m6m8n8o8n9o8n8m', '6l5j5k4k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m',
+  '6k4j6l5k6l6m7n8n8n8o8n7m', '6l4j6l5l6l6m8n8o8n9o8n8m', '6l5j5k4k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m', '6k4j6l5k6l6m7n8n8n8o8m7m', '6k4j6l5k6l6m8n8o8n9o8n8m',
+  '6l4j5k4k5l5l7m7n7n8n7m7m', '5k4j5l5k5l6l7n7n8n8n7m7m', '5k4j6l5k6l6m7n8n8n8o8m7m', '6k4j6l5k6l6m7n8o8n9o8n7m', '6l4j5k4k5l5l7m7n7n8n7m7l', '5k4j5k5k5l6l7n7n7n8n7m7m',
+  '5k4j6l5k6l6l7n8n8n8o8m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l6l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m',
+  '6l4j5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m',
+  '5k4j6l5k6l6l7n8n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m', '6l4j5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m', '6k4j6l5k6l6m7n8n8n9o8n7m',
+  '6l4j5k4k5l5l7m7n7m8n7m7l', '5k4i5k4k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m', '6k4j6l5k6l6m7n8n8n8o8n7m', '6l4j5k4k5k5l7m7n7m8n7m7l', '5k4i5k4k5l5l7m7n7n8n7m7m',
+  '5k4j6l5k5l6l7n7n8n8n7m7m', '6k4j6l5k6l6m7n8n8n8o8m7m', '6k4j5k4j5k5l7m7n7m8n7m7l', '5k3i5k4k5l5l7m7n7n8n7m7m', '5k4j5l5k5l6l7n7n8n8n7m7m', '5k4j6l5k6l6l7n8n8n8o8m7m',
+  '6k4j5k4j5k5l6m7m7m8n7m7l', '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4j5k5k5l6l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8o8m7m', '6k4j5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l',
+  '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8n7m7m', '6k4j5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k6l6l7n8n8n8n7m7m',
+  '6k4j5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m', '6k4j5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l',
+  '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m', '6k4j5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5k5l7m7n7m8n7m7l', '5k4i5k4k5l5l7n7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m',
+  '6k4j5k4j5k5l6m7m7m7n7m6l', '5k3i5k4j5k5l7m7n7m8n7m7l', '5k4i5k4k5l5l7m7n7n8n7m7m', '5k4j6l5k5l6l7n7n8n8n7m7m', '6k4j5k4j5k5k6m7m7m7n7l6l', '5j3i5k4j5k5l6m7m7m8n7m7l',
+  '5k3i5k4k5l5l7m7n7n8n7m7m', '5k4j5k5k5l6l7n7n7n8n7m7m', '5k4j5k4j5k5k6m7m7m7n7l6l', '5j3i5k4j5k5l6m7m7m8n7m7l', '5k3i5k4k5l5l7m7n7n8n7m7m', '5k4j5k5k5l5l7n7n7n8n7m7m',
+  '5k4j5k4j5k5k6m7m7m7n7l6l', '5j3i5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4j5k5k5l5l7n7n7n8n7m7m', '5k4j5k4j5k5k6m7m7m7m6l6l', '5j3i5k4j5k5l6m7m7m8n7m6l',
+  '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j5k4j5k5k6m7m7m7m6l6l', '5j3i5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m',
+  '5k4j5k4j4k5k6m6m7m7m6l6l', '5j3i5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5k5l7m7n7m8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m', '5k4j5k4j4k5k6m6m7m7m6l6l', '5j3i5k4j5k5l6m7m7m7n7m6l',
+  '5k3i5k4k5k5l7m7n7m8n7m7l', '5k4i5k4k5l5l7m7n7n8n7m7m', '5k4j5k4j4k5k6m6m7m7m6l6l', '5j3i5k4j5k5l6m7m7m7n7m6l', '5k3i5k4j5k5l6m7n7m8n7m7l', '5k4i5k4k5l5l7m7n7n8n7m7m',
+  '5k4j5k4j4k5k6m6m7m7m6l6l', '5j3i5k4j5k5k6m7m7m7n7l6l', '5k3i5k4j5k5l6m7m7m8n7m7l', '5k3i5k4k5l5l7m7n7n8n7m7m', '5k4j4j4j4k5k6m6m6m7m6l6l', '4j3i5k4j5k5k6m7m7m7n7l6l',
+  '5j3i5k4j5k5l6m7m7m8n7m7l', '5k3i5k4k5l5l7m7n7n8n7m7m', '5k4j4j4j4k4k6m6m6m7m6l6l', '4j3i5k4j5k5k6m7m7m7n7l6l', '5j3i5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l',
+  '5k4j4j4j4k4k6m6m6m7m6l6l', '4j3i5k4j5k5k6m7m7m7m6l6l', '5j3i5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4i4j4j4k4k6m6m6m7m6l6l', '4j3i5k4j5k5k6m6m7m7m6l6l',
+  '5j3i5k4j5k5l6m7m7m8n7m6l', '5k3i5k4k5l5l7m7n7n8n7m7l', '5k4i5k5k5l5l7n7n7n8n7m7m',
+];
+const SOLAR_TERMS = ['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'];
+const LUNAR_MONTH_CHARS = ['','正','二','三','四','五','六','七','八','九','十','冬','腊'];
+const LUNAR_DAY_PREFIX = ['初','十','廿','卅'];
+const LUNAR_DAY_DIGIT = ['','一','二','三','四','五','六','七','八','九'];
+const LUNAR_STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const LUNAR_BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const LUNAR_ZODIAC = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+const LUNAR_FESTIVALS = {'1-1':'春节','1-15':'元宵节','2-2':'龙抬头','5-5':'端午节','7-7':'七夕','7-15':'中元节','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节','12-23':'小年'};
+function lunarYearInfo(y) { return parseInt(LUNAR_HEX[y - 1900], 16); }
+function lunarLeapMonth(y) { return lunarYearInfo(y) & 0xf; }
+function lunarLeapDays(y) { return lunarLeapMonth(y) ? ((lunarYearInfo(y) & 0x10000) ? 30 : 29) : 0; }
+function lunarMonthDays(y, m) { return (lunarYearInfo(y) & (0x10000 >> m)) ? 30 : 29; }
+function lunarYearDays(y) {
+  let sum = 348;
+  for (let i = 0x8000; i > 0x8; i >>= 1) if (lunarYearInfo(y) & i) sum++;
+  return sum + lunarLeapDays(y);
+}
+function lunarDayName(d) {
+  if (d === 10) return '初十';
+  if (d === 20) return '二十';
+  if (d === 30) return '三十';
+  return LUNAR_DAY_PREFIX[Math.floor(d / 10)] + LUNAR_DAY_DIGIT[d % 10];
+}
+function lunarSolarTerm(y, m, d) {
+  if (y < 1900 || y > 2100) return '';
+  const s = SOLAR_TERM_DAYS[y - 1900];
+  for (let k = 0; k < 2; k++) {
+    const idx = (m - 1) * 2 + k;
+    if (parseInt(s[idx], 36) === d) return SOLAR_TERMS[idx];
+  }
+  return '';
+}
+function lunarDayOf(y, m, d) {
+  if (y < 1900 || y > 2100) return null;
+  if (y === 1900 && m === 1 && d < 31) return null;
+  let offset = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 31)) / 86400000);
+  let ly = 1900, temp = 0;
+  while (ly <= 2100 && offset > 0) { temp = lunarYearDays(ly); offset -= temp; ly++; }
+  if (offset < 0) { offset += temp; ly--; }
+  const leap = lunarLeapMonth(ly);
+  let isLeap = false, i = 1;
+  while (i < 13 && offset > 0) {
+    if (leap > 0 && i === leap + 1 && !isLeap) { i--; isLeap = true; temp = lunarLeapDays(ly); }
+    else temp = lunarMonthDays(ly, i);
+    if (isLeap && i === leap + 1) isLeap = false;
+    offset -= temp; i++;
+  }
+  if (offset === 0 && leap > 0 && i === leap + 1) {
+    if (isLeap) isLeap = false;
+    else { isLeap = true; i--; }
+  }
+  if (offset < 0) { offset += temp; i--; }
+  const lm = i, ld = offset + 1;
+  const monthName = (isLeap ? '闰' : '') + LUNAR_MONTH_CHARS[lm] + '月';
+  const dayName = lunarDayName(ld);
+  let festival = isLeap ? '' : (LUNAR_FESTIVALS[lm + '-' + ld] || '');
+  if (!isLeap && !festival && lm === 12 && ld === lunarMonthDays(ly, 12)) festival = '除夕';
+  const ganZhiYear = LUNAR_STEMS[(ly - 4) % 10] + LUNAR_BRANCHES[(ly - 4) % 12];
+  const lunarLabel = monthName + dayName;
+  const solarTerm = lunarSolarTerm(y, m, d);
+  const detailParts = ['农历' + lunarLabel];
+  if (festival) detailParts.push(festival);
+  if (solarTerm) detailParts.push(solarTerm);
+  return { lunarYear: ly, lunarMonth: lm, lunarDay: ld, isLeap, solarTerm,
+    lunarLabel, festival, ganZhiYear, zodiac: LUNAR_ZODIAC[(ly - 4) % 12],
+    detailLabel: detailParts.join(' · ') };
+}
+// 月历格子短标签：法定节假日行已显示节日名时，农历行补农历日期避免重复
+function lunarCellLabel(key, holidayName) {
+  const p = key.split('-').map(Number), info = lunarDayOf(p[0], p[1], p[2]);
+  if (!info) return { text: '', kind: 'normal' };
+  const holiday = holidayName || '';
+  if (info.festival && holiday.indexOf(info.festival) < 0) return { text: info.festival, kind: 'festival' };
+  if (info.solarTerm && holiday.indexOf(info.solarTerm) < 0) return { text: info.solarTerm, kind: 'term' };
+  return { text: info.lunarLabel, kind: 'normal' };
+}
+function lunarYearGanZhiZodiac(y, m) {
+  const info = lunarDayOf(y, m, 15) || lunarDayOf(y, m, 1);
+  return info ? info.ganZhiYear + info.zodiac + '年' : '';
+}
 
 // 首位轮替人员的默认轮替周期 = 值班人员数量 + 1；后一位在前一位基础上 + 1 天
 function defaultRotateCycle(peopleList) { return Math.max(1, (peopleList || (typeof S !== 'undefined' && S ? S.people : ['孙','陈','张','李'])).length + 1); }
@@ -562,7 +707,8 @@ function calHTML() {
   const map = monthMap(cy,cm), H = calendarHolidays();
   const first = new Date(cy,cm,1), leading = (first.getDay()+6)%7, days = new Date(cy,cm+1,0).getDate();
   const cells = Math.ceil((leading+days)/7)*7;
-  let h = '<div class="monthbar"><button onclick="shift(-1)" aria-label="上月">'+chev('left')+'</button><strong>'+cy+' 年 '+(cm+1)+' 月</strong><button onclick="shift(1)" aria-label="下月">'+chev('right')+'</button></div>';
+  const gz = lunarYearGanZhiZodiac(cy, cm);
+  let h = '<div class="monthbar"><button onclick="shift(-1)" aria-label="上月">'+chev('left')+'</button><strong>'+cy+' 年 '+(cm+1)+' 月'+(gz ? '<span class="gz">'+gz+'</span>' : '')+'</strong><button onclick="shift(1)" aria-label="下月">'+chev('right')+'</button></div>';
   // 月份栏下方：左「只看」、右「今天」，同为玻璃胶囊；长按「只看」是隐藏的值班费入口
   h += '<div class="caltools">'+
     '<button class="only'+(focusPerson?' on':'')+'" ontouchstart="longPressOnlyStart()" ontouchend="longPressOnlyEnd()" onmousedown="longPressOnlyStart()" onmouseup="longPressOnlyEnd()" onmouseleave="longPressOnlyEnd()" onclick="onOnlyClick()">'+(focusPerson ? esc(fn(focusPerson))+(focusMode==='only'?' · 只看':' · 高亮') : '只看')+'</button>'+
@@ -573,7 +719,9 @@ function calHTML() {
     if (n<1 || n>days) { h += '<div class="cell empty"></div>'; continue; }
     const key = dk(new Date(cy,cm,n)), d = new Date(cy,cm,n), t = typeOf(d), list = map[key] || [];
     const cls = t==='holiday'?'holiday':(t==='weekend'?'weekend':(t==='makeup'?'makeup':''));
+    const lunar = lunarCellLabel(key, t==='holiday' ? (H.off[key]||'节假日') : '');
     h += '<div class="cell '+cls+'" onclick="openDay(\''+key+'\')"><div class="n">'+n+'</div>';
+    if (lunar.text) h += '<div class="lunar '+lunar.kind+'">'+esc(lunar.text)+'</div>';
     if (t==='holiday') h += '<div class="hd">'+esc(H.off[key]||'节假日')+'</div>';
     if (t==='makeup') h += '<div class="hd">调休上班</div>';
     list.forEach(s => {
@@ -598,6 +746,7 @@ function calHTML() {
   h += '<details style="margin-top:8px;padding:0;background:transparent;border:0"><summary style="font-size:12px;color:#6b7284">规则说明与统计</summary><div class="rule" style="margin-top:6px">'+
     '工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>'+
     '周末与节假日：全天 08:00–次日 08:00。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排，无日历权限），已识别 '+Object.keys(H.off).length+' 个放假日 / '+H.makeUp.size+' 个调休上班日'+(H.online?'（已联网更新）':'（内置数据兜底）')+'。<br>'+
+    '日历同时显示农历、二十四节气与传统节日，本地计算，无需日历权限。<br>'+
     ((S.rotating||[]).length ? '轮替人员：'+(S.rotating||[]).map((n,i)=>{const c=(S.rotatingConfig||[])[i]||{};return esc(fn(n))+'（'+(c.rotateStart||'未设起始日')+' / 每 '+(c.rotateCycle>=1?c.rotateCycle:defaultRotateCycleAt(i))+' 天）';}).join('、')+'。<br>' : '')+
     '只排当月及之后（今天之前按今天的值班人员倒推），下个月自动延续上个月的顺序；点格子可单段微调。<br>'+
     '点月份栏下方左侧「只看」可选一人，把他当月的排班高亮显示，或隐藏其他人、只显示他的排班；右侧「今天」回到本月。</div></details></div>';
@@ -810,7 +959,7 @@ function setHTML() {
   h += '<div class="sec">节假日来源：网络（国务院放假安排）</div>';
   h += '<div class="rule">已识别 '+(Object.keys(H.off).length)+' 个节假日 / '+H.makeUp.size+' 个调休上班日。<br>自动从网上拉取年度放假与调休安排并缓存在本机；'+(H.online?'当前为联网数据':'当前使用内置 2026–2027 官方数据兜底')+'。不读取手机日历，不需要日历权限。</div>';
   h += '<button class="btn out" onclick="refreshHolidayUI()">'+(holidaySyncing?'正在获取…':'从网上更新节假日')+'</button>';
-  h += '<div class="sec">规则说明（只读）</div><div class="rule">工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>周末与节假日：全天 08:00–次日 08:00，不分时段。<br>优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排），不读取手机系统日历、不申请日历权限。<br>只排当月及之后，今天之前按今天的值班人员倒推排上；下个月自动延续上个月的顺序。<br>轮替人员：每人单独设置「首个轮替日（中文日历）」和「轮替周期」，按周期跨月连续；默认首位周期 = 值班人员数量 + 1，后一位在前一位基础上 + 1 天；未设置首个轮替日时该人员不生效；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。</div>';
+  h += '<div class="sec">规则说明（只读）</div><div class="rule">工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00（跨天归起始日）。<br>周末与节假日：全天 08:00–次日 08:00，不分时段。<br>优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>节假日 / 放假 / 调休从网上获取（国务院放假安排），不读取手机系统日历、不申请日历权限。<br>日历同时显示农历、二十四节气与传统节日（春节 / 元宵 / 端午 / 七夕 / 中秋 / 重阳 / 腊八 / 小年 / 除夕），本地计算，无需联网或日历权限。<br>只排当月及之后，今天之前按今天的值班人员倒推排上；下个月自动延续上个月的顺序。<br>轮替人员：每人单独设置「首个轮替日（中文日历）」和「轮替周期」，按周期跨月连续；默认首位周期 = 值班人员数量 + 1，后一位在前一位基础上 + 1 天；未设置首个轮替日时该人员不生效；工作日轮替日只把「晚上」换成轮替人员，周末 / 节假日轮替日把「全天」换成轮替人员；手动覆盖优先于轮替。</div>';
   h += '<button class="btn fill" onclick="go(\'home\')">保存并返回首页（自动重排）</button>';
   return h;
 }
@@ -852,7 +1001,8 @@ function afterEdit() { render(); if (detailDate) openDay(detailDate); }
 function openDay(key) {
   detailDate = key;
   const p = key.split('-').map(Number), d = new Date(p[0],p[1]-1,p[2]), list = monthMap(p[0],p[1]-1)[key] || [];
-  let h = '<div class="overlay" onclick="if(event.target===this){detailDate=null;closeModal()}"><div class="sheet"><h3>'+p[1]+'月'+p[2]+'日 · '+typeName(typeOf(d))+'</h3>';
+  const li = lunarDayOf(p[0],p[1],p[2]);
+  let h = '<div class="overlay" onclick="if(event.target===this){detailDate=null;closeModal()}"><div class="sheet"><h3>'+p[1]+'月'+p[2]+'日 · '+typeName(typeOf(d))+'</h3>'+(li ? '<div class="rule" style="margin:-4px 0 10px">'+esc(li.detailLabel)+' · '+li.ganZhiYear+li.zodiac+'年</div>' : '');
   list.forEach(s => {
     const ov = S.overrides[s.id] ? ' · 已手动覆盖' : '';
     h += '<div class="row"><div><div class="t">'+PART[s.part].label+'　'+esc(fn(s.person||'未安排'))+'</div><div class="s">'+s.detail+(s.overnight?' · 跨天':'')+ov+'</div></div><button class="btn mini" onclick="openPerson(\''+s.id+'\')">修改</button></div>';

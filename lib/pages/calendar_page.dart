@@ -9,6 +9,7 @@ import '../widgets/duty_pay_sheet.dart';
 import '../widgets/focus_person_sheet.dart';
 import '../widgets/glass_button.dart';
 import '../widgets/name_display.dart';
+import '../utils/lunar_calendar.dart';
 
 /// 页面 2 · 班表页：自绘 7 列月历（微信清爽风 + iOS 液态玻璃）。
 /// 月份栏下方左侧「只看」+ 右侧「今天」两个同风格玻璃按钮：短按「只看」可选人高亮 / 只看此人，
@@ -158,12 +159,30 @@ class _CalendarPageState extends State<CalendarPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _monthButton(Icons.chevron_left, () => _changeMonth(-1)),
-                      Text(
-                        '$_year 年 $_month 月',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2C3140),
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '$_year 年 $_month 月',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF2C3140),
+                              ),
+                            ),
+                            if (LunarCalendar.yearGanZhiZodiac(
+                                    _year, _month)
+                                .isNotEmpty)
+                              TextSpan(
+                                text:
+                                    '  ${LunarCalendar.yearGanZhiZodiac(_year, _month)}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w400,
+                                  color: Color(0xFF8C93A4),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       _monthButton(Icons.chevron_right, () => _changeMonth(1)),
@@ -226,7 +245,7 @@ class _CalendarPageState extends State<CalendarPage> {
                           crossAxisCount: 7,
                           mainAxisSpacing: 4,
                           crossAxisSpacing: 4,
-                          childAspectRatio: 0.52,
+                          childAspectRatio: 0.46,
                         ),
                     itemCount: cells,
                     itemBuilder: (ctx, i) {
@@ -249,6 +268,16 @@ class _CalendarPageState extends State<CalendarPage> {
                           : list.first.dayType;
                       final bg = dayBackground(cs, type);
                       final holidayName = bundle.holidays.holidayName(key);
+                      final lunar = LunarCalendar.cellLabel(
+                        d,
+                        holidayName:
+                            type == DayType.holiday ? holidayName : null,
+                      );
+                      final lunarColor = lunar.kind == 'festival'
+                          ? const Color(0xFFE25B59)
+                          : (lunar.kind == 'term'
+                                ? const Color(0xFF2FA36B)
+                                : const Color(0xFF8C93A4));
                       return InkWell(
                         onTap: () => _openDay(d),
                         borderRadius: BorderRadius.circular(12),
@@ -283,6 +312,20 @@ class _CalendarPageState extends State<CalendarPage> {
                                   ),
                                 ],
                               ),
+                              if (lunar.text.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 1),
+                                  child: Text(
+                                    lunar.text,
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      color: lunarColor,
+                                      height: 1.15,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               if (type == DayType.holiday)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 1),
