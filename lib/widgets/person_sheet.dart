@@ -78,7 +78,7 @@ class _PersonSheetState extends State<_PersonSheet> {
           Text(
             '改这一段的人；「恢复自动」可回到名单轮换结果。',
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: Colors.grey),
+                ?.copyWith(color: Color(0xFF8C93A4)),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -87,13 +87,12 @@ class _PersonSheetState extends State<_PersonSheet> {
             decoration: const InputDecoration(
               labelText: '值班人姓名',
               hintText: '输入姓名，或从下面名单点选',
-              border: OutlineInputBorder(),
             ),
             onSubmitted: (_) => Navigator.pop(context, _ctrl.text.trim()),
           ),
           if (widget.people.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('人员（正式 + 轮替）', style: TextStyle(color: Colors.grey)),
+            const Text('人员（正式 + 轮替）', style: TextStyle(color: Color(0xFF8C93A4))),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,

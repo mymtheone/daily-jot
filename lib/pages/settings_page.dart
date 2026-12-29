@@ -81,6 +81,55 @@ class _SettingsPageState extends State<SettingsPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  /// 手动输入编号：把人员移动到该编号对应的位置（编号即排班顺序号）。
+  Future<int?> _numberInput(int current, int max) {
+    return showDialog<int>(
+      context: context,
+      builder: (ctx) {
+        final ctrl = TextEditingController(text: '$current');
+        return AlertDialog(
+          title: const Text('设置编号'),
+          content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(hintText: '输入 1 – $max'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () {
+                final v = int.tryParse(ctrl.text.trim());
+                final r = v == null ? null : (v < 1 ? 1 : (v > max ? max : v));
+                Navigator.pop(ctx, r);
+              },
+              child: const Text('确定'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _setPersonNumber(int index, int max) async {
+    final n = await _numberInput(index + 1, max);
+    if (n == null || n - 1 == index) return;
+    await _store.movePerson(index, n - 1);
+    await _load();
+    _msg('已设为第 $n 号');
+  }
+
+  Future<void> _setRotatingNumber(int index, int max) async {
+    final n = await _numberInput(index + 1, max);
+    if (n == null || n - 1 == index) return;
+    await _store.moveRotatingPerson(index, n - 1);
+    await _load();
+    _msg('轮替人员已设为第 $n 号');
+  }
+
   Future<void> _addPerson() async {
     final n = await _input('添加人员', '输入姓名');
     if (n == null || n.isEmpty) return;
@@ -184,15 +233,13 @@ class _SettingsPageState extends State<SettingsPage> {
     required Future<void> Function(String oldName, String newName) onRename,
     required Future<void> Function(String name) onDelete,
     required Future<void> Function(int from, int to) onMove,
+    required VoidCallback onSetNumber,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 13,
-            child: Text('${index + 1}', style: const TextStyle(fontSize: 12)),
-          ),
+          glassNumberBadge(index + 1, onSetNumber),
           const SizedBox(width: 10),
           Expanded(
             child: Align(
@@ -249,7 +296,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   if (_people.isEmpty)
                     const Text(
                       '还没有人员，点「添加」输入姓名后即可自动排表',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: Color(0xFF8C93A4)),
                     )
                   else
                     ...List.generate(
@@ -265,6 +312,8 @@ class _SettingsPageState extends State<SettingsPage> {
                           await _store.movePerson(a, b);
                           await _load();
                         },
+                        onSetNumber: () =>
+                            _setPersonNumber(i, _people.length),
                       ),
                     ),
                   const Divider(height: 32),
@@ -284,7 +333,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   if (_rotating.isEmpty)
                     const Text(
                       '还没有轮替人员，添加后直接在姓名旁设置起始日和周期',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: Color(0xFF8C93A4)),
                     )
                   else
                     ...List.generate(
@@ -305,6 +354,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         },
                         onPickStart: () => _pickStartDate(i),
                         onSaveCycle: (text) => _saveCycle(i, text),
+                        onSetNumber: () =>
+                            _setRotatingNumber(i, _rotating.length),
                       ),
                     ),
                   const Divider(height: 32),
@@ -340,6 +391,7 @@ class _RotatorRow extends StatefulWidget {
   final Future<void> Function(int from, int to) onMove;
   final Future<void> Function() onPickStart;
   final Future<void> Function(String text) onSaveCycle;
+  final VoidCallback onSetNumber;
 
   const _RotatorRow({
     super.key,
@@ -352,6 +404,7 @@ class _RotatorRow extends StatefulWidget {
     required this.onMove,
     required this.onPickStart,
     required this.onSaveCycle,
+    required this.onSetNumber,
   });
 
   @override
@@ -406,13 +459,7 @@ class _RotatorRowState extends State<_RotatorRow> {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 13,
-                child: Text(
-                  '${widget.index + 1}',
-                  style: const TextStyle(fontSize: 12),
-                ),
-              ),
+              glassNumberBadge(widget.index + 1, widget.onSetNumber),
               const SizedBox(width: 10),
               Expanded(
                 child: Align(
@@ -470,7 +517,6 @@ class _RotatorRowState extends State<_RotatorRow> {
                         horizontal: 4,
                         vertical: 6,
                       ),
-                      border: OutlineInputBorder(),
                     ),
                     onSubmitted: (_) => _commitCycle(),
                     onTapOutside: (_) => _commitCycle(),
@@ -575,7 +621,6 @@ class _NameChipState extends State<_NameChip> {
           decoration: const InputDecoration(
             isDense: true,
             contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            border: OutlineInputBorder(),
           ),
         ),
       );
@@ -590,4 +635,36 @@ class _NameChipState extends State<_NameChip> {
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
   }
+}
+
+/// 微信清爽风编号徽章：点一下可手动输入编号（即人员在名单里的顺序号）。
+Widget glassNumberBadge(int number, VoidCallback onTap) {
+  return GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.72),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F2A3464),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Text(
+        '$number',
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF3B6EF6),
+        ),
+      ),
+    ),
+  );
 }

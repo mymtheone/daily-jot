@@ -15,7 +15,7 @@ import '../utils/lunar_calendar.dart';
 /// 页面 2 · 班表页：自绘 7 列月历（微信清爽风 + iOS 液态玻璃）。
 /// 顶部左侧显示年月，右侧「只看 / 今天 / 前往」三个玻璃胶囊：短按「只看」可选人高亮 / 只看此人，
 /// 长按「只看」打开隐藏的值班费计算；「今天」回到本月，「前往」跳转指定年月；上下滑动日历网格切月，
-/// 月份栏与颜色图例固定不参与滑动。界面不显示任何值班费信息。
+/// 月份栏固定不参与滑动。界面不显示任何值班费信息与颜色图例。
 /// 节假日 / 调休从网上获取，农历 / 节气 / 节日自动从手机日历只读获取；只排当月及之后，今天之前按今天的人员倒推。
 class CalendarPage extends StatefulWidget {
   const CalendarPage({super.key});
@@ -31,7 +31,8 @@ class _CalendarPageState extends State<CalendarPage> {
   late int _month;
   ScheduleBundle? _bundle;
   Map<String, List<DutySlot>> _byDay = {};
-  bool _loading = true;
+  int _monthDelta = 1; // 切月过渡方向：+1 看下月、-1 看上月
+  int _dataRev = 0; // 新月份数据就绪后递增，避免用旧数据提前触发切月动画
   String? _focusPerson;
   bool _focusOnly = false;
 
@@ -57,7 +58,7 @@ class _CalendarPageState extends State<CalendarPage> {
     setState(() {
       _bundle = bundle;
       _byDay = byDay;
-      _loading = false;
+      _dataRev++;
     });
   }
 
@@ -66,17 +67,18 @@ class _CalendarPageState extends State<CalendarPage> {
     setState(() {
       _year = d.year;
       _month = d.month;
-      _loading = true;
+      _monthDelta = delta;
     });
-    _load();
+    _load(); // 保留旧网格直到新数据到达，切月不再闪 loading
   }
 
   void _jumpTo(int year, int month) {
     if (year == _year && month == _month) return;
+    final forward = DateTime(year, month).isAfter(DateTime(_year, _month));
     setState(() {
       _year = year;
       _month = month;
-      _loading = true;
+      _monthDelta = forward ? 1 : -1;
     });
     _load();
   }
@@ -145,7 +147,7 @@ class _CalendarPageState extends State<CalendarPage> {
     final bundle = _bundle;
 
     return SafeArea(
-      child: _loading || bundle == null
+      child: bundle == null
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
@@ -241,158 +243,177 @@ class _CalendarPageState extends State<CalendarPage> {
                   ),
                 ),
                 Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    // 上下滑动切换月份；月份栏与图例固定不参与滑动
-                    onVerticalDragEnd: (details) {
-                      final v = details.primaryVelocity;
-                      if (v == null || v.abs() < 180) return;
-                      _changeMonth(v < 0 ? 1 : -1);
-                    },
-                    child: GridView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 7,
-                            mainAxisSpacing: 4,
-                            crossAxisSpacing: 4,
-                            childAspectRatio: 0.46,
-                          ),
-                      itemCount: cells,
-                      itemBuilder: (ctx, i) {
-                        final n = i - leading + 1;
-                        if (n < 1 || n > days) {
-                          return const SizedBox.shrink();
-                        }
-                        final d = DateTime(_year, _month, n);
-                        final key = DutySlot.dayKey(d);
-                        final list = _byDay[key] ?? [];
-                        final type = list.isEmpty
-                            ? bundle.holidays.isHoliday(key)
-                                  ? DayType.holiday
-                                  : (bundle.holidays.isMakeUpDay(key)
-                                        ? DayType.makeUpWorkday
-                                        : (d.weekday == DateTime.saturday ||
-                                                  d.weekday == DateTime.sunday
-                                              ? DayType.weekend
-                                              : DayType.workday))
-                            : list.first.dayType;
-                        final bg = dayBackground(cs, type);
-                        final holidayName = type == DayType.holiday
-                            ? LunarCalendar.holidayDisplayLabel(
-                                d,
-                                bundle.holidays.holidayName(key),
-                              )
-                            : null;
-                        final lunar = LunarCalendar.cellLabel(
-                          d,
-                          holidayName: holidayName,
-                        );
-                        final lunarColor = lunar.kind == 'festival'
-                            ? const Color(0xFFE25B59)
-                            : (lunar.kind == 'term'
-                                  ? const Color(0xFF2FA36B)
-                                  : const Color(0xFF8C93A4));
-                        return InkWell(
-                          onTap: () => _openDay(d),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.fromLTRB(4, 5, 3, 4),
-                            decoration: BoxDecoration(
-                              color: bg ?? Colors.white.withValues(alpha: 0.68),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.92),
+                  child: LayoutBuilder(
+                    builder: (ctx, cons) {
+                      // 删除图例后让格子自适应填满剩余高度，避免底部一大片空白
+                      final rows = cells ~/ 7;
+                      final cellW = (cons.maxWidth - 8 - 6 * 4) / 7;
+                      final cellH =
+                          (cons.maxHeight - 4 - (rows - 1) * 4) / rows;
+                      final ratio = cellH > 0 ? cellW / cellH : 0.46;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        // 上下滑动切换月份；月份栏固定不参与滑动
+                        onVerticalDragEnd: (details) {
+                          final v = details.primaryVelocity;
+                          if (v == null || v.abs() < 180) return;
+                          _changeMonth(v < 0 ? 1 : -1);
+                        },
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 260),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeOutCubic,
+                          // 上下切月：新网格淡入并从对应方向轻移进入，旧网格反向淡出
+                          transitionBuilder: (child, animation) {
+                            final begin = Offset(
+                              0,
+                              _monthDelta > 0 ? 0.06 : -0.06,
+                            );
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: begin,
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
                               ),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0x0F2A3464),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
+                            );
+                          },
+                          child: GridView.builder(
+                            key: ValueKey('grid-$_year-$_month-$_dataRev'),
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 7,
+                                  mainAxisSpacing: 4,
+                                  crossAxisSpacing: 4,
+                                  childAspectRatio: ratio,
                                 ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      '$n',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                        color: _dateColor(type),
-                                      ),
+                            itemCount: cells,
+                            itemBuilder: (ctx, i) {
+                              final n = i - leading + 1;
+                              if (n < 1 || n > days) {
+                                return const SizedBox.shrink();
+                              }
+                              final d = DateTime(_year, _month, n);
+                              final key = DutySlot.dayKey(d);
+                              final list = _byDay[key] ?? [];
+                              final type = list.isEmpty
+                                  ? bundle.holidays.isHoliday(key)
+                                        ? DayType.holiday
+                                        : (bundle.holidays.isMakeUpDay(key)
+                                              ? DayType.makeUpWorkday
+                                              : (d.weekday == DateTime.saturday ||
+                                                        d.weekday == DateTime.sunday
+                                                    ? DayType.weekend
+                                                    : DayType.workday))
+                                  : list.first.dayType;
+                              final bg = dayBackground(cs, type);
+                              final holidayName = type == DayType.holiday
+                                  ? LunarCalendar.holidayDisplayLabel(
+                                      d,
+                                      bundle.holidays.holidayName(key),
+                                    )
+                                  : null;
+                              final lunar = LunarCalendar.cellLabel(
+                                d,
+                                holidayName: holidayName,
+                              );
+                              final lunarColor = lunar.kind == 'festival'
+                                  ? const Color(0xFFE25B59)
+                                  : (lunar.kind == 'term'
+                                        ? const Color(0xFF2FA36B)
+                                        : const Color(0xFF8C93A4));
+                              return InkWell(
+                                onTap: () => _openDay(d),
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  padding: const EdgeInsets.fromLTRB(4, 5, 3, 4),
+                                  decoration: BoxDecoration(
+                                    color: bg ?? Colors.white.withValues(alpha: 0.68),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(alpha: 0.92),
                                     ),
-                                  ],
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0x0F2A3464),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            '$n',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13,
+                                              color: _dateColor(type),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if (lunar.text.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 1),
+                                          child: Text(
+                                            lunar.text,
+                                            style: TextStyle(
+                                              fontSize: 9.5,
+                                              color: lunarColor,
+                                              height: 1.15,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      if (type == DayType.holiday &&
+                                          holidayName != null &&
+                                          holidayName.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 1),
+                                          child: Text(
+                                            holidayName,
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              color: Color(0xFFE25B59),
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      if (type == DayType.makeUpWorkday)
+                                        const Padding(
+                                          padding: EdgeInsets.only(top: 1),
+                                          child: Text(
+                                            '调休上班',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: Color(0xFF2FA36B),
+                                            ),
+                                          ),
+                                        ),
+                                      const SizedBox(height: 2),
+                                      ..._slotLines(list.take(3), type),
+                                    ],
+                                  ),
                                 ),
-                                if (lunar.text.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 1),
-                                    child: Text(
-                                      lunar.text,
-                                      style: TextStyle(
-                                        fontSize: 9.5,
-                                        color: lunarColor,
-                                        height: 1.15,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                if (type == DayType.holiday &&
-                                    holidayName != null &&
-                                    holidayName.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 1),
-                                    child: Text(
-                                      holidayName,
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFFE25B59),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                if (type == DayType.makeUpWorkday)
-                                  const Padding(
-                                    padding: EdgeInsets.only(top: 1),
-                                    child: Text(
-                                      '调休上班',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFF2FA36B),
-                                      ),
-                                    ),
-                                  ),
-                                const SizedBox(height: 2),
-                                ..._slotLines(list.take(3), type),
-                              ],
-                            ),
+                              );
+                            },
                           ),
                         );
-                      },
-                    ),
-                  ),
-                ),
-                // 颜色图例固定显示，不参与上下滑动切月
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 14),
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.68),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.92),
                       ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: dayColorLegend(context),
+                    },
                   ),
                 ),
+                const SizedBox(height: 10),
               ],
             ),
     );
@@ -442,30 +463,23 @@ class _CalendarPageState extends State<CalendarPage> {
         return w;
       }
 
-      Widget rich(List<TextSpan> spans) => Text.rich(
-        TextSpan(children: spans),
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.clip,
+      /// 姓名在窄格子里等比缩小到刚好放得下，保证三字全名不会被裁掉。
+      Widget fittedName(String name) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(name, style: nameStyle, maxLines: 1, softWrap: false),
       );
 
       if (s.part == ShiftPart.allDay) {
-        lines.add(
-          wrap(rich([TextSpan(text: '${s.partShort} ', style: labelStyle)])),
-        );
+        lines.add(wrap(Text('${s.partShort} ', style: labelStyle)));
         // 固定 12px 缩进占位，与工作日「下 姓名」里的姓名起始位置一致
         lines.add(
           wrap(
             Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(width: 12),
-                Text(
-                  displayNameOrNull(s.personName) ?? '—',
-                  style: nameStyle,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.clip,
+                Expanded(
+                  child: fittedName(displayNameOrNull(s.personName) ?? '—'),
                 ),
               ],
             ),
@@ -474,13 +488,14 @@ class _CalendarPageState extends State<CalendarPage> {
       } else {
         lines.add(
           wrap(
-            rich([
-              TextSpan(text: '${s.partShort} ', style: labelStyle),
-              TextSpan(
-                text: displayNameOrNull(s.personName) ?? '—',
-                style: nameStyle,
-              ),
-            ]),
+            Row(
+              children: [
+                Text('${s.partShort} ', style: labelStyle),
+                Expanded(
+                  child: fittedName(displayNameOrNull(s.personName) ?? '—'),
+                ),
+              ],
+            ),
           ),
         );
       }

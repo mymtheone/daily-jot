@@ -46,14 +46,29 @@
   .phone::before { content:''; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent); z-index:6; pointer-events:none; }
   .screen { flex: 1 1 auto; overflow-y: auto; padding: 18px 10px 16px; scrollbar-width: none; }
   .screen::-webkit-scrollbar { display: none; }
+  /* 首页内容垂直居中；班表页网格自适应填满剩余高度（不留空白） */
+  .home-screen { display: flex; flex-direction: column; justify-content: center; }
+  .cal-screen { display: flex; flex-direction: column; }
+  .cal-screen .grid { flex: 1 1 auto; grid-auto-rows: 1fr; }
+  .cal-screen .cell { min-height: 0; }
+  /* 微信风过渡：左右切页滑入、上下切月轻移淡入 */
+  @keyframes pageInRight { from { opacity: .55; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  @keyframes pageInLeft { from { opacity: .55; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+  @keyframes monthInUp { from { opacity: .45; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes monthInDown { from { opacity: .45; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
+  .screen.anim-right { animation: pageInRight .26s cubic-bezier(.22,.61,.36,1); }
+  .screen.anim-left { animation: pageInLeft .26s cubic-bezier(.22,.61,.36,1); }
+  .screen.anim-up { animation: monthInUp .26s cubic-bezier(.22,.61,.36,1); }
+  .screen.anim-down { animation: monthInDown .26s cubic-bezier(.22,.61,.36,1); }
   .tabs { flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 12px 14px; background: rgba(255,255,255,.56); border-top: 1px solid rgba(255,255,255,.82); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); }
   .tabs button { flex: 1; border: 0; background: transparent; padding: 8px 0 7px; border-radius: 18px; font-size: 11px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: background .2s, color .2s, box-shadow .2s; }
   .tabs button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .tabs button.on { color: var(--blue); font-weight: 600; background: var(--blue-soft); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 10px rgba(59,110,246,.09); }
   .card { background: var(--glass); border: 1px solid var(--glass-hi); border-radius: 18px; padding: 14px; margin-bottom: 12px; backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); box-shadow: var(--glass-shadow); }
-  .hero { background: linear-gradient(145deg, rgba(228,236,255,.82), rgba(255,255,255,.62)); }
-  .hero .label { font-size: 12px; color: #6b78a8; }
-  .hero .name { font-size: 30px; font-weight: 700; margin: 4px 0; letter-spacing: -.02em; }
+  .hero { background: linear-gradient(145deg, rgba(228,236,255,.82), rgba(255,255,255,.62)); padding: 24px 20px 26px; }
+  .home-screen .card:last-child { margin-bottom: 0; }
+  .hero .label { font-size: 12px; color: #6b78a8; font-weight: 600; }
+  .hero .name { font-size: 34px; font-weight: 700; margin: 14px 0 8px; letter-spacing: -.02em; }
   .hero .sub { font-size: 12px; color: #6b78a8; line-height: 1.6; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(140,150,180,.13); }
   .row:last-child { border-bottom: 0; }
@@ -99,7 +114,7 @@
   .mp-m:hover { background: rgba(255,255,255,.92); }
   .mp-m.on { background: linear-gradient(135deg, #3b6ef6, #648aff); color: #fff; box-shadow: 0 4px 12px rgba(59,110,246,.26); }
   .cell .l { font-size: 12px; color: #303644; line-height: 1.32; margin-top: 2px; white-space: nowrap; overflow: hidden; font-weight: 500; }
-  .cell .l .p { color: #8c93a4; font-size: 10px; margin-right: 2px; font-weight: 500; }
+  .cell .l .p { color: #8c93a4; font-size: 9.5px; margin-right: 1px; font-weight: 500; }
   .cell .l .p.afternoon { color: #c9863b; }
   .cell .l .p.night { color: #7a6bd6; }
   .cell .l .p.allDay { color: #dc5b58; }
@@ -108,8 +123,8 @@
   .cell.holiday .l .p.morning, .cell.weekend .l .p.morning, .cell.makeup .l .p.morning { color: #7c8599; }
   .cell.holiday .l .p.afternoon, .cell.weekend .l .p.afternoon, .cell.makeup .l .p.afternoon { color: #b8763a; }
   .cell.holiday .l .p.night, .cell.weekend .l .p.night, .cell.makeup .l .p.night { color: #5f64be; }
-  .cell .l .nm { white-space: nowrap; font-size: 12px; }
-  .cell .l .indent { display: inline-block; width: 12px; }
+  .cell .l .nm { white-space: nowrap; font-size: 9.5px; }
+  .cell .l .indent { display: inline-block; width: 9px; }
   /* 人员聚焦：高亮某人 / 隐藏其他人（保留占位，格子高度不变） */
   .cell .l.focus-hit { background: rgba(59,110,246,.17); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(59,110,246,.38); }
   .cell .l.focus-hit .nm, .cell .l.focus-hit .p { color: var(--blue); font-weight: 700; }
@@ -146,7 +161,9 @@
   details { margin-top: 10px; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.9); border-radius: 14px; padding: 10px 12px; backdrop-filter: blur(14px); }
   summary { cursor: pointer; font-size: 13px; font-weight: 500; }
   .evt { font-size: 11px; color: #5f6472; padding: 5px 0; border-bottom: 1px solid #f0f1f5; }
-  .num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-right: 8px; }
+  .num { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.72); border: 1px solid var(--glass-hi); color: var(--blue); align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-right: 0; cursor: pointer; font-family: inherit; box-shadow: var(--glass-shadow); transition: transform .14s, background .2s; }
+  .num:hover { background: rgba(255,255,255,.92); }
+  .num:active { transform: scale(.94); }
   /* 中文日期选择器 */
   .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .dp-head button { border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.72); border-radius: 11px; width: 34px; height: 32px; font-size: 16px; cursor: pointer; color: var(--blue); box-shadow: var(--glass-shadow); }
@@ -705,16 +722,26 @@ function toast(msg) {
   t.textContent = msg; t.style.display = 'block';
   clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 4200);
 }
+let animClass = '', pendingAnim = '';
 function go(v) {
+  const V = ['home','cal','set'];
+  const dir = V.indexOf(v) >= V.indexOf(view) ? 'anim-right' : 'anim-left';
+  animClass = pendingAnim || dir;
+  pendingAnim = '';
   view = v;
   ['home','cal','set'].forEach(x => document.getElementById('tab-'+x).className = x===v ? 'on' : '');
   render();
 }
 function render() {
   const el = document.getElementById('screen');
+  el.className = view === 'cal' ? 'cal-screen' : (view === 'home' ? 'home-screen' : '');
   if (view==='home') el.innerHTML = homeHTML();
   else if (view==='cal') el.innerHTML = calHTML();
   else el.innerHTML = setHTML();
+  if (animClass) {
+    const c = animClass; animClass = '';
+    el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
+  }
 }
 function homeHTML() {
   const now = new Date(), around = [];
@@ -726,7 +753,7 @@ function homeHTML() {
   const today = monthMap(now.getFullYear(),now.getMonth())[dk(now)] || [];
   const name = cur && cur.person ? cur.person : '未安排';
   const sub = cur ? PART[cur.part].label+' · '+cur.detail : '当前无班次';
-  let h = '<div class="card hero"><div class="label">现在值班</div><div class="name">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div></div>';
+  let h = '<div class="card hero"><div class="label" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--blue)"></span>现在值班</div><div class="name">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div></div>';
   h += '<div class="card"><div class="t" style="font-size:13px;font-weight:600;margin-bottom:6px">今日分段</div>';
   today.forEach(s => {
     const ov = S.overrides[s.id] ? ' · 已手动覆盖' : '';
@@ -749,7 +776,7 @@ function calHTML() {
     '<button class="today" onclick="goToday()">今天</button>'+
     '<button class="go" onclick="openMonthPicker()">前往</button>'+
     '</div></div>';
-  // 上下滑动切月只作用于日历网格；月份栏与颜色图例固定不参与滑动
+  // 上下滑动切月只作用于日历网格；月份栏固定不参与滑动
   h += '<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>'+
     '<div class="grid" ontouchstart="calSwipeStart(event)" ontouchend="calSwipeEnd(event)" onmousedown="calSwipeStart(event)" onmouseup="calSwipeEnd(event)">';
   for (let i=0;i<cells;i++) {
@@ -777,12 +804,7 @@ function calHTML() {
     });
     h += '</div>';
   }
-  h += '</div><div class="card" style="margin-top:12px;padding:12px 13px">';
-  h += '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center">'+
-    '<span class="lg"><i class="sw" style="background:rgba(255,150,138,.42)"></i>节假日</span>'+
-    '<span class="lg"><i class="sw" style="background:rgba(130,148,248,.36)"></i>周末</span>'+
-    '<span class="lg"><i class="sw" style="background:rgba(86,198,138,.36)"></i>补班日（按工作日排）</span></div>';
-  h += '</div>';   // 颜色图例卡片固定显示，不参与上下滑动切月
+  h += '</div>';   // 日历网格结束（图例已删除）
   return h;
 }
 // ---- 人员聚焦：选择某人 → 高亮当月排班 / 只显示此人 ----
@@ -819,7 +841,7 @@ function nameChip(kind, i, n) {
 function nameRows(kind) {
   const list = kind === 'r' ? S.rotating : S.people;
   return list.map((n, i) =>
-    '<div class="row"><div class="t" style="display:flex;align-items:center;gap:8px"><span class="num" style="margin-right:0">' + (i+1) + '</span>' + nameChip(kind, i, n) + '</div><div style="display:flex;align-items:center;gap:6px">' +
+    '<div class="row"><div class="t" style="display:flex;align-items:center;gap:8px"><button class="num" title="点击设置编号" onclick="setNumber(\'' + kind + '\',' + i + ')">' + (i+1) + '</button>' + nameChip(kind, i, n) + '</div><div style="display:flex;align-items:center;gap:6px">' +
     '<button class="btn mini" aria-label="上移" onclick="moveName(\'' + kind + '\',' + i + ',-1)">' + chev('up') + '</button>' +
     '<button class="btn mini" aria-label="下移" onclick="moveName(\'' + kind + '\',' + i + ',1)">' + chev('down') + '</button></div></div>').join('');
 }
@@ -829,7 +851,7 @@ function rotatorRows() {
   return list.map((n, i) => {
     const config = (S.rotatingConfig && S.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i) };
     let h = '<div class="row">';
-    h += '<div class="t" style="display:flex;align-items:center;gap:8px"><span class="num" style="margin-right:0">'+(i+1)+'</span>';
+    h += '<div class="t" style="display:flex;align-items:center;gap:8px"><button class="num" title="点击设置编号" onclick="setNumber(\'r\','+i+')">'+(i+1)+'</button>';
     h += nameChip('r', i, n);
     h += '</div><div style="display:flex;align-items:center;gap:8px">';
     // 首个轮替日（中文日历弹层）
@@ -840,6 +862,24 @@ function rotatorRows() {
     if (!config.rotateStart) h += '<div class="rule" style="padding-left:40px;color:#c07a20;">⚠️ 未设置首个轮替日，该人员暂不生效</div>';
     return h;
   }).join('');
+}
+// 手动输入编号：把人员移动到该编号对应的位置（编号即名单顺序号）
+function setNumber(kind, i) {
+  const list = kind === 'r' ? S.rotating : S.people;
+  const v = prompt('输入编号（1 – '+list.length+'）', String(i+1));
+  if (v === null) return;
+  let n = parseInt(v, 10);
+  if (!Number.isFinite(n)) return;
+  n = Math.max(1, Math.min(list.length, n));
+  if (n - 1 === i) return;
+  const moved = list.splice(i, 1)[0];
+  list.splice(n - 1, 0, moved);
+  if (kind === 'r' && S.rotatingConfig && S.rotatingConfig.length > i) {
+    const c = S.rotatingConfig.splice(i, 1)[0];
+    S.rotatingConfig.splice(n - 1, 0, c);
+  }
+  save(); render();
+  toast('已把「'+fn(moved)+'」设为第 '+n+' 号');
 }
 function startEdit(kind, i) {
   editing = {kind, i}; render();
@@ -1004,10 +1044,12 @@ function calSwipeEnd(e) {
 }
 function shift(n) {
   const d = new Date(cy,cm+n,1); cy=d.getFullYear(); cm=d.getMonth();
-  ALL_SLOTS = null; swipeGuard = true; render();
+  ALL_SLOTS = null; swipeGuard = true;
+  animClass = n > 0 ? 'anim-up' : 'anim-down';
+  render();
   setTimeout(() => { swipeGuard = false; }, 280);
 }
-function goToday() { const n=new Date(); cy=n.getFullYear(); cm=n.getMonth(); ALL_SLOTS = null; render(); }
+function goToday() { const n=new Date(); const up = (n.getFullYear()*12+n.getMonth()) >= (cy*12+cm); cy=n.getFullYear(); cm=n.getMonth(); ALL_SLOTS = null; animClass=up?'anim-up':'anim-down'; render(); }
 // 前往指定年月：选年份后点月份立即跳转
 let mpState = null;
 function openMonthPicker() { mpState = { year: cy, month: cm }; renderMonthPicker(); }
@@ -1027,7 +1069,8 @@ function mpShift(d) { mpState.year += d; renderMonthPicker(); }
 function mpSetYear(y) { mpState.year = Number(y); renderMonthPicker(); }
 function mpPick(m) {
   const y = mpState.year; mpState = null; closeModal();
-  cy = y; cm = m; ALL_SLOTS = null; render();
+  const up = (y*12+m) >= (cy*12+cm);
+  cy = y; cm = m; ALL_SLOTS = null; animClass=up?'anim-up':'anim-down'; render();
   toast('已前往 '+y+' 年 '+(m+1)+' 月');
 }
 async function refreshHolidayUI() {
@@ -1259,6 +1302,7 @@ if (!phoneCal.authorized) {
     const next = VIEWS.indexOf(view) + (dx < 0 ? 1 : -1);
     if (next < 0 || next >= VIEWS.length) return;
     swipeGuard = true;           // 防止滑动结束时误触发日历格子点击
+    pendingAnim = dx < 0 ? 'anim-right' : 'anim-left';
     go(VIEWS[next]);
     setTimeout(() => { swipeGuard = false; }, 280);
   }

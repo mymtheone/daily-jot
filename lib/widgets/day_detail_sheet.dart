@@ -127,7 +127,7 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
             Text(
               '工作日：上午 08:00–12:00；下午 10–4 月 12:00–17:30、5–9 月 12:00–18:00；晚上 10–4 月 17:30–次日 08:00、5–9 月 18:00–次日 08:00。周末与节假日全天 08:00–次日 08:00 不分。前一天下午与第二天上午、晚上为同一人；轮替人员按各自「首个轮替日 + 周期」顶替晚班（周末 / 节假日顶全天）；节假日 / 放假 / 调休从网上获取，不读取手机日历；只排当月及之后（今天之前按今天的人员倒推）、跨月连续，这里可单段微调。',
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Colors.grey),
+                  ?.copyWith(color: Color(0xFF8C93A4)),
             ),
             Align(
               alignment: Alignment.centerRight,

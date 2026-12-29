@@ -108,6 +108,62 @@ class JotApp extends StatelessWidget {
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
         ),
+        // 二级页面 / 弹层统一微信清爽风：白玻璃底、细白边、大圆角、蓝色强调
+        chipTheme: ChipThemeData(
+          backgroundColor: Colors.white.withValues(alpha: 0.78),
+          selectedColor: seed,
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          labelStyle: const TextStyle(fontSize: 13, color: Color(0xFF303644)),
+          deleteIconColor: const Color(0xFF9AA1B0),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: const Color(0xF5FFFFFF),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          titleTextStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF2C3140),
+          ),
+        ),
+        datePickerTheme: DatePickerThemeData(
+          backgroundColor: const Color(0xF7FFFFFF),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: const Color(0xF5FFFFFF),
+          contentTextStyle: const TextStyle(
+            fontSize: 13,
+            color: Color(0xFF303644),
+          ),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          elevation: 0,
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: seed,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        listTileTheme: const ListTileThemeData(
+          iconColor: Color(0xFF8C93A4),
+          textColor: Color(0xFF303644),
+        ),
       ),
       home: const MainShell(),
     );

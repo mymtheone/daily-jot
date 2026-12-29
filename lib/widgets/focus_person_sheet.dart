@@ -74,7 +74,7 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
           Text(
             '选择一人，可把他当月的排班高亮显示，或隐藏其他人、只显示他的排班。',
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: Colors.grey),
+                ?.copyWith(color: Color(0xFF8C93A4)),
           ),
           const SizedBox(height: 12),
           Row(
@@ -100,12 +100,12 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
             ],
           ),
           const SizedBox(height: 12),
-          const Text('选择人员', style: TextStyle(color: Colors.grey)),
+          const Text('选择人员', style: TextStyle(color: Color(0xFF8C93A4))),
           const SizedBox(height: 6),
           if (widget.people.isEmpty)
             const Text(
               '请先在「设置」里添加人员',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+              style: TextStyle(fontSize: 12, color: Color(0xFF8C93A4)),
             )
           else
             Wrap(

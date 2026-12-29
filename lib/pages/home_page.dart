@@ -89,64 +89,155 @@ class _HomePageState extends State<HomePage> {
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Card(
-                      color: heroColor,
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('现在值班'),
-                            const SizedBox(height: 6),
-                            Text(
-                              displayName(name),
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Card(
+            : LayoutBuilder(
+                builder: (context, cons) {
+                  // 内容在可用高度内垂直居中，避免「上面挤、下面一大片空白」
+                  final minH = cons.maxHeight > 104 ? cons.maxHeight - 104 : 0.0;
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: minH),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                            child: Text(
-                              '今日分段',
-                              style: Theme.of(context).textTheme.titleMedium,
+                          _glassCard(
+                            tint: heroColor,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                24,
+                                20,
+                                26,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 4,
+                                        height: 14,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF3B6EF6),
+                                          borderRadius:
+                                              BorderRadius.circular(2),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Text(
+                                        '现在值班',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF6B78A8),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    displayName(name),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .displaySmall
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: const Color(0xFF2C3140),
+                                        ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    subtitle,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF6B78A8),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          ..._today.map(
-                            (s) => ListTile(
-                              title: Text(s.partLabel),
-                              subtitle: Text(
-                                '${displayNameOrNull(s.personName) ?? '未安排'} · ${s.timeDetail}' +
-                                    ((bundle?.overrides.containsKey(s.id) ??
-                                            false)
-                                        ? ' · 已手动覆盖'
-                                        : ''),
-                              ),
-                              onTap: () => _editPerson(s),
+                          const SizedBox(height: 18),
+                          _glassCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    18,
+                                    16,
+                                    18,
+                                    6,
+                                  ),
+                                  child: Text(
+                                    '今日分段',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                ..._today.map(
+                                  (s) => ListTile(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    title: Text(s.partLabel),
+                                    subtitle: Text(
+                                      '${displayNameOrNull(s.personName) ?? '未安排'} · ${s.timeDetail}' +
+                                          ((bundle?.overrides.containsKey(
+                                                    s.id,
+                                                  ) ??
+                                                  false)
+                                              ? ' · 已手动覆盖'
+                                              : ''),
+                                    ),
+                                    onTap: () => _editPerson(s),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  );
+                },
               ),
+      ),
+    );
+  }
+
+  /// 微信清爽风玻璃卡片：半透明白 + 细白边 + 柔和阴影，主卡片带日期类型的淡色渐变。
+  Widget _glassCard({required Widget child, Color? tint}) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: tint == null
+            ? null
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  tint.withValues(alpha: 0.92),
+                  Colors.white.withValues(alpha: 0.78),
+                ],
+              ),
+        color: tint == null ? Colors.white.withValues(alpha: 0.72) : null,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x142A3464),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: child,
       ),
     );
   }

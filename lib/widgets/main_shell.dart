@@ -19,11 +19,18 @@ class _MainShellState extends State<MainShell> {
   int _index = 0;
   int _rebuildKey = 0;
   final ScheduleService _service = ScheduleService();
+  late final PageController _pageController = PageController(initialPage: _index);
 
   @override
   void initState() {
     super.initState();
     _autoSyncPhoneCalendar();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   /// 自动从手机日历（只读）获取农历 / 节气 / 节日，完成后重建各页以应用新数据。
@@ -32,17 +39,15 @@ class _MainShellState extends State<MainShell> {
     if (mounted) setState(() => _rebuildKey++);
   }
 
+  /// 底部导航切页也用滑动过渡，与手势滑动观感一致（微信风）。
   void _switchTab(int index) {
+    if (index == _index) return;
     setState(() => _index = index);
-  }
-
-  /// 左右滑动切换「今日 / 班表 / 设置」：左滑下一页、右滑上一页。
-  /// 各页内部只有垂直滚动 / 垂直切月手势，不会与水平拖拽竞争。
-  void _onHorizontalDragEnd(DragEndDetails d) {
-    final v = d.primaryVelocity;
-    if (v == null || v.abs() < 300) return;
-    final next = (_index + (v < 0 ? 1 : -1)).clamp(0, 2);
-    if (next != _index) _switchTab(next);
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   Future<void> _refreshAll() async {
@@ -55,18 +60,16 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragEnd: _onHorizontalDragEnd,
-        child: IndexedStack(
-          key: ValueKey(_rebuildKey),
-          index: _index,
-          children: [
-            const HomePage(),
-            const CalendarPage(),
-            SettingsPage(onHolidayUpdated: _refreshAll),
-          ],
-        ),
+      // PageView 自带左右滑动切页 + 页面跟随手指的过渡动画（微信风），同时保状态。
+      body: PageView(
+        key: ValueKey(_rebuildKey),
+        controller: _pageController,
+        onPageChanged: (i) => setState(() => _index = i),
+        children: [
+          const HomePage(),
+          const CalendarPage(),
+          SettingsPage(onHolidayUpdated: _refreshAll),
+        ],
       ),
       bottomNavigationBar: Container(
         margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),

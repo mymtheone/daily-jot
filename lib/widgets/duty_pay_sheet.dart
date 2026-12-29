@@ -151,7 +151,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
               const SizedBox(height: 6),
               const Text(
                 '选择年份、月份与人员后，计算该人在当月的所有班次和总费用。',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+                style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
               ),
               const SizedBox(height: 12),
               Row(
@@ -268,7 +268,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
                       if (_details!.isEmpty)
                         const Text(
                           '该月无班次记录。',
-                          style: TextStyle(color: Colors.grey, fontSize: 12),
+                          style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
                         )
                       else
                         ..._details!.map(
@@ -288,7 +288,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
                                       Text(
                                         d.detail,
                                         style: const TextStyle(
-                                          color: Colors.grey,
+                                          color: Color(0xFF8C93A4),
                                           fontSize: 11,
                                         ),
                                       ),
