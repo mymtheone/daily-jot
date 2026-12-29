@@ -37,8 +37,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           rm -rf android
           cp -r /tmp/flutter_app/android ./android
-          # APK 版本号精确为 1.1229（pubspec 需合法三段 semver 1.1229.0+2）
-          sed -i 's/versionName = flutter.versionName/versionName = "1.1229"/' android/app/build.gradle.kts
+          # APK 版本号精确为 1.1229.2（pubspec 为合法三段 semver 1.1229.2+3，versionCode=3）
+          sed -i 's/versionName = flutter.versionName/versionName = "1.1229.2"/' android/app/build.gradle.kts
           sed -i 's/android:label="daily_jot"/android:label="福报"/' android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.READ_CALENDAR"/><application|' android/app/src/main/AndroidManifest.xml
           # 应用图标：使用仓库内「福」字图，移除默认自适应图标 XML，保证各系统版本都显示自定义图标

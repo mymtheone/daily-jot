@@ -12,6 +12,8 @@ class GlassMiniButton extends StatelessWidget {
   final Color foreground;
   final Color? background;
   final double? radius;
+  /// 置灰态：不响应点击，但保持正常不透明度，只把文字与底色变灰（用于「今天」已在本月）。
+  final bool dimmed;
 
   const GlassMiniButton({
     super.key,
@@ -24,11 +26,14 @@ class GlassMiniButton extends StatelessWidget {
     this.foreground = const Color(0xFF3B6EF6),
     this.background,
     this.radius,
+    this.dimmed = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null;
+    final enabled = onPressed != null && !dimmed;
+    final fg = dimmed ? const Color(0xFF9AA1B0) : foreground;
+    final bg = dimmed ? Colors.white.withValues(alpha: 0.52) : background;
     final r = radius ?? height / 2;
     final ic = icon;
     final txt = label;
@@ -36,14 +41,14 @@ class GlassMiniButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (ic != null) ...[
-          Icon(ic, size: fontSize + 4, color: foreground),
+          Icon(ic, size: fontSize + 4, color: fg),
           if (txt != null) const SizedBox(width: 4),
         ],
         if (txt != null)
           Text(
             txt,
             style: TextStyle(
-              color: foreground,
+              color: fg,
               fontSize: fontSize,
               fontWeight: FontWeight.w500,
             ),
@@ -51,7 +56,7 @@ class GlassMiniButton extends StatelessWidget {
       ],
     );
     return Opacity(
-      opacity: enabled ? 1 : 0.45,
+      opacity: enabled || dimmed ? 1 : 0.45,
       child: SizedBox(
         height: height,
         child: Material(
@@ -63,7 +68,7 @@ class GlassMiniButton extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: background ?? Colors.white.withValues(alpha: 0.68),
+                color: bg ?? Colors.white.withValues(alpha: 0.68),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.95),
                 ),

@@ -410,7 +410,9 @@ class _RotatorRowState extends State<_RotatorRow> {
   void initState() {
     super.initState();
     _cycleCtrl = TextEditingController(text: '${widget.config.rotateCycle}');
-    _cycleFocus = FocusNode();
+    _cycleFocus = FocusNode()..addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -500,19 +502,42 @@ class _RotatorRowState extends State<_RotatorRow> {
                   onPressed: widget.onPickStart,
                 ),
                 const SizedBox(width: 10),
-                SizedBox(
-                  width: 62,
+                Container(
+                  width: 58,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: _cycleFocus.hasFocus ? 0.98 : 0.92),
+                    border: Border.all(
+                      color: _cycleFocus.hasFocus
+                          ? const Color(0xFF3B6EF6)
+                          : const Color(0xFF3B6EF6).withValues(alpha: 0.52),
+                    ),
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0F2A3464),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
                   child: TextField(
                     controller: _cycleCtrl,
                     focusNode: _cycleFocus,
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF3B6EF6),
+                    ),
                     decoration: const InputDecoration(
                       isDense: true,
+                      border: InputBorder.none,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 4,
-                        vertical: 6,
+                        vertical: 4,
                       ),
                     ),
                     onSubmitted: (_) => _commitCycle(),
@@ -629,13 +654,9 @@ class _NameChipState extends State<_NameChip> {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(15),
-          boxShadow: [
+          // 单框玻璃胶囊：不再叠加蓝色外扩光圈，避免看起来像两个框
+          boxShadow: const [
             BoxShadow(
-              color: const Color(0x1B3B6EF6),
-              blurRadius: 0,
-              spreadRadius: 2,
-            ),
-            const BoxShadow(
               color: Color(0x0F2A3464),
               blurRadius: 8,
               offset: Offset(0, 2),
@@ -885,9 +906,24 @@ class _GlassNumberBadgeState extends State<GlassNumberBadge> {
       ],
     );
     if (_editing) {
-      return SizedBox(
+      return Container(
         width: 30,
         height: 28,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.94),
+          border: Border.all(
+            color: const Color(0xFF3B6EF6).withValues(alpha: 0.85),
+          ),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0F2A3464),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
         child: TextField(
           controller: _ctrl,
           focusNode: _focus,
@@ -908,15 +944,10 @@ class _GlassNumberBadgeState extends State<GlassNumberBadge> {
             fontWeight: FontWeight.w600,
             color: Color(0xFF3B6EF6),
           ),
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
             isDense: true,
             contentPadding: EdgeInsets.zero,
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.92),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFF3B6EF6)),
-            ),
+            border: InputBorder.none,
           ),
           onSubmitted: (_) => _commit(),
           onTapOutside: (_) => _commit(),

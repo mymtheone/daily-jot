@@ -723,6 +723,15 @@ class LunarCalendar {
     );
   }
 
+  /// 月历格子的农历短标签：初一显示农历月名（十一月→冬月、十二月→腊月），
+  /// 其余只显示初几 / 十几 / 廿几；手机日历覆盖的「冬月初一」「腊月十九」同样归一化。
+  static String _shortCellLunar(LunarDayInfo info) {
+    final m = RegExp(r'^(闰?[正一二三四五六七八九十冬腊]月)(.+)$')
+        .firstMatch(info.lunarLabel);
+    if (info.lunarDay == 1) return m?.group(1) ?? info.lunarMonthName;
+    return m?.group(2) ?? info.lunarDayName;
+  }
+
   /// 月历格子的农历/节气/节日短标签（含公历节日）。
   /// 法定假期行已显示节日名时，农历行补农历日期避免重复。
   static LunarLabel cellLabel(DateTime date, {String? holidayName}) {
@@ -735,7 +744,7 @@ class LunarCalendar {
     if (info.solarTerm.isNotEmpty && !holiday.contains(info.solarTerm)) {
       return LunarLabel(info.solarTerm, 'term');
     }
-    return LunarLabel(info.lunarLabel, 'normal');
+    return LunarLabel(_shortCellLunar(info), 'normal');
   }
 
   /// 法定假期行的显示名：只有「节日正日」显示节日名，假期其余日期返回空串

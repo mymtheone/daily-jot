@@ -5,6 +5,7 @@ import '../pages/home_page.dart';
 import '../pages/settings_page.dart';
 import '../services/phone_calendar_service.dart';
 import '../services/schedule_service.dart';
+import '../widgets/focus_person_sheet.dart';
 
 /// 底部导航栏：今日 / 班表 / 设置（与模拟器一致）。
 /// 微信风平铺底栏（无椭圆外框、固定贴底），三页用 PageView 保状态并支持左右滑动切换。
@@ -18,6 +19,8 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
   int _rebuildKey = 0;
+  String? _focusPerson;
+  bool _focusOnly = false;
   final ScheduleService _service = ScheduleService();
   late final PageController _pageController = PageController(initialPage: _index);
 
@@ -56,6 +59,21 @@ class _MainShellState extends State<MainShell> {
     setState(() => _rebuildKey++);
   }
 
+  /// 今日页与班表页共用的「只看人员」弹层，选中状态在两页间同步。
+  Future<void> _openFocusSheet(List<String> people) async {
+    final choice = await showFocusPersonSheet(
+      context,
+      people: people,
+      current: _focusPerson,
+      only: _focusOnly,
+    );
+    if (choice == null || !mounted) return;
+    setState(() {
+      _focusPerson = choice.person;
+      _focusOnly = choice.only;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     const tabs = <(IconData, IconData, String)>[
@@ -70,8 +88,15 @@ class _MainShellState extends State<MainShell> {
         controller: _pageController,
         onPageChanged: (i) => setState(() => _index = i),
         children: [
-          const HomePage(),
-          const CalendarPage(),
+          HomePage(
+            focusPerson: _focusPerson,
+            focusOnly: _focusOnly,
+          ),
+          CalendarPage(
+            focusPerson: _focusPerson,
+            focusOnly: _focusOnly,
+            onOpenFocus: _openFocusSheet,
+          ),
           SettingsPage(onHolidayUpdated: _refreshAll),
         ],
       ),

@@ -66,16 +66,7 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '只看人员',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '选择一人，可把他当月的排班高亮显示，或隐藏其他人、只显示他的排班。',
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: Color(0xFF8C93A4)),
-          ),
+          _titleBar(),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -110,15 +101,14 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
           else
             Wrap(
               spacing: 8,
-              runSpacing: 6,
+              runSpacing: 8,
               children: widget.people
                   .map(
-                    (n) => GlassMiniButton(
+                    (n) => _glassChoice(
                       label: displayName(n),
-                      onPressed: () =>
+                      selected: n == widget.current,
+                      onTap: () =>
                           Navigator.pop(context, FocusChoice(n, _only)),
-                      background: n == widget.current ? blue : null,
-                      foreground: n == widget.current ? Colors.white : blue,
                     ),
                   )
                   .toList(),
@@ -144,6 +134,60 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// 顶部「只看」纯文字标题，与「前往」弹层标题位置、样式一致。
+  Widget _titleBar() {
+    return const Text(
+      '只看',
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: Color(0xFF2C3140),
+      ),
+    );
+  }
+
+  /// 与手动覆盖弹层、设置页名单同款的玻璃小胶囊；当前选中项蓝色高亮。
+  Widget _glassChoice({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? const Color(0xFF3B6EF6).withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.78),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0F2A3464),
+                blurRadius: 6,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected
+                  ? Colors.white
+                  : const Color(0xFF303644),
+            ),
+          ),
+        ),
       ),
     );
   }

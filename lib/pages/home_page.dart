@@ -6,13 +6,21 @@ import '../engine/schedule_engine.dart';
 import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
+import '../utils/lunar_calendar.dart';
 import '../widgets/day_colors.dart';
 import '../widgets/name_display.dart';
 import '../widgets/person_sheet.dart';
 
-/// 页面 1 · 首页「今日值班」：当前时段值班人 + 今日分段（切换页面用底部导航）。
+/// 页面 1 · 首页「今日值班」：当天日期与农历 + 当前时段值班人 + 今日分段。
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final String? focusPerson;
+  final bool focusOnly;
+
+  const HomePage({
+    super.key,
+    required this.focusPerson,
+    required this.focusOnly,
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -121,6 +129,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          _todayBar(),
+                          const SizedBox(height: 12),
                           _glassCard(
                             tint: heroColor,
                             child: Padding(
@@ -156,15 +166,26 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                     ],
                                   ),
                                   const SizedBox(height: 14),
-                                  Text(
-                                    displayName(name),
+                                  _focusPill(
+                                    text: displayName(name),
+                                    person: cur?.personName,
                                     style: Theme.of(context)
-                                        .textTheme
-                                        .displaySmall
-                                        ?.copyWith(
+                                            .textTheme
+                                            .displaySmall
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              color: const Color(0xFF2C3140),
+                                            ) ??
+                                        const TextStyle(
+                                          fontSize: 34,
                                           fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF2C3140),
+                                          color: Color(0xFF2C3140),
                                         ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 1,
+                                    ),
+                                    radius: BorderRadius.circular(16),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
@@ -198,12 +219,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                         ?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                 ),
-                                ..._today.map(
-                                  (s) => ListTile(
+                                ..._today.map((s) {
+                                  final hit = widget.focusPerson != null &&
+                                      s.personName == widget.focusPerson;
+                                  final tile = ListTile(
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    title: Text(s.partLabel),
+                                    title: Text(
+                                      s.partLabel,
+                                      style: hit
+                                          ? const TextStyle(
+                                              color: Color(0xFF3B6EF6),
+                                              fontWeight: FontWeight.w600,
+                                            )
+                                          : null,
+                                    ),
                                     subtitle: Text(
                                       '${displayNameOrNull(s.personName) ?? '未安排'} · ${s.timeDetail}' +
                                           ((bundle?.overrides.containsKey(
@@ -212,10 +243,37 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                                   false)
                                               ? ' · 已手动覆盖'
                                               : ''),
+                                      style: hit
+                                          ? const TextStyle(
+                                              color: Color(0xFF3B6EF6),
+                                            )
+                                          : null,
                                     ),
                                     onTap: () => _editPerson(s),
-                                  ),
-                                ),
+                                  );
+                                  Widget row = hit
+                                      ? Container(
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF3B6EF6)
+                                                .withValues(alpha: 0.13),
+                                            border: Border.all(
+                                              color: const Color(0xFF3B6EF6)
+                                                  .withValues(alpha: 0.3),
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                          ),
+                                          child: tile,
+                                        )
+                                      : tile;
+                                  if (widget.focusPerson != null && !hit) {
+                                    row = Opacity(
+                                      opacity: widget.focusOnly ? 0 : 0.42,
+                                      child: row,
+                                    );
+                                  }
+                                  return row;
+                                }),
                               ],
                             ),
                           ),
@@ -226,6 +284,97 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 },
               ),
       ),
+    );
+  }
+
+  /// 当天日期与农历条：公历、星期、农历 / 节气 / 节日 / 干支生肖。
+  Widget _todayBar() {
+    final d = DateTime.now();
+    final lunar = LunarCalendar.of(d);
+    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF3B6EF6).withValues(alpha: 0.07),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.92)),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F2A3464),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                '${d.month}月${d.day}日',
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1D212B),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '星期${weekdays[d.weekday - 1]}',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF8C93A4),
+                ),
+              ),
+            ],
+          ),
+          if (lunar != null) ...[
+            const SizedBox(height: 3),
+            Text(
+              '${lunar.detailLabel} · ${lunar.ganZhiYear}${lunar.zodiac}年',
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF3B6EF6),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// 「只看」命中时给姓名加淡蓝小胶囊，未命中按只看/高亮模式淡化或隐藏。
+  Widget _focusPill({
+    required String text,
+    required String? person,
+    required TextStyle style,
+    required EdgeInsets padding,
+    required BorderRadius radius,
+  }) {
+    if (widget.focusPerson == null) {
+      return Text(text, style: style);
+    }
+    if (person == widget.focusPerson) {
+      return Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: const Color(0xFF3B6EF6).withValues(alpha: 0.15),
+          border: Border.all(
+            color: const Color(0xFF3B6EF6).withValues(alpha: 0.38),
+          ),
+          borderRadius: radius,
+        ),
+        child: Text(
+          text,
+          style: style.copyWith(color: const Color(0xFF3B6EF6)),
+        ),
+      );
+    }
+    return Opacity(
+      opacity: widget.focusOnly ? 0 : 0.42,
+      child: Text(text, style: style),
     );
   }
 
