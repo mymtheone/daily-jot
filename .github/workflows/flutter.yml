@@ -37,8 +37,12 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           rm -rf android
           cp -r /tmp/flutter_app/android ./android
-          sed -i 's/android:label="daily_jot"/android:label="值班表"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="daily_jot"/android:label="福报"/' android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.READ_CALENDAR"/><application|' android/app/src/main/AndroidManifest.xml
+          # 应用图标：使用仓库内「福」字图，移除默认自适应图标 XML，保证各系统版本都显示自定义图标
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r android_extra/mipmap-* android/app/src/main/res/
+          sed -i 's/android:icon="[^"]*"/android:icon="@mipmap\/ic_launcher"/' android/app/src/main/AndroidManifest.xml
           # 只读手机日历中的农历 / 节气 / 节日事件
           rm -f android/app/src/main/kotlin/com/example/daily_jot/MainActivity.kt android/app/src/main/java/com/example/daily_jot/MainActivity.java
           mkdir -p android/app/src/main/kotlin/com/example/daily_jot

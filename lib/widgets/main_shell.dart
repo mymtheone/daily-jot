@@ -7,7 +7,7 @@ import '../services/phone_calendar_service.dart';
 import '../services/schedule_service.dart';
 
 /// 底部导航栏：今日 / 班表 / 设置（与模拟器一致）。
-/// 半透明玻璃底栏 + 胶囊高亮（微信清爽风 + iOS 液态玻璃），三个页面用 IndexedStack 保状态。
+/// 微信风平铺底栏（无椭圆外框、固定贴底），三页用 PageView 保状态并支持左右滑动切换。
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -58,8 +58,12 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    const tabs = <(IconData, IconData, String)>[
+      (Icons.home_outlined, Icons.home, '今日'),
+      (Icons.calendar_month_outlined, Icons.calendar_month, '班表'),
+      (Icons.settings_outlined, Icons.settings, '设置'),
+    ];
     return Scaffold(
-      extendBody: true,
       // PageView 自带左右滑动切页 + 页面跟随手指的过渡动画（微信风），同时保状态。
       body: PageView(
         key: ValueKey(_rebuildKey),
@@ -71,74 +75,64 @@ class _MainShellState extends State<MainShell> {
           SettingsPage(onHolidayUpdated: _refreshAll),
         ],
       ),
+      // 微信风平铺底栏：无椭圆外框、无胶囊高亮，固定在页面最下方。
       bottomNavigationBar: Container(
-        margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.74),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0x1A2A3464),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+        decoration: const BoxDecoration(
+          color: Color(0xF5FFFFFF),
+          border: Border(
+            top: BorderSide(color: Color(0x268C93A4), width: 0.6),
+          ),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: NavigationBarTheme(
-            data: NavigationBarThemeData(
-              backgroundColor: Colors.transparent,
-              surfaceTintColor: Colors.transparent,
-              indicatorColor: const Color(0x223B6EF6),
-              indicatorShape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              height: 66,
-              labelTextStyle: WidgetStateProperty.resolveWith((states) {
-                final selected = states.contains(WidgetState.selected);
-                return TextStyle(
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected
-                      ? const Color(0xFF3B6EF6)
-                      : const Color(0xFF8B92A3),
-                );
-              }),
-              iconTheme: WidgetStateProperty.resolveWith((states) {
-                final selected = states.contains(WidgetState.selected);
-                return IconThemeData(
-                  size: 22,
-                  color: selected
-                      ? const Color(0xFF3B6EF6)
-                      : const Color(0xFF8B92A3),
-                );
-              }),
-            ),
-            child: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: _switchTab,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: '今日',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  selectedIcon: Icon(Icons.calendar_month),
-                  label: '班表',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: '设置',
-                ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: _tabButton(
+                      index: i,
+                      outlined: tabs[i].$1,
+                      filled: tabs[i].$2,
+                      label: tabs[i].$3,
+                      selected: _index == i,
+                    ),
+                  ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _tabButton({
+    required int index,
+    required IconData outlined,
+    required IconData filled,
+    required String label,
+    required bool selected,
+  }) {
+    final color = selected
+        ? const Color(0xFF3B6EF6)
+        : const Color(0xFF8B92A3);
+    return InkWell(
+      onTap: () => _switchTab(index),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(selected ? filled : outlined, size: 22, color: color),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

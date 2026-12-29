@@ -25,7 +25,7 @@ class JotApp extends StatelessWidget {
       surfaceContainerLow: const Color(0xFFFFFFFF),
     );
     return MaterialApp(
-      title: '值班表',
+      title: '福报',
       debugShowCheckedModeBanner: false,
       locale: const Locale('zh', 'CN'),
       supportedLocales: const [Locale('zh', 'CN')],

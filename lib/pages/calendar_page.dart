@@ -393,7 +393,7 @@ class _CalendarPageState extends State<CalendarPage> {
                                         const Padding(
                                           padding: EdgeInsets.only(top: 1),
                                           child: Text(
-                                            '调休上班',
+                                            '班',
                                             style: TextStyle(
                                               fontSize: 10,
                                               color: Color(0xFF2FA36B),

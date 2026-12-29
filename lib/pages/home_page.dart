@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../engine/schedule_engine.dart';
@@ -16,18 +18,36 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final _store = LocalStore();
   final _service = ScheduleService();
   List<DutySlot> _today = [];
   DutySlot? _current;
   ScheduleBundle? _bundle;
   bool _loading = true;
+  Timer? _clockTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // 打开 App 立即读取系统时间，并定时/回到前台刷新「现在值班」
     _load();
+    _clockTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _clockTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) _load();
   }
 
   Future<void> _load() async {
@@ -94,7 +114,7 @@ class _HomePageState extends State<HomePage> {
                   // 内容在可用高度内垂直居中，避免「上面挤、下面一大片空白」
                   final minH = cons.maxHeight > 104 ? cons.maxHeight - 104 : 0.0;
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                    padding: const EdgeInsets.all(16),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: minH),
                       child: Column(
