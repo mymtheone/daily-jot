@@ -28,6 +28,7 @@ class _SettingsPageState extends State<SettingsPage> {
   List<RotatorConfig> _configs = [];
   bool _refreshing = false;
   bool _loading = true;
+  String? _addingKind; // 'p' / 'r'：末尾刚新增、待输入姓名的占位行
 
   @override
   void initState() {
@@ -36,6 +37,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _load() async {
+    _addingKind = null;
     final people = await _store.loadPeople();
     final rotating = await _store.loadRotatingPeople();
     final configs = await _store.loadRotatingConfigs();
@@ -47,33 +49,6 @@ class _SettingsPageState extends State<SettingsPage> {
       _configs = configs;
       _loading = false;
     });
-  }
-
-  Future<String?> _input(String title, String hint) {
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) {
-        final ctrl = TextEditingController();
-        return AlertDialog(
-          title: Text(title),
-          content: TextField(
-            controller: ctrl,
-            autofocus: true,
-            decoration: InputDecoration(hintText: hint),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('取消'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-              child: const Text('确定'),
-            ),
-          ],
-        );
-      },
-    );
   }
 
   void _msg(String text) {
@@ -98,20 +73,48 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('轮替人员已设为第 $n 号');
   }
 
-  Future<void> _addPerson() async {
-    final n = await _input('添加人员', '输入姓名');
-    if (n == null || n.isEmpty) return;
-    await _store.addPerson(n);
+  /// 点「添加」不弹框：直接在名单末尾增加一行并进入内联编辑。
+  void _addPerson() {
+    if (_people.contains('')) return;
+    setState(() {
+      _addingKind = 'p';
+      _people.add('');
+    });
+  }
+
+  void _addRotating() {
+    if (_rotating.contains('')) return;
+    setState(() {
+      _addingKind = 'r';
+      _rotating.add('');
+      _configs.add(const RotatorConfig());
+    });
+  }
+
+  Future<void> _commitNewPerson(String raw) async {
+    final v = raw.trim();
+    if (v.isEmpty || _people.any((e) => e.isNotEmpty && e == v)) {
+      if (v.isNotEmpty) _msg('添加失败：已存在同名人员');
+      await _load();
+      return;
+    }
+    await _store.addPerson(v);
     await _load();
   }
 
-  Future<void> _addRotating() async {
-    final n = await _input('添加轮替人员', '输入姓名');
-    if (n == null || n.isEmpty) return;
-    await _store.addRotatingPerson(n);
+  Future<void> _commitNewRotating(String raw) async {
+    final v = raw.trim();
+    if (v.isEmpty || _rotating.any((e) => e.isNotEmpty && e == v)) {
+      if (v.isNotEmpty) _msg('添加失败：已存在同名轮替人员');
+      await _load();
+      return;
+    }
+    await _store.addRotatingPerson(v);
     await _load();
-    _msg('已添加轮替人员「${displayName(n)}」，请在下方设置首个轮替日和周期');
+    _msg('已添加轮替人员「${displayName(v)}」，请在下方设置首个轮替日和周期');
   }
+
+  Future<void> _cancelNew() async => _load();
 
   Future<void> _renamePerson(String oldName, String newName) async {
     final ok = await _store.renamePerson(oldName, newName);
@@ -202,12 +205,15 @@ class _SettingsPageState extends State<SettingsPage> {
     required Future<void> Function(String name) onDelete,
     required Future<void> Function(int from, int to) onMove,
     required void Function(int target) onSetNumber,
+    required bool autoStart,
+    required VoidCallback onCancel,
   }) {
+    final isNew = name.isEmpty;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          GlassNumberBadge(index + 1, total, onSetNumber),
+          GlassNumberBadge(index + 1, total, isNew ? (_) {} : onSetNumber),
           const SizedBox(width: 10),
           Expanded(
             child: Align(
@@ -215,8 +221,12 @@ class _SettingsPageState extends State<SettingsPage> {
               child: _NameChip(
                 key: ValueKey('$keyPrefix-$index-$name'),
                 name: name,
-                onCommit: (v) => onRename(name, v),
-                onDelete: () => onDelete(name),
+                autoStart: autoStart,
+                onCommit: (v) => isNew
+                    ? _commitNewPerson(v)
+                    : onRename(name, v),
+                onDelete: () => isNew ? onCancel() : onDelete(name),
+                onCancel: onCancel,
               ),
             ),
           ),
@@ -282,6 +292,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         },
                         onSetNumber: (target) =>
                             _applyPersonNumber(i, target, _people.length),
+                        autoStart: _addingKind == 'p' &&
+                            i == _people.length - 1,
+                        onCancel: _cancelNew,
                       ),
                     ),
                   const Divider(height: 32),
@@ -314,8 +327,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         config: i < _configs.length
                             ? _configs[i]
                             : const RotatorConfig(),
-                        onRename: _renameRotating,
-                        onDelete: _deleteRotating,
+                        onRename: (old, v) => old.isEmpty
+                            ? _commitNewRotating(v)
+                            : _renameRotating(old, v),
+                        onDelete: (n) =>
+                            n.isEmpty ? _cancelNew() : _deleteRotating(n),
                         onMove: (a, b) async {
                           await _store.moveRotatingPerson(a, b);
                           await _load();
@@ -324,6 +340,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         onSaveCycle: (text) => _saveCycle(i, text),
                         onSetNumber: (target) =>
                             _applyRotatingNumber(i, target, _rotating.length),
+                        autoStart: _addingKind == 'r' &&
+                            i == _rotating.length - 1,
+                        onCancel: _cancelNew,
                       ),
                     ),
                   const Divider(height: 32),
@@ -360,6 +379,8 @@ class _RotatorRow extends StatefulWidget {
   final Future<void> Function() onPickStart;
   final Future<void> Function(String text) onSaveCycle;
   final void Function(int target) onSetNumber;
+  final bool autoStart;
+  final VoidCallback onCancel;
 
   const _RotatorRow({
     super.key,
@@ -373,6 +394,8 @@ class _RotatorRow extends StatefulWidget {
     required this.onPickStart,
     required this.onSaveCycle,
     required this.onSetNumber,
+    required this.autoStart,
+    required this.onCancel,
   });
 
   @override
@@ -428,10 +451,10 @@ class _RotatorRowState extends State<_RotatorRow> {
           Row(
             children: [
               GlassNumberBadge(
-            widget.index + 1,
-            widget.total,
-            widget.onSetNumber,
-          ),
+                widget.index + 1,
+                widget.total,
+                widget.name.isEmpty ? (_) {} : widget.onSetNumber,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Align(
@@ -439,8 +462,10 @@ class _RotatorRowState extends State<_RotatorRow> {
                   child: _NameChip(
                     key: ValueKey('r-${widget.index}-${widget.name}'),
                     name: widget.name,
+                    autoStart: widget.autoStart,
                     onCommit: (v) => widget.onRename(widget.name, v),
                     onDelete: () => widget.onDelete(widget.name),
+                    onCancel: widget.onCancel,
                   ),
                 ),
               ),
@@ -513,17 +538,22 @@ class _RotatorRowState extends State<_RotatorRow> {
   }
 }
 
-/// 姓名框：显示状态是一个 chip（点姓名进入编辑、点 × 删人）；编辑状态是内联输入框。
+/// 姓名框：显示状态是微信风玻璃胶囊（点姓名改、长按在姓名位置弹「删除」菜单）；
+/// 编辑状态是同风格的内联玻璃输入框。
 class _NameChip extends StatefulWidget {
   final String name;
   final ValueChanged<String> onCommit;
   final VoidCallback onDelete;
+  final bool autoStart;
+  final VoidCallback? onCancel;
 
   const _NameChip({
     super.key,
     required this.name,
     required this.onCommit,
     required this.onDelete,
+    this.autoStart = false,
+    this.onCancel,
   });
 
   @override
@@ -531,11 +561,22 @@ class _NameChip extends StatefulWidget {
 }
 
 class _NameChipState extends State<_NameChip> {
-  bool _editing = false;
+  late bool _editing = widget.autoStart;
   late final TextEditingController _ctrl = TextEditingController(
     text: widget.name,
   );
   late final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focus.requestFocus();
+      });
+    }
+  }
 
   @override
   void didUpdateWidget(covariant _NameChip old) {
@@ -572,90 +613,204 @@ class _NameChipState extends State<_NameChip> {
     _focus.unfocus();
     if (v.isNotEmpty && v != widget.name) {
       widget.onCommit(v);
+    } else if (widget.name.isEmpty) {
+      // 新增占位行未填姓名 → 取消新增
+      widget.onCancel?.call();
     } else {
-      _ctrl.text = widget.name; // 清空或没改 → 还原
+      _ctrl.text = widget.name; // 没改 → 还原
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_editing) {
-      return SizedBox(
-        width: 150,
-        child: TextField(
-          controller: _ctrl,
-          focusNode: _focus,
-          autofocus: true,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _commit(),
-          onTapOutside: (_) => _commit(),
-          style: const TextStyle(fontSize: 14),
-          decoration: const InputDecoration(
-            isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      // 与整体玻璃风格一致的内联姓名输入框
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x1B3B6EF6),
+              blurRadius: 0,
+              spreadRadius: 2,
+            ),
+            const BoxShadow(
+              color: Color(0x0F2A3464),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: SizedBox(
+          width: 140,
+          height: 34,
+          child: TextField(
+            controller: _ctrl,
+            focusNode: _focus,
+            autofocus: widget.autoStart,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _commit(),
+            onTapOutside: (_) => _commit(),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF303644),
+            ),
+            decoration: const InputDecoration(
+              isDense: true,
+              hintText: '输入姓名',
+              hintStyle: TextStyle(fontSize: 13, color: Color(0xFFA0A6B4)),
+              filled: true,
+              fillColor: Color(0x00FFFFFF),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(15)),
+                borderSide: BorderSide(color: Color(0xFF3B6EF6), width: 1),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(15)),
+                borderSide: BorderSide(color: Color(0xFF3B6EF6), width: 1),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(15)),
+                borderSide: BorderSide(color: Color(0xFF3B6EF6), width: 1.4),
+              ),
+            ),
           ),
         ),
       );
     }
-    // 微信风：点姓名直接改，长按弹出「删除」操作表，姓名框上不再显示 ×
+    // 微信风：点姓名直接改，长按在姓名位置弹「删除 / 取消」，姓名后无 ×
     return GestureDetector(
-      onLongPress: _showDeleteSheet,
-      child: InputChip(
-        label: Text(displayName(widget.name)),
-        onPressed: _start,
-        visualDensity: VisualDensity.compact,
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      onLongPress: _showDeleteAtName,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _start,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.74),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0F2A3464),
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Text(
+              widget.name.isEmpty ? '输入姓名' : displayName(widget.name),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: widget.name.isEmpty
+                    ? const Color(0xFFA0A6B4)
+                    : const Color(0xFF303644),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 
-  /// 仿微信删除对话：长按姓名 → 底部操作表「删除 / 取消」。
-  Future<void> _showDeleteSheet() async {
-    final confirmed = await showModalBottomSheet<bool>(
+  /// 仿微信长按消息：弹出菜单锚定在姓名正下方（不再从屏幕底部弹出）。
+  Future<void> _showDeleteAtName() async {
+    final box = context.findRenderObject() as RenderBox?;
+    final local = box?.localToGlobal(Offset.zero) ?? Offset.zero;
+    final size = box?.size ?? Size.zero;
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => SafeArea(
-        bottom: true,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: double.infinity,
+      barrierColor: Colors.transparent,
+      builder: (ctx) {
+        final screen = MediaQuery.of(ctx).size;
+        final maxX = screen.width - 112 > 8 ? screen.width - 112 : 8.0;
+        final maxY = screen.height - 92 > 8 ? screen.height - 92 : 8.0;
+        final left = local.dx.clamp(8.0, maxX).toDouble();
+        final top = (local.dy + size.height + 6).clamp(8.0, maxY).toDouble();
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => Navigator.pop(ctx, false),
+              ),
+            ),
+            Positioned(
+              left: left,
+              top: top,
+              child: Container(
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.94),
-                  borderRadius: BorderRadius.circular(14),
+                  color: const Color(0xF0262A36),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x3D141A2E),
+                      blurRadius: 20,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
-                child: ListTile(
-                  title: Center(
-                    child: Text(
-                      '删除「${displayName(widget.name)}」',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        color: Color(0xFFE25B59),
-                        fontWeight: FontWeight.w500,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.pop(ctx, true),
+                          borderRadius: BorderRadius.circular(8),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 9),
+                            child: Center(
+                              child: Text(
+                                '删除',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFFFF837A),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  onTap: () => Navigator.pop(ctx, true),
+                    SizedBox(
+                      width: 96,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.pop(ctx, false),
+                          borderRadius: BorderRadius.circular(8),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 9),
+                            child: Center(
+                              child: Text(
+                                '取消',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.94),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: ListTile(
-                  title: const Center(child: Text('取消')),
-                  onTap: () => Navigator.pop(ctx, false),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed == true && mounted) widget.onDelete();
   }

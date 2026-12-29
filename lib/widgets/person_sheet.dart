@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'name_display.dart';
 
-/// 手动覆盖弹层（微调某一段的值班人）。
+/// 手动覆盖弹层（今日页分段 / 班表页日期详情共用）：直接从名单点选，或「恢复」自动轮换。
 /// 返回：姓名字符串 = 覆盖；空串 = 恢复自动；null = 取消。
 Future<String?> showPersonSheet(
   BuildContext context, {
@@ -18,7 +18,6 @@ Future<String?> showPersonSheet(
       title: title,
       people: people,
       hasOverride: hasOverride,
-      initial: initial,
     ),
   );
 }
@@ -27,13 +26,11 @@ class _PersonSheet extends StatefulWidget {
   final String title;
   final List<String> people;
   final bool hasOverride;
-  final String initial;
 
   const _PersonSheet({
     required this.title,
     required this.people,
     required this.hasOverride,
-    required this.initial,
   });
 
   @override
@@ -41,98 +38,163 @@ class _PersonSheet extends StatefulWidget {
 }
 
 class _PersonSheetState extends State<_PersonSheet> {
-  late final TextEditingController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = TextEditingController(
-      text: widget.hasOverride ? widget.initial : '',
-    ); // 自动结果不预填，避免误以为手改过
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '手动覆盖 · ${widget.title}',
-            style: Theme.of(context).textTheme.titleMedium,
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 20,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.68,
           ),
-          const SizedBox(height: 6),
-          Text(
-            '改这一段的人；「恢复自动」可回到名单轮换结果。',
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: Color(0xFF8C93A4)),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _ctrl,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: '值班人姓名',
-              hintText: '输入姓名，或从下面名单点选',
-            ),
-            onSubmitted: (_) => Navigator.pop(context, _ctrl.text.trim()),
-          ),
-          if (widget.people.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const Text('人员（正式 + 轮替）', style: TextStyle(color: Color(0xFF8C93A4))),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children: widget.people
-                  .map(
-                    (n) => ActionChip(
-                      label: Text(displayName(n)),
-                      onPressed: () => Navigator.pop(context, n),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0x338C93A4),
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                  )
-                  .toList(),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              if (widget.hasOverride)
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context, ''), // 恢复自动
-                    child: const Text('恢复自动'),
                   ),
                 ),
-              if (widget.hasOverride) const SizedBox(width: 8),
-              Expanded(
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('取消'),
+                const SizedBox(height: 12),
+                Text(
+                  '手动覆盖 · ${widget.title}',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context, _ctrl.text.trim()),
-                  child: const Text('保存'),
+                const SizedBox(height: 12),
+                if (widget.people.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      '暂无可选人员',
+                      style: TextStyle(color: Color(0xFF8C93A4)),
+                    ),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: widget.people
+                        .map(
+                          (n) => _glassChoice(
+                            label: displayName(n),
+                            onTap: () => Navigator.pop(context, n),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    if (widget.hasOverride) ...[
+                      Expanded(
+                        child: _glassAction(
+                          label: '恢复',
+                          onTap: () => Navigator.pop(context, ''),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: _glassAction(
+                        label: '取消',
+                        onTap: () => Navigator.pop(context),
+                      ),
+                    ),
+                  ],
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 微信风名单选项：半透明白胶囊 + 细白边 + 柔和阴影。
+  Widget _glassChoice({
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.78),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0F2A3464),
+                blurRadius: 6,
+                offset: Offset(0, 2),
               ),
             ],
           ),
-        ],
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF303644),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _glassAction({
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.78),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0F2A3464),
+                blurRadius: 6,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF3B6EF6),
+            ),
+          ),
+        ),
       ),
     );
   }
