@@ -1653,18 +1653,20 @@ function openCostCalc() {
 }
 // 渲染值班费年月、人员选择与金额明细。
 function showCostSheet() {
-  // 与其他二级页面同款：玻璃胶囊年份 / 月份 + 玻璃小胶囊人员名单
+  // 外壳与年月网格均与「前往」弹层同款：mp-head 标题 + mp-grid/mp-m 玻璃胶囊（无「年份/月份」小标签）
   ensureAllSlots();
   const names = pickNames();
   let h = '<div class="overlay" onclick="if(event.target===this){costPerson=\'\';closeModal()}"><div class="sheet">';
   h += '<div class="mp-head"><h3>值班费</h3></div>';
-  h += '<div class="rule" style="margin:0 0 6px">年份</div><div class="mp-year-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px">';
+  // 年份胶囊复用「前往」的 .mp-grid / .mp-m：同尺寸、同配色、同选中蓝渐变
+  h += '<div class="mp-grid" style="margin-bottom:10px">';
   for (let y = TODAY.getFullYear()-2; y <= TODAY.getFullYear()+2; y++) {
-    h += '<button class="mp-y'+(y===costYear?' on':'')+'" onclick="setCostYear('+y+')">'+y+'</button>';
+    h += '<button class="mp-m'+(y===costYear?' on':'')+'" onclick="setCostYear('+y+')">'+y+'</button>';
   }
-  h += '</div><div class="rule" style="margin:0 0 6px">月份</div><div class="mp-year-grid" style="margin-bottom:10px">';
+  // 月份胶囊与「前往」完全一致：4 列网格、文字「X 月」
+  h += '</div><div class="mp-grid" style="margin-bottom:10px">';
   for (let m = 0; m < 12; m++) {
-    h += '<button class="mp-y'+(m===costMonth?' on':'')+'" onclick="setCostMonth('+m+')">'+(m+1)+'月</button>';
+    h += '<button class="mp-m'+(m===costMonth?' on':'')+'" onclick="setCostMonth('+m+')">'+(m+1)+' 月</button>';
   }
   h += '</div><div class="rule" style="margin:0 0 6px">人员</div><div>'+
     (names.length ? names.map((n,i) => '<span class="chip'+(n===costPerson?' chip-on':'')+'" onclick="setCostPerson('+i+')">'+esc(fn(n))+'</span>').join('')
