@@ -110,6 +110,14 @@
   .only.on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(59,110,246,.26), inset 0 1px 0 rgba(255,255,255,.35); }
   /* 当前已在本月时「今天」置灰且不可点，切到其他月恢复蓝色 */
   .monthbar .today.off { color: #9aa1b0; background: rgba(255,255,255,.52); border-color: rgba(255,255,255,.8); cursor: default; }
+  /* 「今天」右下角悬浮玻璃胶囊：定位在手机屏幕右下（.phone 为定位锚点），
+     仅在浏览其他月份时由 calHTML 渲染出来；长按进入值班费计算 */
+  .today-fab { position: absolute; right: 16px; bottom: 20px; z-index: 8;
+    display: inline-flex; align-items: center; height: 36px; padding: 0 20px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.95); background: rgba(255,255,255,.92); color: var(--blue);
+    font-size: 14px; font-weight: 650; cursor: pointer; white-space: nowrap; user-select: none; -webkit-touch-callout: none;
+    box-shadow: 0 6px 20px rgba(48,60,110,.18); backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%); }
+  .today-fab:active { transform: scale(.94); }
   .monthbar .today.off:hover { background: rgba(255,255,255,.52); }
   .monthbar .today.off:active { transform: none; }
   /* 聚焦高亮 / 淡化 / 隐藏 */
@@ -127,10 +135,14 @@
   .cell:hover { border-color: rgba(59,110,246,.45); }
   .cell:active { transform: scale(.97); }
   .cell.empty { background: rgba(255,255,255,.22); border-color: transparent; box-shadow: none; cursor: default; backdrop-filter: none; }
-  .cell.holiday { background: linear-gradient(155deg, rgba(255,235,231,.80), rgba(255,247,245,.68)); }
-  .cell.weekend { background: linear-gradient(155deg, rgba(235,239,255,.82), rgba(246,248,255,.68)); }
-  .cell.makeup { background: linear-gradient(155deg, rgba(231,248,238,.82), rgba(246,252,248,.68)); }
+  /* 三类日类型底色加深一档并配同色描边，与白底工作日格子一眼区分 */
+  .cell.holiday { background: linear-gradient(155deg, rgba(255,205,196,.90), rgba(255,228,222,.78)); border-color: rgba(226,91,89,.32); }
+  .cell.weekend { background: linear-gradient(155deg, rgba(213,222,255,.90), rgba(232,238,255,.78)); border-color: rgba(112,132,250,.32); }
+  .cell.makeup { background: linear-gradient(155deg, rgba(198,238,217,.90), rgba(226,248,236,.78)); border-color: rgba(47,163,107,.32); }
   .cell .n { font-size: 13px; font-weight: 650; line-height: 1.2; display: inline-flex; align-items: center; gap: 3px; }
+  /* 日期行：数字在左，调休上班日的「班」字在最右 */
+  .cell .nrow { display: flex; align-items: center; justify-content: space-between; }
+  .cell .ban { font-size: 10px; font-weight: 600; color: var(--mint); line-height: 1.2; }
   .cell.holiday .n { color: #dc5b58; }
   .cell.weekend .n { color: var(--lav); }
   .cell.makeup .n { color: var(--mint); }
@@ -141,7 +153,6 @@
   .cell .lunar.term { color: var(--mint); }
   .cell .lunar.festival { color: var(--coral); }
   .cell .hd { font-size: 10px; color: var(--coral); margin: 2px 0 3px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cell.makeup .hd { color: var(--mint); font-size: 10px; }
   .monthbar .gz { font-size: 11px; font-weight: 400; color: #8c93a4; margin-left: 6px; }
   .mp-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
   .mp-m { height: 38px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.72); color: var(--blue); border-radius: 13px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); }
@@ -931,7 +942,7 @@ function todayDateInfo() {
   const li = lunarDayOf(now.getFullYear(), now.getMonth()+1, now.getDate());
   const wd = ['日','一','二','三','四','五','六'][now.getDay()];
   return {
-    d: (now.getMonth()+1)+'月'+now.getDate()+'日',
+    d: now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日',
     wd: '星期'+wd,
     l: li ? esc(li.detailLabel)+' · '+li.ganZhiYear+li.zodiac+'年' : ''
   };
@@ -969,12 +980,15 @@ function calHTML() {
   const cells = Math.ceil((leading+days)/7)*7;
   const atThisMonth = cy === TODAY.getFullYear() && cm === TODAY.getMonth();
   const info = todayDateInfo();
+  // 标题行：当月显示今天完整年月日+星期+农历；跳转到其他月份时显示该月年月
+  const titleHtml = atThisMonth
+    ? '<div class="d">'+info.d+'<span>'+info.wd+'</span></div>'+
+      (info.l ? '<div class="l">'+info.l+'</div>' : '')
+    : '<div class="d">'+cy+'年'+(cm+1)+'月</div>';
   let h = '<div class="monthbar">'+
-    '<div class="mtitle today-title"><div class="d">'+info.d+'<span>'+info.wd+'</span></div>'+
-    (info.l ? '<div class="l">'+info.l+'</div>' : '')+'</div>'+
+    '<div class="mtitle today-title">'+titleHtml+'</div>'+
     '<div class="mbtns">'+
-    // 「今天」按钮：短按回本月，长按 800ms 进入隐藏的值班费计算（不能用 disabled，否则长按事件不触发）
-    '<button class="today'+(atThisMonth?' off':'')+'" ontouchstart="longPressTodayStart()" ontouchend="longPressTodayEnd()" onmousedown="longPressTodayStart()" onmouseup="longPressTodayEnd()" onmouseleave="longPressTodayEnd()" onclick="onTodayClick()">今天</button>'+
+    // 顶部只保留「更多」；「今天」移到页面底部悬浮，浏览当月时隐藏、其他月份显示
     '<button class="menubtn'+(focusPerson?' on':'')+'" onclick="openMoreMenu()" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'+
     '</div></div>';
   // 上下滑动切月只作用于日历网格；顶部日期栏固定不参与滑动
@@ -987,10 +1001,12 @@ function calHTML() {
     const cls = (t==='holiday'?'holiday':(t==='weekend'?'weekend':(t==='makeup'?'makeup':''))) + (key===dk(TODAY)?' today':'');
     const holLabel = t==='holiday' ? lunarHolidayLabel(key, H.off[key]) : '';
     const lunar = lunarCellLabel(key, holLabel);
-    h += '<div class="cell '+cls+'" onclick="openDay(\''+key+'\')"><div class="n">'+n+'</div>';
+    h += '<div class="cell '+cls+'" onclick="openDay(\''+key+'\')"><div class="nrow"><div class="n">'+n+'</div>';
+    // 调休上班日的「班」字固定在日期同一行的最右端
+    if (t==='makeup') h += '<div class="ban">班</div>';
+    h += '</div>';
     if (lunar.text) h += '<div class="lunar '+lunar.kind+'">'+esc(lunar.text)+'</div>';
     if (holLabel) h += '<div class="hd">'+esc(holLabel)+'</div>';
-    if (t==='makeup') h += '<div class="hd">班</div>';
     list.forEach(s => {
       // 聚焦样式：命中高亮；其余在高亮模式下淡化、在只看模式下隐藏（保留占位）
       const hit = !!focusPerson && s.person === focusPerson;
@@ -1007,6 +1023,8 @@ function calHTML() {
   h += '</div>';   // 日历网格结束（图例已删除）
   // 现在值班（含右侧今日分段）无背景，直接在日历下方随页面一起滚动，且只在当月显示
   if (atThisMonth) h += '<div class="cal-today">'+todayHTML()+'</div>';
+  // 「当月」右下角悬浮按钮：仅在其他月份显示（当月无需返回）；长按仍是隐藏的值班费计算入口
+  if (!atThisMonth) h += '<button class="today-fab" ontouchstart="longPressTodayStart()" ontouchend="longPressTodayEnd()" onmousedown="longPressTodayStart()" onmouseup="longPressTodayEnd()" onmouseleave="longPressTodayEnd()" onclick="onTodayClick()">当月</button>';
   return h;
 }
 // ---- 「更多」收纳菜单：只看 / 前往 / 设置 ----
@@ -1547,6 +1565,22 @@ function submitPerson(force) {
 }
 // 关闭通用弹层并清空待处理班次状态。
 function closeModal() { document.getElementById('modal').innerHTML=''; document.getElementById('sublayer').innerHTML=''; pendingSlot=null; mpYearOpen=false; }
+// 二级弹层打开时自动隐藏右下角「今天」悬浮按钮，全部关闭后恢复显示。
+// 用 MutationObserver 监听两个弹层容器的子节点变化，避免在每个弹层入口逐个处理。
+new MutationObserver(() => {
+  const fab = document.querySelector('.today-fab');
+  if (!fab) return;
+  const modalOpen = document.getElementById('modal').innerHTML.trim() !== ''
+    || document.getElementById('sublayer').innerHTML.trim() !== '';
+  fab.style.display = modalOpen ? 'none' : '';
+}).observe(document.getElementById('modal'), { childList: true });
+new MutationObserver(() => {
+  const fab = document.querySelector('.today-fab');
+  if (!fab) return;
+  const modalOpen = document.getElementById('modal').innerHTML.trim() !== ''
+    || document.getElementById('sublayer').innerHTML.trim() !== '';
+  fab.style.display = modalOpen ? 'none' : '';
+}).observe(document.getElementById('sublayer'), { childList: true });
 // 覆盖完成后刷新主界面，并在详情打开时同步刷新详情。
 function afterEdit() { render(); if (detailDate) openDay(detailDate); }
 // 打开指定日期的班次详情弹层。

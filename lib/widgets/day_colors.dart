@@ -5,15 +5,16 @@ import 'package:flutter/material.dart';
 import '../models/duty_slot.dart';
 
 /// 日期类型统一配色（微信清爽风）：节假日 / 周末 / 补班日三色明显区分。
+/// 底色加深一档（与模拟器 rgba 渐变对齐），保证与白底工作日格子一眼区分。
 /// 首页卡片、班表页格子、当日详情弹层与图例共用这里，避免各处颜色不一致。
 Color? dayBackground(ColorScheme cs, DayType type) {
   switch (type) {
     case DayType.holiday:
-      return const Color(0xFFFFEFEC);
+      return const Color(0xFFFFCDC4); // 珊瑚粉，加深版
     case DayType.weekend:
-      return const Color(0xFFEDF0FF);
+      return const Color(0xFFD6DEFF); // 靛蓝紫，加深版
     case DayType.makeUpWorkday:
-      return const Color(0xFFE7F7EE);
+      return const Color(0xFFC6EED9); // 薄荷绿，加深版
     case DayType.workday:
       return null;
   }

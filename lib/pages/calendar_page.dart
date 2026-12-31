@@ -308,10 +308,14 @@ class _CalendarPageState extends State<CalendarPage> {
     // 星期行高度：日历网格用固定行高，不再按屏幕高度铺满
     const weekH = 28.0;
 
+    // Stack：底层为正常班表页面，顶层为底部悬浮「今天」按钮（仅浏览其他月份时显示）
     return SafeArea(
-      child: Column(
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          // 顶部一行：左「当天日期 + 星期 + 农历」，右「今天 / 更多」玻璃胶囊
+          Column(
+        children: [
+          // 顶部一行：左「当天日期 + 星期 + 农历」，右「更多」玻璃胶囊
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
             child: Row(
@@ -326,25 +330,32 @@ class _CalendarPageState extends State<CalendarPage> {
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
                         children: [
+                          // 左上角标题：当月显示完整年月日，跳转到其他月份显示该月年月
                           Text(
-                            '${now.month}月${now.day}日',
+                            atThisMonth
+                                ? '${now.year}年${now.month}月${now.day}日'
+                                : '${cm.year}年${cm.month}月',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF1D212B),
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '星期${weekdays[now.weekday - 1]}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF8C93A4),
+                          // 星期仅当月显示（其他月份没有对应的今天星期）
+                          if (atThisMonth) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              '星期${weekdays[now.weekday - 1]}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF8C93A4),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
-                      if (todayLunar != null) ...[
+                      // 农历行仅当月显示（描述的是今天，跳转到其他月份时不适用）
+                      if (atThisMonth && todayLunar != null) ...[
                         const SizedBox(height: 2),
                         Text(
                           '${todayLunar.detailLabel} · '
@@ -362,15 +373,8 @@ class _CalendarPageState extends State<CalendarPage> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GlassMiniButton(
-                      label: '今天',
-                      dimmed: atThisMonth,
-                      onPressed: _goToday,
-                      // 隐藏入口：长按「今天」打开值班费计算（短按仍是回本月）
-                      onLongPress: () => showDutyPaySheet(context),
-                      horizontalPadding: 10,
-                    ),
-                    const SizedBox(width: 5),
+                    // 顶部只保留「更多」；「今天」移到页面底部悬浮（浏览当月时隐藏）。
+                    // 长按「更多」保留值班费隐藏入口，保证当月也能进入。
                     GlassMiniButton(
                       icon: Icons.more_horiz,
                       horizontalPadding: 8,
@@ -381,6 +385,7 @@ class _CalendarPageState extends State<CalendarPage> {
                           ? const Color(0xFF3B6EF6)
                           : Colors.white,
                       onPressed: _openMoreSheet,
+                      onLongPress: () => showDutyPaySheet(context),
                     ),
                   ],
                 ),
@@ -453,6 +458,32 @@ class _CalendarPageState extends State<CalendarPage> {
               ],
             ),
           ),
+        ],
+          ),
+          // 顶层：右下角悬浮「今天」玻璃胶囊，浏览其他月份时淡入显示，
+          // 回到当月淡出隐藏（同时忽略点击避免误触）；长按仍是值班费隐藏入口
+          Positioned(
+            right: 16,
+            bottom: 16,
+            child: AnimatedOpacity(
+                opacity: atThisMonth ? 0 : 1,
+                duration: const Duration(milliseconds: 180),
+                child: AnimatedScale(
+                  scale: atThisMonth ? 0.8 : 1,
+                  duration: const Duration(milliseconds: 180),
+                  child: IgnorePointer(
+                    ignoring: atThisMonth,
+                    child: GlassMiniButton(
+                      // 按钮文案「当月」：回到今天所在月份
+                      label: '当月',
+                      onPressed: _goToday,
+                      onLongPress: () => showDutyPaySheet(context),
+                      horizontalPadding: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -530,9 +561,10 @@ class _CalendarPageState extends State<CalendarPage> {
             decoration: BoxDecoration(
               color: bg ?? Colors.white.withValues(alpha: 0.68),
               border: Border.all(
+                // 当天蓝描边；节假日 / 周末 / 补班日用同色系描边增强辨识度；普通日白描边
                 color: isToday
                     ? const Color(0xFF3B6EF6)
-                    : Colors.white.withValues(alpha: 0.92),
+                    : _typeBorderColor(type),
                 width: isToday ? 1.5 : 1,
               ),
               borderRadius: BorderRadius.circular(12),
@@ -549,34 +581,49 @@ class _CalendarPageState extends State<CalendarPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 突出当天日期：蓝色圆形日期徽章 + 蓝色描边
-                if (isToday)
-                  Container(
-                    width: 20,
-                    height: 20,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B6EF6),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '$n',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        color: Colors.white,
+                // 日期行：当天为蓝色圆形徽章，其余为普通数字；
+                // 调休上班日的「班」字固定在日期同一行的最右端（不再单独占一行）
+                Row(
+                  children: [
+                    if (isToday)
+                      Container(
+                        width: 20,
+                        height: 20,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF3B6EF6),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '$n',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      )
+                    else
+                      Text(
+                        '$n',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                          color: _dateColor(type),
+                        ),
                       ),
-                    ),
-                  )
-                else
-                  Text(
-                    '$n',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: _dateColor(type),
-                    ),
-                  ),
+                    const Spacer(),
+                    if (type == DayType.makeUpWorkday)
+                      const Text(
+                        '班',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF2FA36B),
+                        ),
+                      ),
+                  ],
+                ),
                 if (lunar.text.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
@@ -604,17 +651,6 @@ class _CalendarPageState extends State<CalendarPage> {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                if (type == DayType.makeUpWorkday)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 1),
-                    child: Text(
-                      '班',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFF2FA36B),
-                      ),
                     ),
                   ),
                 const SizedBox(height: 1),
@@ -726,6 +762,21 @@ class _CalendarPageState extends State<CalendarPage> {
         return const Color(0xFF2FA36B);
       case DayType.workday:
         return const Color(0xFF2C3140);
+    }
+  }
+
+  /// 普通日白描边；节假日 / 周末 / 补班日用各自色系半透明描边（alpha≈.32），
+  /// 与加深的底色搭配，让三类格子与白底工作日一眼区分。
+  Color _typeBorderColor(DayType type) {
+    switch (type) {
+      case DayType.holiday:
+        return const Color(0x52E25B59);
+      case DayType.weekend:
+        return const Color(0x527084FA);
+      case DayType.makeUpWorkday:
+        return const Color(0x522FA36B);
+      case DayType.workday:
+        return Colors.white.withValues(alpha: 0.92);
     }
   }
 
