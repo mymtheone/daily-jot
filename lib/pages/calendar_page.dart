@@ -686,23 +686,12 @@ class _CalendarPageState extends State<CalendarPage> {
         color: hit ? blue : const Color(0xFF303644),
       );
 
-      /// 统一包裹班次行的内边距与圆角底色。
+      /// 统一包裹班次行的内边距；命中高亮只改文字颜色与加粗，不加胶囊底/描边。
       Widget wrap(Widget content) {
         Widget w = Padding(
           padding: const EdgeInsets.only(top: 0.5),
           child: content,
         );
-        if (hit) {
-          w = Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: blue.withValues(alpha: 0.17),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: blue.withValues(alpha: 0.38)),
-            ),
-            child: w,
-          );
-        }
         if (widget.focusPerson != null && !hit) {
           // 只看此人时透明度 0（占位不消失，格子高度不变）
           w = Opacity(opacity: widget.focusOnly ? 0 : 0.42, child: w);

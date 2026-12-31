@@ -120,10 +120,9 @@
   .monthbar .today.off:hover { background: rgba(255,255,255,.52); }
   .monthbar .today.off:active { transform: none; }
   /* 聚焦高亮 / 淡化 / 隐藏 */
-  .hero .name.focus-hit { display: inline-block; padding: 2px 12px; border-radius: 16px; background: rgba(59,110,246,.15); box-shadow: inset 0 0 0 1px rgba(59,110,246,.38); color: var(--blue); }
-  .row.focus-hit { background: rgba(59,110,246,.13); border-radius: 14px; padding: 9px 12px; box-shadow: inset 0 0 0 1px rgba(59,110,246,.3); }
+  /* 聚焦命中（focus-hit）：只保留蓝色文字加粗，不加胶囊底/描边 */
+  .hero .name.focus-hit { color: var(--blue); }
   .row.focus-hit .t { color: var(--blue); font-weight: 600; }
-  .seg.focus-hit { background: rgba(59,110,246,.13); box-shadow: inset 0 0 0 1px rgba(59,110,246,.3); }
   .seg.focus-hit .seg-t { color: var(--blue); font-weight: 600; }
   .row.focus-mute, .seg.focus-mute { opacity: .42; }
   .row.focus-hide, .seg.focus-hide, .hero .name.focus-hide { visibility: hidden; }
@@ -172,7 +171,7 @@
   .cell .l.center { text-align: center; }
   .cell .l .indent { display: inline-block; width: 9px; }
   /* 人员聚焦：高亮某人 / 隐藏其他人（保留占位，格子高度不变） */
-  .cell .l.focus-hit { background: rgba(59,110,246,.17); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(59,110,246,.38); }
+  /* 格子内班次行命中高亮：只保留蓝色文字加粗（176 行），不加胶囊底/描边 */
   .cell .l.focus-hit .nm, .cell .l.focus-hit .p { color: var(--blue); font-weight: 700; }
   .cell .l.focus-mute { opacity: .42; }
   .cell .l.focus-hide { visibility: hidden; }
