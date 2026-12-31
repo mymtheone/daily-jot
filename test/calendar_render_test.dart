@@ -19,12 +19,17 @@ void main() {
     // 按常见手机尺寸渲染主壳
     await tester.binding.setSurfaceSize(const Size(393, 852));
     await tester.pumpWidget(const MaterialApp(home: MainShell()));
-    // 放行真实异步：测试假时钟不推进真实 Future（本地存储/HTTP 快速失败），
-    // TodayOverview 的排班加载必须靠 runAsync 真实等待才能完成
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(seconds: 2)),
-    );
-    await tester.pump();
+    // 放行真实异步并等待「现在值班」出现：测试假时钟不推进真实 Future，
+    // TodayOverview / CalendarPage 的排班加载（本地存储 + 节假日请求，
+    // runAsync 下是真实网络）需要真实等待；有界轮询避免无限挂起。
+    for (var i = 0;
+        i < 20 && find.text('现在值班').evaluate().isEmpty;
+        i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      );
+      await tester.pump();
+    }
     await tester.pump(const Duration(seconds: 1));
 
     // 顶部日期、「现在值班」卡片与星期行都应可见；
