@@ -914,28 +914,6 @@ class _NameChipState extends State<_NameChip> {
                         ),
                       ),
                     ),
-                    SizedBox(
-                      width: 96,
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () => Navigator.pop(ctx, false),
-                          borderRadius: BorderRadius.circular(8),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 9),
-                            child: Center(
-                              child: Text(
-                                '取消',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),

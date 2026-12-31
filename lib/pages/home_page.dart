@@ -8,12 +8,11 @@ import '../engine/schedule_engine.dart';
 import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
-import '../widgets/day_colors.dart';
 import '../widgets/name_display.dart';
 import '../widgets/person_sheet.dart';
 
-/// 班表页日历网格下方的今日信息模块：当前时段值班人 + 今日分段（合并卡片）。
-/// 当天日期与农历显示在班表页左上角。
+/// 班表页日历网格下方（随月页一起滑动）的今日信息模块：现在值班 + 今日分段。
+/// 无卡片背景，直接平铺在日历页面上；当天日期与农历显示在班表页左上角。
 class TodayOverview extends StatefulWidget {
   final String? focusPerson;
   final bool focusOnly;
@@ -118,22 +117,16 @@ class _TodayOverviewState extends State<TodayOverview>
     final subtitle = cur == null
         ? '当前无班次'
         : '${cur.partLabel} · ${cur.timeDetail}';
-    final cs = Theme.of(context).colorScheme;
-    final heroColor = _today.isEmpty
-        ? cs.primaryContainer
-        : (dayBackground(cs, _today.first.dayType) ?? cs.primaryContainer);
     final bundle = _bundle;
 
     if (_loading) {
       return const SizedBox(height: 120);
     }
-    // 直接返回自适应高度的玻璃卡片：父级 Column 的高度约束是无界的，
+    // 无卡片背景，直接平铺在日历页面上；父级 Column 的高度约束是无界的，
     // 若在 Row 中使用 crossAxisAlignment.stretch 会把无限高传给子组件导致整帧布局失败。
-    return _glassCard(
-      tint: heroColor,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Row(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Row(
           // 顶部对齐，左右两列高度由内容决定，避免无限高 stretch
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -217,7 +210,6 @@ class _TodayOverviewState extends State<TodayOverview>
                 ),
               ],
             ),
-          ),
     );
   }
 
@@ -309,39 +301,6 @@ class _TodayOverviewState extends State<TodayOverview>
     return Opacity(
       opacity: widget.focusOnly ? 0 : 0.42,
       child: Text(text, style: style),
-    );
-  }
-
-  /// 微信清爽风玻璃卡片：半透明白 + 细白边 + 柔和阴影，主卡片带日期类型的淡色渐变。
-  Widget _glassCard({required Widget child, Color? tint}) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: tint == null
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  tint.withValues(alpha: 0.92),
-                  Colors.white.withValues(alpha: 0.78),
-                ],
-              ),
-        color: tint == null ? Colors.white.withValues(alpha: 0.72) : null,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x142A3464),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
-        child: child,
-      ),
     );
   }
 }

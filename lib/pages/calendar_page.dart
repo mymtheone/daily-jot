@@ -1,4 +1,4 @@
-// 唯一主页面·班表页：日期农历、竖向切月日历、当月才显示的现在值班卡片与更多菜单。
+// 唯一主页面·班表页：日期农历、竖向切月日历、随月页滑动的现在值班（无背景）与更多菜单。
 
 import 'dart:ui';
 
@@ -19,6 +19,8 @@ import '../utils/lunar_calendar.dart';
 /// 唯一主页面 · 班表页：自绘 7 列月历（微信清爽风 + iOS 液态玻璃）。
 /// 左上角显示当天日期与农历，右侧「今天 / 更多」玻璃胶囊，长按「今天」进入隐藏的值班费计算；
 /// 上下滑动用竖向 PageView 跟手切月（26px 轻移淡入），月份栏与星期行固定不参与滑动。
+/// 日期格子用固定较小行高，所有月份高度一致、不铺满屏幕；现在值班无背景，
+/// 放在月页内日历网格下方，随月页一起滑动，仅今天所在月显示。
 /// 界面不显示任何值班费信息与颜色图例。
 /// 节假日 / 调休从网上获取，农历 / 节气 / 节日自动从手机日历只读获取；只排当月及之后，今天之前按今天的人员倒推。
 class CalendarPage extends StatefulWidget {
@@ -187,22 +189,17 @@ class _CalendarPageState extends State<CalendarPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    const Text(
-                      '更多',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3140),
-                      ),
+                // 头部仅标题；关闭按钮已删除，点弹层外空白处关闭
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '更多',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF2C3140),
                     ),
-                    const Spacer(),
-                    GlassMiniButton(
-                      label: '关闭',
-                      onPressed: () => Navigator.pop(sheetContext),
-                    ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 // 菜单项均为纯短按；隐藏的值班费入口已转移到「今天」按钮长按
@@ -300,7 +297,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   @override
-  /// 构建单页班表：日期农历与按钮栏、星期行、竖向切月日历，日历下方仅在当月显示现在值班。
+  /// 构建单页班表：日期农历与按钮栏、星期行、竖向切月日历（现在值班在当月页内随页滑动）。
   Widget build(BuildContext context) {
     final cm = _currentMonth;
     final now = DateTime.now();
@@ -308,10 +305,8 @@ class _CalendarPageState extends State<CalendarPage> {
     final atThisMonth = cm.year == now.year && cm.month == now.month;
     final todayLunar = LunarCalendar.of(now);
     const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
-    // 日历网格按剩余高度自适应行高；现在值班卡片在日历下方且只在当月出现
-    final leading = DateTime(cm.year, cm.month, 1).weekday - 1;
-    final daysInMonth = DateTime(cm.year, cm.month + 1, 0).day;
-    final rows = ((leading + daysInMonth) / 7).ceil();
+    // 星期行高度：日历网格用固定行高，不再按屏幕高度铺满
+    const weekH = 28.0;
 
     return SafeArea(
       child: Column(
@@ -392,103 +387,92 @@ class _CalendarPageState extends State<CalendarPage> {
               ],
             ),
           ),
-          // 星期行与竖向切月网格填满剩余高度
+          // 星期行固定；竖向切月网格与现在值班（当月页）一起参与滑动
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, cons) {
-                const weekH = 28.0;
-                const gap = 4.0;
-                const bottomPad = 4.0;
-                final cellExtent =
-                    ((cons.maxHeight - weekH - bottomPad - gap * (rows - 1)) /
-                            rows)
-                        .clamp(84.0, 220.0)
-                        .toDouble();
-                return Column(
-                  children: [
-                    SizedBox(
-                      height: weekH,
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Text('一'),
-                          Text('二'),
-                          Text('三'),
-                          Text('四'),
-                          Text('五'),
-                          Text('六'),
-                          Text('日'),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      height: cellExtent * rows + gap * (rows - 1) + bottomPad,
-                      child: PageView.builder(
-                        scrollDirection: Axis.vertical,
-                        controller: _monthController,
-                        onPageChanged: (p) {
-                          setState(() => _page = p);
-                          _preload(p);
-                        },
-                        itemCount: _totalPages,
-                        itemBuilder: (ctx, p) {
-                          final m = _monthAt(p);
-                          final key = _monthKey(m);
-                          final bundle = _monthBundles[key];
-                          final byDay = _monthDays[key] ?? {};
-                          if (bundle == null) {
-                            return const Center(
-                                child: CircularProgressIndicator());
-                          }
-                          return Align(
-                            alignment: Alignment.topCenter,
-                            child: _buildMonthGrid(
-                              m,
-                              bundle,
-                              byDay,
-                              todayKey,
-                              cellExtent,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                );
-              },
+            child: Column(
+              children: [
+                SizedBox(
+                  height: weekH,
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Text('一'),
+                      Text('二'),
+                      Text('三'),
+                      Text('四'),
+                      Text('五'),
+                      Text('六'),
+                      Text('日'),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: PageView.builder(
+                    scrollDirection: Axis.vertical,
+                    controller: _monthController,
+                    onPageChanged: (p) {
+                      setState(() => _page = p);
+                      _preload(p);
+                    },
+                    itemCount: _totalPages,
+                    itemBuilder: (ctx, p) {
+                      final m = _monthAt(p);
+                      final key = _monthKey(m);
+                      final bundle = _monthBundles[key];
+                      final byDay = _monthDays[key] ?? {};
+                      if (bundle == null) {
+                        return const Center(
+                            child: CircularProgressIndicator());
+                      }
+                      // 只有今天所在月才在网格下方显示现在值班，随月页一起滑动
+                      final pageIsToday =
+                          m.year == now.year && m.month == now.month;
+                      return SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            _buildMonthGrid(m, bundle, byDay, todayKey),
+                            if (pageIsToday)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: TodayOverview(
+                                    key: ValueKey(_todayRefreshKey),
+                                    focusPerson: widget.focusPerson,
+                                    focusOnly: widget.focusOnly,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
-          // 日历下方：现在值班（左侧姓名 + 右侧今日分段），只在当月显示
-          if (atThisMonth)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-              child: SizedBox(
-                width: double.infinity,
-                child: TodayOverview(
-                  key: ValueKey(_todayRefreshKey),
-                  focusPerson: widget.focusPerson,
-                  focusOnly: widget.focusOnly,
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 
-  /// 单月网格：行高按可用高度自适应，填满日历下方卡片以外的空间。
+  /// 单月网格：固定行高（84px，容纳日期/农历/节日与最多 3 行班次不外漏），
+  /// 所有月份高度一致，不铺满屏幕；内容超出格子时裁剪显示，避免重叠。
   Widget _buildMonthGrid(
     DateTime month,
     ScheduleBundle bundle,
     Map<String, List<DutySlot>> byDay,
     String todayKey,
-    double cellExtent,
   ) {
     final cs = Theme.of(context).colorScheme;
     final first = DateTime(month.year, month.month, 1);
     final leading = first.weekday - 1; // 周一 = 0
     final days = DateTime(month.year, month.month + 1, 0).day;
     final cells = ((leading + days) / 7).ceil() * 7;
+    // 固定日期格子高度：84px 可完整容纳日期、农历/节日与最多 3 行班次，各月完全一致
+    const cellExtent = 84.0;
 
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
@@ -541,6 +525,8 @@ class _CalendarPageState extends State<CalendarPage> {
           borderRadius: BorderRadius.circular(12),
           child: Container(
             padding: const EdgeInsets.fromLTRB(4, 4, 3, 3),
+            // 固定行高后内容可能超格，裁剪避免与相邻格子重叠
+            clipBehavior: Clip.hardEdge,
             decoration: BoxDecoration(
               color: bg ?? Colors.white.withValues(alpha: 0.68),
               border: Border.all(

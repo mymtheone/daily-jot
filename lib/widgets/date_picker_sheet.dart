@@ -97,22 +97,17 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    '首个轮替日',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2C3140),
-                    ),
+              // 头部仅标题；取消按钮已删除，点弹层外空白处关闭
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '首个轮替日',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF2C3140),
                   ),
-                  GlassMiniButton(
-                    label: '取消',
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 14),
               // 年月栏：只有玻璃胶囊翻页箭头，无年份 / 月份选择项

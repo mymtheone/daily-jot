@@ -6,7 +6,6 @@ import '../engine/calendar_holidays.dart';
 import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
-import 'glass_button.dart';
 import 'name_display.dart';
 
 /// 隐藏入口：长按班表页「只看」按钮打开的值班费计算弹层，不在常规界面露出任何费用信息。
@@ -161,23 +160,17 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 与「前往」弹层同款标题栏
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      '值班费计算',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3140),
-                      ),
+                // 与「前往」弹层同款标题栏；关闭按钮已删除，点弹层外空白处关闭
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '值班费计算',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF2C3140),
                     ),
-                    GlassMiniButton(
-                      label: '关闭',
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 6),
                 const Text(

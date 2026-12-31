@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../models/duty_slot.dart';
 import '../utils/lunar_calendar.dart';
 import 'day_colors.dart';
-import 'glass_button.dart';
 import 'name_display.dart';
 import 'person_sheet.dart';
 
@@ -79,7 +78,7 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
           16,
           MediaQuery.of(context).viewInsets.bottom + 20,
         ),
-        // 限制高度并可滚动，避免手机上内容过高导致弹层溢出或按钮被顶出屏幕
+        // 限制高度并可滚动，避免手机上内容过高导致弹层溢出（关闭按钮已删除，点弹层外空白处关闭）
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.72,
@@ -147,14 +146,6 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
                       final fresh = await widget.onRefresh();
                       if (mounted) setState(() => _slots = fresh);
                     },
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: GlassMiniButton(
-                    label: '关闭',
-                    onPressed: () => Navigator.pop(context),
                   ),
                 ),
               ],

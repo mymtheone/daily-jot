@@ -100,26 +100,20 @@ class _PersonSheetState extends State<_PersonSheet> {
                         )
                         .toList(),
                   ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    if (widget.hasOverride) ...[
+                // 已手动覆盖时提供「恢复」；取消按钮已删除，点弹层外空白处关闭
+                if (widget.hasOverride) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
                       Expanded(
                         child: _glassAction(
                           label: '恢复',
                           onTap: () => Navigator.pop(context, ''),
                         ),
                       ),
-                      const SizedBox(width: 8),
                     ],
-                    Expanded(
-                      child: _glassAction(
-                        label: '取消',
-                        onTap: () => Navigator.pop(context),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ],
             ),
           ),
