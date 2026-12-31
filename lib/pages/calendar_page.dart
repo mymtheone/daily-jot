@@ -189,19 +189,7 @@ class _CalendarPageState extends State<CalendarPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // 头部仅标题；关闭按钮已删除，点弹层外空白处关闭
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '更多',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2C3140),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
+                // 「更多」标题已删除；点弹层外空白处关闭
                 // 菜单项均为纯短按；隐藏的值班费入口已转移到「今天」按钮长按
                 for (final e in items)
                   Padding(

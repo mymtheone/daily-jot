@@ -1052,7 +1052,7 @@ function openMoreMenu() {
     ? esc(fn(focusPerson))+(focusMode==='only'?' · 只看':' · 高亮')
     : '只看';
   let h = '<div class="overlay mp-overlay" onclick="if(event.target===this)closeModal()"><div class="sheet mp-sheet">';
-  h += '<div class="mp-head"><h3>更多</h3></div>';
+  // 「更多」标题已删除，菜单项直接从顶部开始；点遮罩空白处关闭
   h += '<div class="menu-list">';
   // 「只看」恢复为纯短按；隐藏的值班费入口已转移到「今天」按钮长按
   h += '<button class="menu-item" onclick="openFocusSheet()"><span>'+onlyText+'</span><span class="menu-arrow">›</span></button>';
