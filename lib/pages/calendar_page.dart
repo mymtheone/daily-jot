@@ -444,8 +444,6 @@ class _CalendarPageState extends State<CalendarPage> {
                                   width: double.infinity,
                                   child: TodayOverview(
                                     key: ValueKey(_todayRefreshKey),
-                                    focusPerson: widget.focusPerson,
-                                    focusOnly: widget.focusOnly,
                                   ),
                                 ),
                               ),
@@ -460,8 +458,8 @@ class _CalendarPageState extends State<CalendarPage> {
           ),
         ],
           ),
-          // 顶层：右下角悬浮「今天」玻璃胶囊，浏览其他月份时淡入显示，
-          // 回到当月淡出隐藏（同时忽略点击避免误触）；长按仍是值班费隐藏入口
+          // 顶层：右下角悬浮「当月」玻璃胶囊，浏览其他月份时淡入显示，
+          // 回到当月淡出隐藏（同时忽略点击避免误触）；值班费隐藏入口只在「更多」长按
           Positioned(
             right: 16,
             bottom: 16,
@@ -477,7 +475,6 @@ class _CalendarPageState extends State<CalendarPage> {
                       // 按钮文案「当月」：回到今天所在月份
                       label: '当月',
                       onPressed: _goToday,
-                      onLongPress: () => showDutyPaySheet(context),
                       horizontalPadding: 18,
                     ),
                   ),
@@ -559,7 +556,15 @@ class _CalendarPageState extends State<CalendarPage> {
             // 固定行高后内容可能超格，裁剪避免与相邻格子重叠
             clipBehavior: Clip.hardEdge,
             decoration: BoxDecoration(
-              color: bg ?? Colors.white.withValues(alpha: 0.68),
+              // 当天在原底色（节假日/周末/补班/白）上向蓝混合一档，
+              // 让整格有淡蓝着色而不只靠外框突出，也不覆盖日类型原色
+              color: isToday
+                  ? Color.lerp(
+                      bg ?? Colors.white.withValues(alpha: 0.68),
+                      const Color(0xFF3B6EF6),
+                      0.10,
+                    )
+                  : (bg ?? Colors.white.withValues(alpha: 0.68)),
               border: Border.all(
                 // 当天蓝描边；节假日 / 周末 / 补班日用同色系描边增强辨识度；普通日白描边
                 color: isToday
@@ -571,7 +576,7 @@ class _CalendarPageState extends State<CalendarPage> {
               boxShadow: [
                 BoxShadow(
                   color: isToday
-                      ? const Color(0x333B6EF6)
+                      ? const Color(0x403B6EF6)
                       : const Color(0x0F2A3464),
                   blurRadius: isToday ? 10 : 6,
                   offset: const Offset(0, 2),

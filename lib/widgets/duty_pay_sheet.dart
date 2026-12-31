@@ -164,18 +164,13 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
                 const Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '值班费计算',
+                    '值班费',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF2C3140),
                     ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  '选择人员和月份后显示该人在当月的所有班次和总费用。',
-                  style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 _smallLabel('年份'),

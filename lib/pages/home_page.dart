@@ -13,16 +13,13 @@ import '../widgets/person_sheet.dart';
 
 /// 班表页日历网格下方（随月页一起滑动）的今日信息模块：现在值班 + 今日分段。
 /// 无卡片背景，直接平铺在日历页面上；当天日期与农历显示在班表页左上角。
+/// 不受「高亮/只看」聚焦影响：始终正常完整显示。
 class TodayOverview extends StatefulWidget {
-  final String? focusPerson;
-  final bool focusOnly;
   /// 班表页下方区域略紧凑，便于填满空白区。
   final bool compact;
 
   const TodayOverview({
     super.key,
-    required this.focusPerson,
-    required this.focusOnly,
     this.compact = true,
   });
 
@@ -213,12 +210,10 @@ class _TodayOverviewState extends State<TodayOverview>
     );
   }
 
-  /// 右侧今日分段单行：点击即可修改该段人员。
+  /// 右侧今日分段单行：点击即可修改该段人员。不应用聚焦效果。
   Widget _segRow(DutySlot s, ScheduleBundle? bundle) {
-    final hit = widget.focusPerson != null &&
-        s.personName == widget.focusPerson;
     final overridden = bundle?.overrides.containsKey(s.id) ?? false;
-    Widget row = InkWell(
+    final row = InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () => _editPerson(s),
       child: Padding(
@@ -230,10 +225,10 @@ class _TodayOverviewState extends State<TodayOverview>
               children: [
                 Text(
                   '${s.partLabel} · ${displayNameOrNull(s.personName) ?? '未安排'}',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
-                    fontWeight: hit ? FontWeight.w600 : FontWeight.w500,
-                    color: hit ? const Color(0xFF3B6EF6) : const Color(0xFF1D212B),
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF1D212B),
                   ),
                 ),
                 if (overridden) ...[
@@ -253,25 +248,10 @@ class _TodayOverviewState extends State<TodayOverview>
         ),
       ),
     );
-    if (hit) {
-      row = Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF3B6EF6).withValues(alpha: 0.13),
-          border: Border.all(
-            color: const Color(0xFF3B6EF6).withValues(alpha: 0.3),
-          ),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: row,
-      );
-    }
-    if (widget.focusPerson != null && !hit) {
-      row = Opacity(opacity: widget.focusOnly ? 0 : 0.42, child: row);
-    }
     return row;
   }
 
-  /// 「只看」命中时给姓名加淡蓝小胶囊，未命中按只看/高亮模式淡化或隐藏。
+  /// 「现在值班」姓名展示：不做聚焦胶囊与淡化，保持原样式。
   Widget _focusPill({
     required String text,
     required String? person,
@@ -279,29 +259,7 @@ class _TodayOverviewState extends State<TodayOverview>
     required EdgeInsets padding,
     required BorderRadius radius,
   }) {
-    if (widget.focusPerson == null) {
-      return Text(text, style: style);
-    }
-    if (person == widget.focusPerson) {
-      return Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: const Color(0xFF3B6EF6).withValues(alpha: 0.15),
-          border: Border.all(
-            color: const Color(0xFF3B6EF6).withValues(alpha: 0.38),
-          ),
-          borderRadius: radius,
-        ),
-        child: Text(
-          text,
-          style: style.copyWith(color: const Color(0xFF3B6EF6)),
-        ),
-      );
-    }
-    return Opacity(
-      opacity: widget.focusOnly ? 0 : 0.42,
-      child: Text(text, style: style),
-    );
+    return Text(text, style: style);
   }
 }
 

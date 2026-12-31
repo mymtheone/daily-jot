@@ -623,15 +623,16 @@ class _RotatorRowState extends State<_RotatorRow> {
                 ),
                 const SizedBox(width: 10),
                 Container(
-                  width: 58,
+                  // 周期输入框收窄，仅容纳 1-3 位数字
+                  width: 44,
                   height: 30,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: _cycleFocus.hasFocus ? 0.98 : 0.92),
+                    color: Colors.white.withValues(alpha: _cycleFocus.hasFocus ? 0.98 : 0.78),
                     border: Border.all(
                       color: _cycleFocus.hasFocus
                           ? const Color(0xFF3B6EF6)
-                          : const Color(0xFF3B6EF6).withValues(alpha: 0.52),
+                          : Colors.white.withValues(alpha: 0.95),
                     ),
                     borderRadius: BorderRadius.circular(15),
                     boxShadow: const [
@@ -878,12 +879,14 @@ class _NameChipState extends State<_NameChip> {
               top: top,
               child: Container(
                 padding: const EdgeInsets.all(4),
+                // 与整体一致的浅色玻璃风格（原深色黑底与全局不统一）
                 decoration: BoxDecoration(
-                  color: const Color(0xF0262A36),
+                  color: Colors.white.withValues(alpha: 0.94),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: const [
                     BoxShadow(
-                      color: Color(0x3D141A2E),
+                      color: Color(0x24141A2E),
                       blurRadius: 20,
                       offset: Offset(0, 8),
                     ),
@@ -906,7 +909,8 @@ class _NameChipState extends State<_NameChip> {
                                 '删除',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Color(0xFFFF837A),
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFFE25B59),
                                 ),
                               ),
                             ),

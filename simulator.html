@@ -146,8 +146,9 @@
   .cell.holiday .n { color: #dc5b58; }
   .cell.weekend .n { color: var(--lav); }
   .cell.makeup .n { color: var(--mint); }
-  /* 突出当天日期：蓝色圆形日期徽章 + 蓝色描边与柔光 */
-  .cell.today { border: 1.5px solid var(--blue); box-shadow: 0 0 0 3px rgba(59,110,246,.12), 0 5px 14px rgba(59,110,246,.20); }
+  /* 突出当天日期：蓝色圆形日期徽章 + 蓝色描边与柔光 + 整格淡蓝着色
+     （inset 全铺半透明蓝，叠加在节假日/周末/补班原底色之上，不覆盖原色） */
+  .cell.today { border: 1.5px solid var(--blue); box-shadow: inset 0 0 0 999px rgba(59,110,246,.10), 0 0 0 3px rgba(59,110,246,.12), 0 5px 14px rgba(59,110,246,.22); }
   .cell.today .n { width: 20px; height: 20px; border-radius: 10px; background: var(--blue); color: #fff !important; justify-content: center; font-size: 12px; }
   .cell .lunar { font-size: 9.5px; color: #8c93a4; margin: 1px 0 2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cell .lunar.term { color: var(--mint); }
@@ -182,27 +183,29 @@
   .chip .x { margin-left: 4px; color: #9aa1b0; font-weight: 400; font-size: 14px; }
   .chip .x:hover { color: var(--coral); }
   .chip.chip-on { background: rgba(59,110,246,.94); color: #fff; border-color: rgba(255,255,255,.95); font-weight: 600; }
-  .btn.mini.mode-on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; font-weight: 600; }
+  /* 选中态（mode-on）：不加胶囊底/描边/阴影，只保留蓝色文字加粗 */
+  .btn.mini.mode-on { background: transparent; border-color: transparent; box-shadow: none; color: var(--blue); font-weight: 650; }
+  .btn.mini.mode-on:hover { background: transparent; }
   /* 微信风细线箭头：圆角端点、无填充、颜色跟随按钮文字 */
   .chev { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .btn.mini .chev { width: 15px; height: 15px; }
-  /* 设置页内联输入框：统一单框玻璃胶囊，无双层描边 */
+  /* 设置页内联输入框：与姓名胶囊同款玻璃风格（白玻璃底 + 白描边，聚焦转蓝描边） */
   .nameinput, .cycinput, .dateinput, .numinput {
-    border: 1px solid rgba(59,110,246,.52);
-    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(255,255,255,.95);
+    background: rgba(255,255,255,.78);
     border-radius: 15px;
     font-size: 13px;
     font-family: inherit;
     color: var(--ink);
     outline: none;
-    box-shadow: var(--glass-shadow);
+    box-shadow: 0 4px 18px rgba(48,60,110,.06), 0 2px 6px rgba(42,52,100,.06), inset 0 1px 0 rgba(255,255,255,.95);
     backdrop-filter: blur(14px) saturate(165%);
     -webkit-backdrop-filter: blur(14px) saturate(165%);
     transition: border-color .2s, background .2s;
   }
   .nameinput:focus, .cycinput:focus, .dateinput:focus, .numinput:focus {
     border-color: rgba(59,110,246,.9);
-    background: rgba(255,255,255,.98);
+    background: rgba(255,255,255,.95);
   }
   .nameinput { width: 126px; height: 34px; padding: 0 12px; border-radius: 17px; font-weight: 500; }
   .cycinput, .dateinput { height: 30px; padding: 0 8px; }
@@ -248,10 +251,11 @@
   /* 序号编辑态与姓名编辑态同款单框玻璃胶囊（不再叠加 .num 圆形徽章样式） */
   .numinput { padding: 0; width: 34px; height: 30px; text-align: center; border-radius: 15px; font-weight: 600; color: var(--blue); display: inline-block; }
   /* 仿微信长按对话弹出的深色操作菜单 */
-  .longmenu { position: absolute; z-index: 8; background: rgba(38,42,54,.94); border-radius: 12px; padding: 4px; box-shadow: 0 10px 30px rgba(20,26,46,.24); color: #fff; font-size: 13px; min-width: 96px; }
-  .longmenu button { display: block; width: 100%; border: 0; background: transparent; color: #fff; padding: 9px 14px; text-align: center; font-size: 13px; cursor: pointer; border-radius: 8px; font-family: inherit; }
-  .longmenu button.danger { color: #ff837a; }
-  .longmenu button:hover { background: rgba(255,255,255,.12); }
+  /* 删除确认小菜单：与整体一致的浅色玻璃胶囊（原深色黑底风格与全局不统一） */
+  .longmenu { position: absolute; z-index: 8; background: rgba(255,255,255,.94); border: 1px solid rgba(255,255,255,.95); border-radius: 12px; padding: 4px; box-shadow: 0 10px 30px rgba(20,26,46,.16), inset 0 1px 0 rgba(255,255,255,.95); color: var(--ink); font-size: 13px; min-width: 96px; backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%); }
+  .longmenu button { display: block; width: 100%; border: 0; background: transparent; color: var(--ink); padding: 9px 14px; text-align: center; font-size: 13px; cursor: pointer; border-radius: 8px; font-family: inherit; }
+  .longmenu button.danger { color: var(--coral); font-weight: 600; }
+  .longmenu button:hover { background: rgba(59,110,246,.08); }
   /* 首个轮替日中文日历：弹层与「前往 / 更多」同款玻璃二级页面，日期胶囊与 .mp-m 一致 */
   .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .dp-head strong { font-size: 15px; font-weight: 650; color: var(--ink); }
@@ -282,7 +286,7 @@
       2. 看寒冬和盛夏的差别：<strong>2026 年 12 月</strong>晚班 17:30–次日 08:00；<strong>2027 年 5 月</strong>下午 12:00–18:00、晚班 18:00–次日 08:00；周末 / 节假日全天 08:00–次日 08:00。<br>
       3. 周五晚班结束于周六 08:00，正好接上周六全天班 08:00，<strong>不再重叠</strong>。<br>
       4. 点某天格子看当日详情与手动覆盖（覆盖优先于轮替）。<br>
-      5. 左上角显示当天日期与农历，右上角「今天」回到本月、「⋯」收纳「只看 / 前往 / 设置」；<strong>上下滑动切换月份</strong>，「只看」可选一人<strong>高亮显示</strong>或<strong>只看此人</strong>。<br>
+      5. 左上角显示当天日期与农历，右上角「今天」回到本月、「⋯」收纳「只看 / 前往 / 设置」；<strong>上下滑动切换月份</strong>，「只看」可选一人<strong>高亮</strong>或<strong>只看</strong>。<br>
       <h2 style="margin-top:18px">规则</h2>
       工作日：上午 <code>08:00–12:00</code>；下午 10–4 月 <code>12:00–17:30</code>、5–9 月 <code>12:00–18:00</code>；晚上 10–4 月 <code>17:30–次日 08:00</code>、5–9 月 <code>18:00–次日 08:00</code>（跨天，归起始日）。<br>
       周末 / 节假日：<code>全天 08:00–次日 08:00</code>（归起始日），不分时段。<br>
@@ -327,11 +331,24 @@ function loadAnchor() {
 }
 let ANCHOR = loadAnchor();
 let S = load(), view = 'cal', cy, cm, pendingSlot = null, detailDate = null, HD = null, editing = null, costPerson = '', costYear = 0, costMonth = 0;
+// 只看/高亮状态持久化：重启 App 后沿用上次的聚焦人员与显示模式
+const FOCUS_KEY = 'daily_jot_focus_v1';
+function saveFocus() {
+  try { localStorage.setItem(FOCUS_KEY, JSON.stringify({ person: focusPerson, mode: focusMode })); } catch(e) {}
+}
 // 设置页草稿：编辑期间只改 D，不写入正式配置 S；点「保存」才一次性提交并刷新班表
 function cloneConfig(c) { return JSON.parse(JSON.stringify(c)); }
 let D = cloneConfig(S), PENDING_RENAMES = {};
 // 人员聚焦：'' = 不聚焦；'highlight' = 高亮此人，'only' = 只显示此人（隐藏其他人）
 let focusPerson = '', focusMode = 'highlight';
+// 启动时读取持久化的聚焦状态（声明之后再执行，避免 let 暂时性死区）
+(function loadFocus() {
+  try {
+    const f = JSON.parse(localStorage.getItem(FOCUS_KEY) || 'null');
+    if (f && typeof f.person === 'string') focusPerson = f.person;
+    if (f && (f.mode === 'highlight' || f.mode === 'only')) focusMode = f.mode;
+  } catch(e) {}
+})();
 // 手机日历（只读）中的中国农历 / 节气 / 节日：命中时优先于本地历表，未命中由本地兜底
 const PHONE_KEY = 'daily_jot_phone_calendar_v1';
 // 读取手机日历只读农历/节气缓存并注入计算函数。
@@ -960,12 +977,13 @@ function todayHTML() {
   const sub = cur ? PART[cur.part].label+' · '+cur.detail : '当前无班次';
   let h = '<div class="card hero"><div class="hero-cols">'+
     '<div class="hero-left"><div class="label" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--blue)"></span>现在值班</div>'+
-    '<div class="name'+focusCls(name)+'">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div></div>'+
+    // 现在值班不受「高亮/只看」影响：姓名与分段始终正常显示
+    '<div class="name">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div></div>'+
     '<div class="hero-right"><div class="seg-head">今日分段</div>';
   today.forEach(s => {
     const ov = hasOverride(s.id) ? '<span class="seg-ov">已覆盖</span>' : '';
     // 点击整行即可修改该段人员
-    h += '<div class="seg'+focusCls(s.person||'未安排')+'" onclick="openPerson(\''+s.id+'\')">'+
+    h += '<div class="seg" onclick="openPerson(\''+s.id+'\')">'+
       '<div class="seg-t"><span>'+PART[s.part].label+' · '+esc(fn(s.person||'未安排'))+'</span>'+ov+'</div>'+
       '<div class="seg-s">'+esc(s.detail)+'</div></div>';
   });
@@ -1023,8 +1041,9 @@ function calHTML() {
   h += '</div>';   // 日历网格结束（图例已删除）
   // 现在值班（含右侧今日分段）无背景，直接在日历下方随页面一起滚动，且只在当月显示
   if (atThisMonth) h += '<div class="cal-today">'+todayHTML()+'</div>';
-  // 「当月」右下角悬浮按钮：仅在其他月份显示（当月无需返回）；长按仍是隐藏的值班费计算入口
-  if (!atThisMonth) h += '<button class="today-fab" ontouchstart="longPressTodayStart()" ontouchend="longPressTodayEnd()" onmousedown="longPressTodayStart()" onmouseup="longPressTodayEnd()" onmouseleave="longPressTodayEnd()" onclick="onTodayClick()">当月</button>';
+  // 「当月」右下角悬浮按钮：仅在其他月份显示（当月无需返回）；短按回当月。
+  // 值班费隐藏入口已统一收敛到「更多」按钮长按，「当月」不再承载长按入口。
+  if (!atThisMonth) h += '<button class="today-fab" onclick="onTodayClick()">当月</button>';
   return h;
 }
 // ---- 「更多」收纳菜单：只看 / 前往 / 设置 ----
@@ -1048,8 +1067,8 @@ function openFocusSheet() {
   let h = '<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="sheet">';
   h += '<div class="mp-head"><h3>只看</h3></div>';
   h += '<div class="row" style="border-bottom:none;padding:4px 0"><div class="t" style="font-size:12px">显示方式</div><div style="display:flex;gap:6px">'+
-    '<button class="btn mini'+(focusMode==='highlight'?' mode-on':'')+'" onclick="setFocusMode(\'highlight\')">高亮显示</button>'+
-    '<button class="btn mini'+(focusMode==='only'?' mode-on':'')+'" onclick="setFocusMode(\'only\')">只看此人</button></div></div>';
+    '<button class="btn mini'+(focusMode==='highlight'?' mode-on':'')+'" onclick="setFocusMode(\'highlight\')">高亮</button>'+
+    '<button class="btn mini'+(focusMode==='only'?' mode-on':'')+'" onclick="setFocusMode(\'only\')">只看</button></div></div>';
   h += '<div class="rule" style="margin:10px 0 6px">选择人员</div><div>'+
     (names.length ? names.map((n,i) => '<span class="chip'+(n===focusPerson?' chip-on':'')+'" onclick="setFocusPerson('+i+')">'+esc(fn(n))+'</span>').join('') : '<span class="rule">请先在「设置」里添加人员</span>')+
     '</div>';
@@ -1061,11 +1080,13 @@ function openFocusSheet() {
 // 选择只看目标人员并立即刷新界面。
 function setFocusPerson(i) {
   focusPerson = pickNames()[i] || '';
+  saveFocus();
   closeModal(); render();
 }
 // 已选中某人时，切换显示方式直接生效并关闭弹层，不用再点一次人名
 function setFocusMode(m) {
   focusMode = m;
+  saveFocus();
   if (focusPerson) {
     closeModal(); render();
   } else {
@@ -1073,7 +1094,7 @@ function setFocusMode(m) {
   }
 }
 // 清除只看筛选并关闭弹层。
-function clearFocus() { focusPerson = ''; closeModal(); render(); }
+function clearFocus() { focusPerson = ''; saveFocus(); closeModal(); render(); }
 
 // ---- 姓名框：点姓名内联改名；长按弹出微信风「删除」菜单（无 ×） ----
 let chipLongTimer = null, chipLongFired = false;
@@ -1160,7 +1181,7 @@ function rotatorRows() {
     // 首个轮替日（中文日历弹层）
     h += '<button class="datebtn'+(config.rotateStart?'':' empty')+'" onclick="openChineseDatePicker('+i+')">'+(config.rotateStart ? fmtCN(config.rotateStart) : '选择首个轮替日')+'</button>';
     // 周期
-    h += '<input class="cycinput" type="number" min="1" value="'+config.rotateCycle+'" onchange="setRotatorCycle('+i+',this.value)" style="width:54px;text-align:center"> 天';
+    h += '<input class="cycinput" type="number" min="1" value="'+config.rotateCycle+'" onchange="setRotatorCycle('+i+',this.value)" style="width:40px;text-align:center"> 天';
     h += '</div></div>';
     if (!config.rotateStart) h += '<div class="rule" style="padding-left:40px;color:#c07a20;">⚠️ 未设置首个轮替日，该人员暂不生效</div>';
     return h;
@@ -1442,7 +1463,6 @@ function mpPick(m) {
   const y = mpState.year; mpState = null; closeModal();
   const up = (y*12+m) >= (cy*12+cm);
   cy = y; cm = m; ALL_SLOTS = null; animClass=up?'anim-up':'anim-down'; render();
-  toast('已前往 '+y+' 年 '+(m+1)+' 月');
 }
 // 强制刷新节假日数据后重绘界面。
 async function refreshHolidayUI() {
@@ -1637,8 +1657,7 @@ function showCostSheet() {
   ensureAllSlots();
   const names = pickNames();
   let h = '<div class="overlay" onclick="if(event.target===this){costPerson=\'\';closeModal()}"><div class="sheet">';
-  h += '<div class="mp-head"><h3>值班费计算</h3></div>';
-  h += '<div class="rule" style="margin:-4px 0 10px">选择人员和月份后显示该人在当月的所有班次和总费用。</div>';
+  h += '<div class="mp-head"><h3>值班费</h3></div>';
   h += '<div class="rule" style="margin:0 0 6px">年份</div><div class="mp-year-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px">';
   for (let y = TODAY.getFullYear()-2; y <= TODAY.getFullYear()+2; y++) {
     h += '<button class="mp-y'+(y===costYear?' on':'')+'" onclick="setCostYear('+y+')">'+y+'</button>';

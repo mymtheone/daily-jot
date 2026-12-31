@@ -8,6 +8,7 @@ import '../pages/calendar_page.dart';
 import '../pages/settings_page.dart';
 import '../services/phone_calendar_service.dart';
 import '../services/schedule_service.dart';
+import '../store/local_store.dart';
 import '../widgets/focus_person_sheet.dart';
 
 /// 主壳：只保留「班表」单页，无底栏、无左右切页与左右滑动动画。
@@ -24,11 +25,25 @@ class _MainShellState extends State<MainShell> {
   String? _focusPerson;
   bool _focusOnly = false;
   final ScheduleService _service = ScheduleService();
+  final LocalStore _store = LocalStore();
 
   @override
   void initState() {
     super.initState();
+    // 启动时恢复上次退出前的高亮/只看聚焦状态
+    _restoreFocus();
     _autoSyncPhoneCalendar();
+  }
+
+  /// 从本地存储恢复聚焦人员与显示模式。
+  Future<void> _restoreFocus() async {
+    final person = await _store.loadFocusPerson();
+    final only = await _store.loadFocusOnly();
+    if (!mounted) return;
+    setState(() {
+      _focusPerson = person;
+      _focusOnly = only;
+    });
   }
 
   /// 自动从手机日历（只读）获取农历 / 节气 / 节日，完成后刷新班表数据。
@@ -45,7 +60,7 @@ class _MainShellState extends State<MainShell> {
     setState(() => _reloadToken++);
   }
 
-  /// 班表页「只看人员」弹层，选中状态直接作用于班表与下方今日模块。
+  /// 班表页「只看人员」弹层，选中状态直接作用于班表，并持久化（重启后保留）。
   Future<void> _openFocusSheet(List<String> people) async {
     final choice = await showFocusPersonSheet(
       context,
@@ -58,6 +73,9 @@ class _MainShellState extends State<MainShell> {
       _focusPerson = choice.person;
       _focusOnly = choice.only;
     });
+    // 聚焦状态落盘：重启 App 后沿用
+    await _store.saveFocusPerson(choice.person);
+    await _store.saveFocusOnly(choice.only);
   }
 
   /// 从班表页右上角「设置」弹出设置面板（与其他二级页面一致的玻璃弹层）。

@@ -20,6 +20,8 @@ class LocalStore {
   static const _anchorKey = 'duty_schedule_anchor_v1'; // 排班锚点日：只在点「保存」时更新为当天
   static const _holidayCacheKey = 'duty_holiday_cache_v1'; // 年 -> {off, makeUp}
   static const _phoneLunarKey = 'duty_phone_calendar_lunar_v1'; // 手机日历农历/节气/节日缓存
+  static const _focusPersonKey = 'duty_focus_person_v1'; // 只看/高亮聚焦人员（空 = 不聚焦）
+  static const _focusOnlyKey = 'duty_focus_only_v1'; // 聚焦显示模式：true = 只看此人，false = 高亮此人
 
   /// 读取字符串映射表。
   Future<Map<String, String>> _readMap(String key) async {
@@ -403,5 +405,36 @@ class LocalStore {
   ) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(_phoneLunarKey, jsonEncode(data));
+  }
+
+  // ---- 只看/高亮聚焦状态：重启 App 后沿用上次的聚焦人员与显示模式 ----
+  /// 读取聚焦人员姓名；未设置或为空返回 null（不聚焦）。
+  Future<String?> loadFocusPerson() async {
+    final p = await SharedPreferences.getInstance();
+    final v = p.getString(_focusPersonKey);
+    return (v == null || v.isEmpty) ? null : v;
+  }
+
+  /// 保存聚焦人员姓名（传 null 或空串即清除聚焦）。
+  Future<void> saveFocusPerson(String? name) async {
+    final p = await SharedPreferences.getInstance();
+    final v = name?.trim() ?? '';
+    if (v.isEmpty) {
+      await p.remove(_focusPersonKey);
+    } else {
+      await p.setString(_focusPersonKey, v);
+    }
+  }
+
+  /// 读取聚焦显示模式：true = 只看此人，false = 高亮此人。
+  Future<bool> loadFocusOnly() async {
+    final p = await SharedPreferences.getInstance();
+    return p.getBool(_focusOnlyKey) ?? false;
+  }
+
+  /// 保存聚焦显示模式。
+  Future<void> saveFocusOnly(bool only) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(_focusOnlyKey, only);
   }
 }
