@@ -16,10 +16,16 @@ void main() {
     // 布局异常时立即打印真实异常并让测试快速失败，这正是我们想要的。
     SharedPreferences.setMockInitialValues({});
 
-    // 按常见手机尺寸渲染主壳，等待异步排班数据加载完成
+    // 按常见手机尺寸渲染主壳
     await tester.binding.setSurfaceSize(const Size(393, 852));
     await tester.pumpWidget(const MaterialApp(home: MainShell()));
-    await tester.pump(const Duration(seconds: 2));
+    // 放行真实异步：测试假时钟不推进真实 Future（本地存储/HTTP 快速失败），
+    // TodayOverview 的排班加载必须靠 runAsync 真实等待才能完成
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 2)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     // 顶部日期、「现在值班」卡片与星期行都应可见；
     // 若渲染中抛出布局异常，上面的 pump 会直接失败并打印真实异常。
