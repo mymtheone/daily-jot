@@ -10,6 +10,7 @@ class RotatorConfig {
 
   bool get enabled => rotateStart.isNotEmpty;
 
+  /// 序列化为本地存储可用的 JSON 对象。
   Map<String, dynamic> toJson() => {
     'rotateStart': rotateStart,
     'rotateCycle': rotateCycle,

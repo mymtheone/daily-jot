@@ -1,3 +1,5 @@
+// 自动排班核心：按锚点日期与日类型把上中晚/全天班次分配给固定人员或轮替人员。
+
 import '../models/duty_slot.dart';
 import '../models/rotator_config.dart';
 
@@ -20,6 +22,7 @@ import '../models/rotator_config.dart';
 ///   轮替不改变正式人员的轮换顺序；
 /// 优先级：手动覆盖 > 轮替人员 > 正式人员自动轮换；轮替名单为空时该功能关闭。
 class AutoScheduler {
+  /// 为给定班次列表分配值班人并返回带姓名的班次。
   static List<DutySlot> assign(
     List<DutySlot> slots, {
     required List<String> people,

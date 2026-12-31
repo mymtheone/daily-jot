@@ -1,3 +1,5 @@
+// 「前往」年月选择弹层：直接列出 2026 年及以后年份与月份，同款胶囊网格。
+
 import 'package:flutter/material.dart';
 
 import 'glass_button.dart';
@@ -35,6 +37,7 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
   late int _month;
 
   @override
+  /// 初始化所选年份（不小于 2026）与月份。
   void initState() {
     super.initState();
     _year = widget.initialYear < _minYear ? _minYear : widget.initialYear;
@@ -48,6 +51,7 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
   }
 
   @override
+  /// 构建与月份同款的年份/月份胶囊网格，无箭头切换。
   Widget build(BuildContext context) {
     const blue = Color(0xFF3B6EF6);
     final years = _years;

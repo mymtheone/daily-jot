@@ -1,3 +1,5 @@
+<!-- 福报排班模拟器：微信清爽风单页班表，与 Flutter App 双端同步交互与排班逻辑；注释用于说明模块职责 -->
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -284,10 +286,12 @@
 <script>
 // 模拟器设备分辨率：3168×1440（竖屏 1440×3168 物理像素，3x → 480×1056 逻辑 dp）
 const DEV_W = 480, DEV_H = 1056;
+// 计算 3168×1440 设计稿到当前屏幕的缩放比。
 function getDevScale() {
   const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dev-scale'));
   return v > 0 ? v : 1;
 }
+// 按设备宽高缩放并居中模拟器画布。
 function fitDevice() {
   const availH = Math.max(320, window.innerHeight - 48);
   const availW = Math.max(280, document.documentElement.clientWidth - 36);
@@ -301,6 +305,7 @@ const KEY = 'daily_jot_sim_v4';
 const TODAY = new Date(); TODAY.setHours(0,0,0,0);
 // 排班锚点日：首次使用锁定为当天并持久化；之后跨天不点「保存」就沿用旧锚点，不重排
 const ANCHOR_KEY = 'daily_jot_schedule_anchor_v1';
+// 读取持久化的排班锚点；跨天未点保存时沿用旧锚点不重排。
 function loadAnchor() {
   try {
     const v = localStorage.getItem(ANCHOR_KEY);
@@ -319,6 +324,7 @@ let D = cloneConfig(S), PENDING_RENAMES = {};
 let focusPerson = '', focusMode = 'highlight';
 // 手机日历（只读）中的中国农历 / 节气 / 节日：命中时优先于本地历表，未命中由本地兜底
 const PHONE_KEY = 'daily_jot_phone_calendar_v1';
+// 读取手机日历只读农历/节气缓存并注入计算函数。
 function loadPhoneCal() {
   try { return JSON.parse(localStorage.getItem(PHONE_KEY) || '{"authorized":false,"count":0,"days":{}}'); }
   catch(e) { return { authorized:false, count:0, days:{} }; }
@@ -326,6 +332,7 @@ function loadPhoneCal() {
 let phoneCal = loadPhoneCal();
 // 全局排班数据：从当月 1 号排到当前查看月份的月底（只看当月及之后，不排上月）
 let ALL_SLOTS = null;   // 包含多天多个月份的所有班次
+// 按排班锚点与当前配置展开班次并应用手动覆盖（带缓存）。
 function ensureAllSlots() {
   if (ALL_SLOTS) return;
   // 从锚点所在月 1 号起排，确保锚点日及之后的排班跨天保持不变
@@ -372,6 +379,7 @@ const STATUTORY_HOLIDAYS = {
   2030: ['2030-01-01','2030-02-02','2030-02-03','2030-02-04','2030-02-05','2030-04-05','2030-05-01','2030-05-02','2030-06-05','2030-09-12','2030-10-01','2030-10-02','2030-10-03']
 };
 const STATUTORY_SET = new Set(Object.values(STATUTORY_HOLIDAYS).flat());
+// 判断某日是否为法定节假日。
 function isStatutory(dayKey) { return STATUTORY_SET.has(dayKey); }
 
 // ---- 值班费计算（隐藏入口，仅长按「只看」后触发） ----
@@ -384,6 +392,7 @@ const DUTY_PAY = {
   holiday_restDay: 400,
   statutory_allDay: 600
 };
+// 按班次与日类型统计指定人员的值班费明细与总额。
 function calcDutyPay(slots, personName) {
   const byPerson = {};
   slots.forEach(s => {
@@ -493,21 +502,28 @@ const LUNAR_ZODIAC = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡
 const LUNAR_FESTIVALS = {'1-1':'春节','1-15':'元宵节','2-2':'龙抬头','5-5':'端午节','7-7':'七夕','7-15':'中元节','8-15':'中秋节','9-9':'重阳节','12-8':'腊八节','12-23':'小年'};
 // 公历节日：只标注在节日当天，不蔓延到整个假期
 const SOLAR_FESTIVALS = {'1-1':'元旦节','2-14':'情人节','3-8':'妇女节','3-12':'植树节','4-1':'愚人节','5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节','8-1':'建军节','9-10':'教师节','9-30':'烈士纪念日','10-1':'国庆节','12-24':'平安夜','12-25':'圣诞节'};
+// 读取指定年份的农历位编码。
 function lunarYearInfo(y) { return parseInt(LUNAR_HEX[y - 1900], 16); }
+// 返回该年闰月月份，0 表示无闰月。
 function lunarLeapMonth(y) { return lunarYearInfo(y) & 0xf; }
+// 返回该年闰月天数（29 或 30）。
 function lunarLeapDays(y) { return lunarLeapMonth(y) ? ((lunarYearInfo(y) & 0x10000) ? 30 : 29) : 0; }
+// 返回指定农历月的天数（29 或 30）。
 function lunarMonthDays(y, m) { return (lunarYearInfo(y) & (0x10000 >> m)) ? 30 : 29; }
+// 返回该农历年的总天数。
 function lunarYearDays(y) {
   let sum = 348;
   for (let i = 0x8000; i > 0x8; i >>= 1) if (lunarYearInfo(y) & i) sum++;
   return sum + lunarLeapDays(y);
 }
+// 把初一至三十转换为中文日名。
 function lunarDayName(d) {
   if (d === 10) return '初十';
   if (d === 20) return '二十';
   if (d === 30) return '三十';
   return LUNAR_DAY_PREFIX[Math.floor(d / 10)] + LUNAR_DAY_DIGIT[d % 10];
 }
+// 按公历日期查询二十四节气名称。
 function lunarSolarTerm(y, m, d) {
   if (y < 1900 || y > 2100) return '';
   const s = SOLAR_TERM_DAYS[y - 1900];
@@ -517,6 +533,7 @@ function lunarSolarTerm(y, m, d) {
   }
   return '';
 }
+// 把公历日期换算为农历年月日信息。
 function lunarDayOf(y, m, d) {
   if (y < 1900 || y > 2100) return null;
   if (y === 1900 && m === 1 && d < 31) return null;
@@ -570,6 +587,7 @@ function lunarShortLabel(info) {
   }
   return m ? m[2] : lunarDayName(info.lunarDay);
 }
+// 生成日历格显示标签：优先节日/节气，其次农历。
 function lunarCellLabel(key, holidayName) {
   const p = key.split('-').map(Number), info = lunarDayOf(p[0], p[1], p[2]);
   if (!info) return { text: '', kind: 'normal' };
@@ -594,6 +612,7 @@ function lunarHolidayLabel(key, holidayName) {
   if (!main) return '';
   return raw === '元旦' ? '元旦节' : raw;
 }
+// 计算干支与生肖用于年份展示。
 function lunarYearGanZhiZodiac(y, m) {
   const info = lunarDayOf(y, m, 15) || lunarDayOf(y, m, 1);
   return info ? info.ganZhiYear + info.zodiac + '年' : '';
@@ -601,6 +620,7 @@ function lunarYearGanZhiZodiac(y, m) {
 
 // 首位轮替人员的默认轮替周期 = 值班人员数量 + 1；后一位在前一位基础上 + 1 天
 function defaultRotateCycle(peopleList) { return Math.max(1, (peopleList || (typeof S !== 'undefined' && S ? S.people : ['孙','陈','张','李'])).length + 1); }
+// 计算指定索引轮替人员的默认周期。
 function defaultRotateCycleAt(i, configs, peopleList) {
   const base = defaultRotateCycle(peopleList);
   const list = configs || (typeof S !== 'undefined' && S ? S.rotatingConfig : []) || [];
@@ -609,6 +629,7 @@ function defaultRotateCycleAt(i, configs, peopleList) {
     ? list[i - 1].rotateCycle : base + i - 1;
   return prev + 1;
 }
+// 从 localStorage 读取正式配置 S 并重置草稿与缓存。
 function load() {
   const base = {
     people:['孙','陈','张','李'], rotating:[], rotatingConfig:[], cycle:7, rotateStart:'', overrides:{}, synced:{}
@@ -631,7 +652,9 @@ function load() {
     return merged;
   } catch(e) { return base; }
 }
+// 保存正式配置并清空排班与节假日缓存（不保留旧覆盖残留）。
 function save() { HD = null; ALL_SLOTS = null; localStorage.setItem(KEY, JSON.stringify(S)); }
+// 载入演示配置，方便预览界面效果。
 function loadDemo() {
   S.people = ['孙浩','陈明','张伟','李静'];
   S.rotating = ['牛世杰'];
@@ -647,7 +670,9 @@ function loadDemo() {
 // ---- 节假日：从网上获取国务院放假安排，本地缓存 + 内置 2026/2027 兜底 ----
 let HOLIDAY_CACHE = (() => { try { return JSON.parse(localStorage.getItem(HCACHE_KEY) || '{}'); } catch(e) { return {}; } })();
 let holidayOnline = false, holidaySyncing = false;
+// 把网络节假日缓存写入 localStorage。
 function saveHolidayCache() { localStorage.setItem(HCACHE_KEY, JSON.stringify(HOLIDAY_CACHE)); }
+// 把节假日缓存转换为休息日/调休/法定假日查询集合。
 function calendarHolidays() {
   if (HD) return HD;
   const off = {}, makeUp = new Set();
@@ -665,6 +690,7 @@ function calendarHolidays() {
   HD = {off, makeUp, online: Object.keys(HOLIDAY_CACHE).length > 0};
   return HD;
 }
+// 从网络拉取指定年份的放假调休数据并更新缓存。
 async function refreshHolidays(force, years) {
   const n = new Date().getFullYear();
   const ys = years || [...new Set([n, n + 1, cy, cy + 1])];
@@ -691,6 +717,7 @@ async function refreshHolidays(force, years) {
   render();
   return ok;
 }
+// 判定日期类型：工作日/周末/假日/调休上班。
 function typeOf(d) {
   const k = dk(d), H = calendarHolidays();
   if (H.makeUp.has(k)) return 'makeup';
@@ -702,10 +729,12 @@ const typeName = t => ({workday:'工作日',weekend:'周末',holiday:'节假日'
 // 段名（界面主文案）；具体时间随季节变化，存在班次对象的 detail 字段里
 const PART = {morning:{label:'上午'}, afternoon:{label:'下午'}, night:{label:'晚上'}, allDay:{label:'全天'}};
 const isSummer = d => { const m = d.getMonth() + 1; return m >= 5 && m <= 9; }; // 5/1–9/30 夏令时段
+// 构造一个值班时段对象。
 function mk(date, start, end, type, part, overnight, detail) {
   const id = dk(date)+'|'+hm(start)+'|'+hm(end);
   return {id, date:dk(date), start, end, type, part, overnight, detail, person:''};
 }
+// 生成指定日期的全部班次（含跨夜班次归属）。
 function slotsOf(d) {
   const b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const t = typeOf(b);
@@ -723,6 +752,7 @@ function slotsOf(d) {
     mk(b, summer ? at(18,0) : at(17,30), next(8,0), t, 'night', true, summer ? '18:00–次日 08:00' : '17:30–次日 08:00')
   ];
 }
+// 把 YYYY-MM-DD 解析为本地 Date（避免时区偏移）。
 function parseDay(s) {
   const p = String(s || '').split('-').map(Number);
   if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
@@ -732,6 +762,7 @@ function parseDay(s) {
 // 轮替人员按各自的「首个轮替日」和「周期」顶班，周期向前/向后连续
 // 排班范围：当月 1 号到指定最大月份最后一天；今天之前用负 unit 倒推，保证今天的人员不变
 const mod = (a, n) => ((a % n) + n) % n;
+// 按季节、日类型、轮替配置与手动覆盖为班次分配值班人。
 function assign(slots) {
   const uniqueDays = [];
   const dayMap = {};
@@ -788,6 +819,7 @@ function assign(slots) {
   
   return slots;
 }
+// 生成指定月份（到截止月）的所有班次。
 function monthSlots(y,m,maxMonth) {
   // maxMonth 格式如 '2027-02'，表示排到 2027年2月底
   const out = [];
@@ -804,6 +836,7 @@ function monthSlots(y,m,maxMonth) {
   }
   return assign(out, maxMonth);
 }
+// 把指定月份班次按日期键分组。
 function monthMap(y,m) {
   ensureAllSlots();   // 确保有排班数据
   const prefix = y+'-'+pad(m+1)+'-', map = {};
@@ -818,6 +851,7 @@ function pickNames() {
   (S.rotating || []).forEach(r => { if (!out.includes(r)) out.push(r); });
   return out;
 }
+// HTML 转义，避免姓名中的特殊字符破坏模板。
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // 两字中文姓名中间插入全角空格：首字与三字姓名首字对齐，末字与三字姓名第三字对齐
 // 例：'孙浩' → '孙　浩'，与 '欧阳娜' 同宽；仅用于展示，不改动存储值
@@ -827,13 +861,16 @@ function fn(s) {
 }
 // 微信风细线 chevron 箭头：圆角端点、无填充，颜色跟随按钮文字色
 const CHEV_PATH = { up:'M6 14 12 8.5 18 14', down:'M6 10 12 15.5 18 10', left:'M14.5 5.5 8.5 12 14.5 18.5', right:'M9.5 5.5 15.5 12 9.5 18.5' };
+// 生成方向箭头 SVG（保留给其他弹层复用）。
 function chev(dir) { return '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="'+CHEV_PATH[dir]+'"/></svg>'; }
+// 显示轻量提示条。
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.style.display = 'block';
   clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 4200);
 }
 let animClass = '', settingsOpen = false, subModal = false;
+// 重绘主班表页面：日期农历、按钮栏、现在值班与日历。
 function render() {
   const el = document.getElementById('screen');
   el.className = 'cal-screen';
@@ -845,12 +882,14 @@ function render() {
   // 设置以二级弹层形式打开：草稿编辑后同步重绘弹层，不改动正式配置
   if (settingsOpen && !subModal) renderSettingsSheet(false);
 }
+// 从更多菜单打开设置二级弹层（初始化草稿）。
 function openSettingsSheet() {
   closeModal();
   settingsOpen = true; subModal = false;
   D = cloneConfig(S); PENDING_RENAMES = {}; editing = null; editingNum = null;
   renderSettingsSheet(true);
 }
+// 按草稿渲染设置弹层内容。
 function renderSettingsSheet(animate) {
   const m = document.getElementById('modal');
   const old = m.querySelector ? m.querySelector('.sheet') : null;
@@ -862,15 +901,18 @@ function renderSettingsSheet(animate) {
   const cur = m.querySelector ? m.querySelector('.sheet') : null;
   if (cur) cur.scrollTop = top;
 }
+// 关闭设置弹层，未保存的草稿不生效。
 function closeSettingsSheet() {
   settingsOpen = false; subModal = false;
   D = cloneConfig(S); PENDING_RENAMES = {}; editing = null; editingNum = null;
   closeModal();
 }
+// 关闭当前二级弹层或子选择器。
 function closeSubModal() {
   subModal = false; closeModal();
   if (settingsOpen) render();
 }
+// 返回「只看」高亮/只显示模式下的格子样式类。
 function focusCls(person) {
   if (!focusPerson) return '';
   return person === focusPerson ? ' focus-hit' : (focusMode === 'only' ? ' focus-hide' : ' focus-mute');
@@ -912,6 +954,7 @@ function todayHTML() {
   return h;
 }
 const PART_SHORT = {morning:'上', afternoon:'下', night:'晚', allDay:'全'};
+// 渲染当前月份的星期行与 7 列日历网格。
 function calHTML() {
   const map = monthMap(cy,cm), H = calendarHolidays();
   const first = new Date(cy,cm,1), leading = (first.getDay()+6)%7, days = new Date(cy,cm+1,0).getDate();
@@ -986,6 +1029,7 @@ function openFocusSheet() {
     '<button class="btn out" style="margin:0" onclick="closeModal()">关闭</button></div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
+// 选择只看目标人员并立即刷新界面。
 function setFocusPerson(i) {
   focusPerson = pickNames()[i] || '';
   closeModal(); render();
@@ -999,10 +1043,12 @@ function setFocusMode(m) {
     render(); openFocusSheet();
   }
 }
+// 清除只看筛选并关闭弹层。
 function clearFocus() { focusPerson = ''; closeModal(); render(); }
 
 // ---- 姓名框：点姓名内联改名；长按弹出微信风「删除」菜单（无 ×） ----
 let chipLongTimer = null, chipLongFired = false;
+// 长按胶囊开始计时，触发删除菜单。
 function chipPressStart(e, kind, i) {
   if (chipLongTimer) clearTimeout(chipLongTimer);
   chipLongFired = false;
@@ -1013,7 +1059,9 @@ function chipPressStart(e, kind, i) {
     showDeleteMenu(kind, i, r);
   }, 500);
 }
+// 取消长按计时器。
 function chipPressEnd() { if (chipLongTimer) { clearTimeout(chipLongTimer); chipLongTimer = null; } }
+// 在胶囊附近显示删除确认菜单。
 function showDeleteMenu(kind, i, rect) {
   subModal = true;
   const phone = document.getElementById('phone');
@@ -1028,6 +1076,7 @@ function showDeleteMenu(kind, i, rect) {
     '<button class="danger" onclick="event.stopPropagation();delName(\''+kind+'\','+i+')">删除</button>' +
     '<button onclick="event.stopPropagation();closeSubModal()">取消</button></div></div>';
 }
+// 生成可编辑/可长按删除的姓名胶囊 HTML。
 function nameChip(kind, i, n) {
   if (editing && editing.kind === kind && editing.i === i) {
     return '<input id="nameInput" class="nameinput" placeholder="输入姓名" value="' + esc(n) + '" onkeydown="if(event.key===\'Enter\')commitEdit(this.value)" onblur="commitEdit(this.value)">';
@@ -1039,6 +1088,7 @@ function nameChip(kind, i, n) {
 }
 // 点击序号就地把徽章变成输入框，直接输入数字（不弹框）
 let editingNum = null;
+// 生成人员序号徽章 HTML。
 function numBadge(kind, i, n) {
   if (editingNum && editingNum.kind === kind && editingNum.i === i) {
     return '<input id="numInput" class="numinput" type="number" min="1" value="' + (i+1) + '"' +
@@ -1046,12 +1096,14 @@ function numBadge(kind, i, n) {
   }
   return '<button class="num" title="点击输入编号" onclick="startNumEdit(\'' + kind + '\',' + i + ')">' + (i+1) + '</button>';
 }
+// 进入序号编辑态。
 function startNumEdit(kind, i) {
   editingNum = { kind, i };
   render();
   const el = document.getElementById('numInput');
   if (el) { el.focus(); if (el.select) el.select(); }
 }
+// 提交序号修改到草稿并校验范围。
 function commitNumEdit(v) {
   if (!editingNum) return;
   const { kind, i } = editingNum;
@@ -1060,6 +1112,7 @@ function commitNumEdit(v) {
   if (Number.isFinite(n)) setNumber(kind, i, n);
   else render();
 }
+// 渲染固定人员或轮替人员编辑行。
 function nameRows(kind) {
   const list = kind === 'r' ? D.rotating : D.people;
   return list.map((n, i) =>
@@ -1101,11 +1154,13 @@ function setNumber(kind, i, v) {
   render();
   toast('已把「'+fn(moved)+'」设为第 '+n+' 号');
 }
+// 进入姓名内联重命名态。
 function startEdit(kind, i) {
   editing = {kind, i, isNew: false}; render();
   const el = document.getElementById('nameInput');
   if (el && el.focus) { el.focus(); if (el.select) el.select(); }
 }
+// 提交重命名到草稿并记录改名映射。
 function commitEdit(v) {
   if (!editing) return;
   const { kind, i, isNew } = editing; editing = null;
@@ -1130,6 +1185,7 @@ function commitEdit(v) {
   render();
   toast('已将「' + fn(old) + '」改为「' + fn(nv) + '」');
 }
+// 从草稿删除指定人员。
 function delName(kind, i) {
   const list = kind === 'r' ? D.rotating : D.people;
   const old = list[i];
@@ -1142,6 +1198,7 @@ function delName(kind, i) {
   subModal = false; closeModal(); render();
   toast((kind === 'r' ? '已删除轮替人员「' : '已删除「') + fn(old) + '」');
 }
+// 在草稿中上下移动指定人员。
 function moveName(kind, i, delta) {
   const list = kind === 'r' ? D.rotating : D.people;
   const j = i + delta; if (j < 0 || j >= list.length) return;
@@ -1160,6 +1217,7 @@ function addPerson() {
   const el = document.getElementById('nameInput');
   if (el && el.focus) el.focus();
 }
+// 新增轮替人员草稿及其默认轮替配置。
 function addRotating() {
   if (D.rotating.includes('')) return;
   D.rotating.push('');
@@ -1170,6 +1228,7 @@ function addRotating() {
   const el = document.getElementById('nameInput');
   if (el && el.focus) el.focus();
 }
+// 设置全局轮替周期天数（至少 1 天）。
 function setCycle(v) {
   const d = parseInt(v, 10);
   const c = (!d || d < 1) ? 7 : d;
@@ -1177,6 +1236,7 @@ function setCycle(v) {
   D.cycle = c; render();
   toast('轮替周期已设为每 ' + c + ' 天');
 }
+// 设置轮替起始日期输入框状态。
 function setRotateStart(v) {
   const s = String(v == null ? '' : v).trim();
   if (s) {
@@ -1202,6 +1262,7 @@ function openChineseDatePicker(i) {
   dpState = { idx: i, year: cur.getFullYear(), month: cur.getMonth(), day: cfg.rotateStart || '' };
   renderChineseDatePicker();
 }
+// 渲染中文年月网格日历（首个轮替日专用，无年月切换）。
 function renderChineseDatePicker() {
   if (!dpState) return;
   const {year, month, day, idx} = dpState;
@@ -1220,15 +1281,18 @@ function renderChineseDatePicker() {
   h += '</div><div class="acts"><button class="btn out" style="margin:0" onclick="dpClear()">清空</button><button class="btn out" style="margin:0" onclick="dpState=null;closeSubModal()">取消</button></div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
+// 中文日期面板按月翻页。
 function dpShift(delta) {
   const d = new Date(dpState.year, dpState.month + delta, 1);
   dpState.year = d.getFullYear(); dpState.month = d.getMonth();
   renderChineseDatePicker();
 }
+// 选中日期并回填首个轮替日（草稿）。
 function dpPick(key) {
   const i = dpState.idx; dpState = null; subModal = false; closeModal();
   setRotatorStart(i, key);
 }
+// 清空首个轮替日设置（恢复默认）。
 function dpClear() {
   const i = dpState.idx; dpState = null; subModal = false; closeModal();
   setRotatorStart(i, '');
@@ -1250,6 +1314,7 @@ function setRotatorCycle(i, v) {
   D.rotatingConfig[i].rotateCycle = c;
   toast(''+esc(fn(D.rotating[i]))+' 的轮替周期已设为每 '+c+' 天');
 }
+// 将渲染结果写入主容器并绑定交互事件。
 function setHTML() {
   let h = '<div class="sec">值班人员 <button class="btn mini" style="float:right" onclick="addPerson()">添加</button></div>';
   h += D.people.length ? nameRows('p') : '<div class="rule">名单为空，点「添加」输入姓名后即可自动排表</div>';
@@ -1262,6 +1327,7 @@ function setHTML() {
   return h;
 }
 let swipeX = 0, swipeY = 0, swipeGuard = false;
+// 记录日历手势起点（支持上下切月）。
 function calSwipeStart(e) {
   const t = e.touches ? e.touches[0] : e;
   if (!t) return;
@@ -1285,6 +1351,7 @@ function calSwipeMove(e) {
   grid.style.transform = 'translateY(' + off + 'px)';
   grid.style.opacity = String(Math.max(.6, 1 - Math.abs(off) / 240));
 }
+// 根据滑动距离决定切月或回弹。
 function calSwipeEnd(e) {
   const grid = document.querySelector('#screen .grid');
   if (grid) {
@@ -1299,6 +1366,7 @@ function calSwipeEnd(e) {
   // 上下滑动切换月份：上滑看下月、下滑看上月
   if (Math.abs(dy) > 55 && Math.abs(dy) > Math.abs(dx) * 1.4) shift(dy < 0 ? 1 : -1);
 }
+// 上下切换显示月份。
 function shift(n) {
   const d = new Date(cy,cm+n,1); cy=d.getFullYear(); cm=d.getMonth();
   ALL_SLOTS = null; swipeGuard = true;
@@ -1306,15 +1374,19 @@ function shift(n) {
   render();
   setTimeout(() => { swipeGuard = false; }, 280);
 }
+// 回到今天所在月份。
 function goToday() { const n=new Date(); const up = (n.getFullYear()*12+n.getMonth()) >= (cy*12+cm); cy=n.getFullYear(); cm=n.getMonth(); ALL_SLOTS = null; animClass=up?'anim-up':'anim-down'; render(); }
 // 前往指定年月：直接显示 2026 年及以后的年份列表，选年份后点月份立即跳转
 let mpState = null;
+// 列出 2026 年及以后的可选年份。
 function mpYears() {
   const lo = 2026, hi = Math.max(TODAY.getFullYear() + 10, cy), out = [];
   for (let y = lo; y <= hi; y++) out.push(y);
   return out;
 }
+// 打开「前往」年月面板（无箭头与年份弹出按钮）。
 function openMonthPicker() { mpState = { year: Math.max(2026, cy), month: cm }; renderMonthPicker(); }
+// 渲染年份与月份同款 4 列胶囊网格。
 function renderMonthPicker() {
   const { year, month } = mpState, years = mpYears();
   let h = '<div class="overlay mp-overlay" onclick="if(event.target===this){mpState=null;closeModal()}"><div class="sheet mp-sheet">';
@@ -1328,13 +1400,16 @@ function renderMonthPicker() {
     '</div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
+// 更新「前往」面板的选中年份。
 function mpSetYear(y) { mpState.year = y; renderMonthPicker(); }
+// 选中月份后跳转到该年月。
 function mpPick(m) {
   const y = mpState.year; mpState = null; closeModal();
   const up = (y*12+m) >= (cy*12+cm);
   cy = y; cm = m; ALL_SLOTS = null; animClass=up?'anim-up':'anim-down'; render();
   toast('已前往 '+y+' 年 '+(m+1)+' 月');
 }
+// 强制刷新节假日数据后重绘界面。
 async function refreshHolidayUI() {
   toast('正在从网上获取节假日安排…');
   const ok = await refreshHolidays(true);
@@ -1391,6 +1466,7 @@ function phoneCalendarData() {
   }
   return days;
 }
+// 请求手机日历只读权限并同步事件。
 function requestPhoneCalendar(fromRefresh) {
   if (phoneCal.authorized && fromRefresh) {
     phoneCal.days = phoneCalendarData();
@@ -1401,6 +1477,7 @@ function requestPhoneCalendar(fromRefresh) {
   }
   openPhoneCalendarSheet();
 }
+// 打开手机日历同步说明弹层。
 function openPhoneCalendarSheet() {
   const sample = Object.entries(phoneCalendarData()).slice(0, 8);
   let h = '<div class="overlay" onclick="if(event.target===this){closeModal()}"><div class="sheet">';
@@ -1415,6 +1492,7 @@ function openPhoneCalendarSheet() {
   h += '<button class="btn fill" style="margin:0" onclick="allowPhoneCalendar()">允许并导入</button></div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
+// 确认授权并触发日历同步。
 function allowPhoneCalendar() {
   phoneCal = { authorized: true, count: 0, days: phoneCalendarData() };
   phoneCal.count = Object.keys(phoneCal.days).length;
@@ -1422,9 +1500,11 @@ function allowPhoneCalendar() {
   closeModal(); render();
   toast('已从手机日历读取 '+phoneCal.count+' 天的农历 / 节气 / 节日');
 }
+// 查询指定班次是否存在手动覆盖。
 function hasOverride(id) {
   return !!(S.overrides && Object.prototype.hasOwnProperty.call(S.overrides, id) && S.overrides[id]);
 }
+// 打开班次人员选择弹层。
 function openPerson(id) {
   pendingSlot = id;
   const has = hasOverride(id);
@@ -1437,16 +1517,21 @@ function openPerson(id) {
     '<div class="acts">'+(has?'<button class="btn out" style="margin:0" onclick="submitPerson(\'\')">恢复</button>':'')+
     '<button class="btn out" style="margin:0" onclick="closeModal()">取消</button></div></div></div>';
 }
+// 选中候选人员。
 function pick(i) {
   const n = pickNames()[i];
   S.overrides[pendingSlot]=n; save(); closeModal(); afterEdit();
 }
+// 提交人员覆盖并刷新日历与详情。
 function submitPerson(force) {
   if (force === '') delete S.overrides[pendingSlot];
   save(); closeModal(); afterEdit();
 }
+// 关闭通用弹层并清空待处理班次状态。
 function closeModal() { document.getElementById('modal').innerHTML=''; pendingSlot=null; mpYearOpen=false; }
+// 覆盖完成后刷新主界面，并在详情打开时同步刷新详情。
 function afterEdit() { render(); if (detailDate) openDay(detailDate); }
+// 打开指定日期的班次详情弹层。
 function openDay(key) {
   if (swipeGuard) return;
   detailDate = key;
@@ -1462,6 +1547,7 @@ function openDay(key) {
 }
 // ---- 值班费计算（隐藏入口：长按「只看」按钮触发） ----
 let longPressTimer = null, onlyLongPressFired = false;
+// 「只看」按钮长按开始计时（长按进入隐藏的值班费入口）。
 function longPressOnlyStart() {
   if (longPressTimer) clearTimeout(longPressTimer);
   onlyLongPressFired = false;
@@ -1471,6 +1557,7 @@ function longPressOnlyStart() {
     openCostCalc();
   }, 800);   // 长按 800ms 触发值班费计算
 }
+// 取消「只看」长按计时器。
 function longPressOnlyEnd() {
   if (longPressTimer) {
     clearTimeout(longPressTimer);
@@ -1480,16 +1567,19 @@ function longPressOnlyEnd() {
     setTimeout(() => { onlyLongPressFired = false; }, 300);
   }
 }
+// 「只看」按钮短按：打开只看弹层。
 function onOnlyClick() {
   if (onlyLongPressFired) { onlyLongPressFired = false; return; }
   openFocusSheet();
 }
+// 打开值班费计算弹层。
 function openCostCalc() {
   costPerson = '';
   costYear = cy;
   costMonth = cm;
   showCostSheet();
 }
+// 渲染值班费年月、人员选择与金额明细。
 function showCostSheet() {
   // 与其他二级页面同款：玻璃胶囊年份 / 月份 + 玻璃小胶囊人员名单
   ensureAllSlots();
@@ -1514,9 +1604,13 @@ function showCostSheet() {
   document.getElementById('modal').innerHTML = h;
   if (costPerson) calcAndShow();
 }
+// 切换值班费统计年份。
 function setCostYear(y) { costYear = y; showCostSheet(); }
+// 切换值班费统计月份。
 function setCostMonth(m) { costMonth = m; showCostSheet(); }
+// 切换值班费统计人员。
 function setCostPerson(i) { costPerson = pickNames()[i] || ''; showCostSheet(); }
+// 执行值班费计算并展示结果。
 function calcAndShow() {
   if (!costPerson) return;
   // 使用 ALL_SLOTS 全局排班数据

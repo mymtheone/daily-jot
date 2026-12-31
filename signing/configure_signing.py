@@ -6,11 +6,13 @@ Flutter 默认让 release 使用 debug 签名；CI 上 debug keystore 每次随�
 """
 import pathlib
 
+# 兼容 Flutter 生成的 Kotlin DSL 与旧版 Groovy DSL 两种构建脚本
 kts = pathlib.Path('android/app/build.gradle.kts')
 groovy = pathlib.Path('android/app/build.gradle')
 p = kts if kts.exists() else groovy
 s = p.read_text()
 
+# Kotlin DSL：注入 signingConfigs.release 并让 release buildType 使用它
 if p == kts:
     cfg = '''    signingConfigs {
         create("release") {
@@ -27,6 +29,7 @@ if p == kts:
         'signingConfig = signingConfigs.getByName("release")',
     )
     ok = 'signingConfigs.getByName("release")' in s
+# Groovy DSL：等价的 release 签名配置注入
 else:
     cfg = '''    signingConfigs {
         release {

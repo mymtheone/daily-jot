@@ -1,3 +1,5 @@
+// 当天详情二级弹层：展示当日各班次并支持覆盖/恢复人员。
+
 import 'package:flutter/material.dart';
 
 import '../models/duty_slot.dart';
@@ -58,6 +60,7 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
   late List<DutySlot> _slots = widget.slots;
 
   @override
+  /// 构建当天详情内容与操作列表。
   Widget build(BuildContext context) {
     final type = _slots.isEmpty ? '' : _slots.first.typeLabel;
     final d = widget.date;

@@ -47,11 +47,13 @@ class LunarLabel {
   const LunarLabel(this.text, this.kind);
 }
 
+/// 农历计算入口：优先采用手机日历只读数据，缺失时用 1900–2100 本地表推算。
 class LunarCalendar {
   /// 从手机日历读取到的农历 / 节气 / 节日覆盖数据（'yyyy-MM-dd' -> {lunarLabel, solarTerm, festival}）。
   /// 命中时优先采用手机日历数据，未覆盖的字段继续用内置 1900–2100 查表兜底。
   static Map<String, Map<String, String>> _phoneData = const {};
 
+  /// 注入从手机日历读取的农历/节气/节日事件缓存。
   static void setPhoneCalendarData(Map<String, Map<String, String>> data) {
     _phoneData = data;
   }
@@ -594,13 +596,18 @@ class LunarCalendar {
     '12-25': '圣诞节',
   };
 
+  /// 读取指定年份的农历编码（十六进制位 packing）。
   static int _info(int y) => int.parse(_lunarHex[y - 1900]);
+  /// 该年的闰月月份（0 表示无闰月）。
   static int _leapMonth(int y) => _info(y) & 0xf;
+  /// 该年闰月的天数（29 或 30）。
   static int _leapDays(int y) =>
       _leapMonth(y) > 0 ? ((_info(y) & 0x10000) != 0 ? 30 : 29) : 0;
+  /// 该年该农历月的天数（29 或 30）。
   static int _monthDays(int y, int m) =>
       (_info(y) & (0x10000 >> m)) != 0 ? 30 : 29;
 
+  /// 该农历年的总天数。
   static int _yearDays(int y) {
     var sum = 348;
     for (var i = 0x8000; i > 0x8; i >>= 1) {
@@ -609,6 +616,7 @@ class LunarCalendar {
     return sum + _leapDays(y);
   }
 
+  /// 把初一至三十转换为中文日名。
   static String _dayName(int d) {
     if (d == 10) return '初十';
     if (d == 20) return '二十';
@@ -616,6 +624,7 @@ class LunarCalendar {
     return '${_dayPrefix[d ~/ 10]}${_dayDigit[d % 10]}';
   }
 
+  /// 按公历日期查询二十四节气名称。
   static String _solarTerm(int y, int m, int d) {
     if (y < 1900 || y > 2100) return '';
     final s = _solarTermDays[y - 1900];
@@ -756,6 +765,7 @@ class LunarCalendar {
     return raw == '元旦' ? '元旦节' : raw;
   }
 
+  /// 判断是否为农历节日的正日（避免前后日重复标注）。
   static bool _isFestivalMainDay(
     DateTime date,
     String raw,

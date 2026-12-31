@@ -1,3 +1,5 @@
+// 应用入口：初始化绑定、持久化与中文本地化后启动「福报」。
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -13,10 +15,12 @@ Future<void> main() async {
   runApp(const JotApp());
 }
 
+/// 应用根组件：配置中文材质本地化、主题和主壳。
 class JotApp extends StatelessWidget {
   const JotApp({super.key});
 
   @override
+  /// 构建 MaterialApp，启用中文地区设置并加载 MainShell。
   Widget build(BuildContext context) {
     const seed = Color(0xFF3B6EF6);
     final scheme = ColorScheme.fromSeed(

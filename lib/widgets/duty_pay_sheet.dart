@@ -1,3 +1,5 @@
+// 值班费计算弹层：按人员与月份统计班次金额。
+
 import 'package:flutter/material.dart';
 
 import '../engine/calendar_holidays.dart';
@@ -17,6 +19,7 @@ Future<void> showDutyPaySheet(BuildContext context) {
   );
 }
 
+/// 单个人员某月的班次与值班费汇总。
 class _PayDetail {
   final DateTime date;
   final String shift;
@@ -55,6 +58,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
   bool _loading = false;
 
   @override
+  /// 初始化年份、月份与人员选择状态。
   void initState() {
     super.initState();
     _year = _now.year;
@@ -62,6 +66,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
     _loadNames();
   }
 
+  /// 从本地存储读取可选人员名单。
   Future<void> _loadNames() async {
     final people = await _store.loadPeople();
     final rotating = await _store.loadRotatingPeople();
@@ -73,6 +78,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
     setState(() => _names = out);
   }
 
+  /// 按班次时段与日类型计算单个班次的值班费。
   int _payOf(DutySlot s, CalendarHolidays holidays) {
     switch (s.dayType) {
       case DayType.workday:
@@ -89,6 +95,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
     }
   }
 
+  /// 按选定年月与人员统计班次明细与金额。
   Future<void> _calc() async {
     final person = _person;
     if (person == null || person.isEmpty) return;
@@ -129,6 +136,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
   }
 
   @override
+  /// 构建年月/人员选择与金额明细界面。
   Widget build(BuildContext context) {
     final years = List<int>.generate(
       5,
@@ -355,6 +363,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
     );
   }
 
+  /// 构建小号标签文字。
   Widget _smallLabel(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
@@ -403,6 +412,7 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
     );
   }
 
+  /// 构建玻璃质感操作按钮。
   Widget _glassAction({
     required String label,
     required bool filled,

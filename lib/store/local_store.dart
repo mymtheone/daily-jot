@@ -1,3 +1,5 @@
+// 本地持久化：人员名单、轮替配置、手动覆盖、排班锚点、节假日与农历缓存。
+
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +21,7 @@ class LocalStore {
   static const _holidayCacheKey = 'duty_holiday_cache_v1'; // 年 -> {off, makeUp}
   static const _phoneLunarKey = 'duty_phone_calendar_lunar_v1'; // 手机日历农历/节气/节日缓存
 
+  /// 读取字符串映射表。
   Future<Map<String, String>> _readMap(String key) async {
     final p = await SharedPreferences.getInstance();
     final raw = p.getString(key);
@@ -28,16 +31,19 @@ class LocalStore {
     );
   }
 
+  /// 写入字符串映射表。
   Future<void> _writeMap(String key, Map<String, String> m) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(key, jsonEncode(m));
   }
 
+  /// 读取字符串列表。
   Future<List<String>> _readList(String key) async {
     final p = await SharedPreferences.getInstance();
     return p.getStringList(key) ?? <String>[];
   }
 
+  /// 写入字符串列表。
   Future<void> _writeList(String key, List<String> l) async {
     final p = await SharedPreferences.getInstance();
     await p.setStringList(key, l);
@@ -51,8 +57,10 @@ class LocalStore {
     return p.getStringList(_peopleKey) ?? <String>[];
   }
 
+  /// 保存固定值班人员名单。
   Future<void> savePeople(List<String> list) => _writeList(_peopleKey, list);
 
+  /// 新增固定人员（去重）。
   Future<void> addPerson(String name) async {
     final n = name.trim();
     if (n.isEmpty) return;
@@ -61,6 +69,7 @@ class LocalStore {
     await savePeople(l);
   }
 
+  /// 删除固定人员并清理其手动覆盖。
   Future<void> removePerson(String name) async {
     final l = await loadPeople()
       ..remove(name);
@@ -92,6 +101,7 @@ class LocalStore {
   // ---- 轮替人员名单（每人独立「首个轮替日 + 周期」） ----
   Future<List<String>> loadRotatingPeople() => _readList(_rotatingKey);
 
+  /// 保存轮替人员名单。
   Future<void> saveRotatingPeople(List<String> list) =>
       _writeList(_rotatingKey, list);
 
@@ -118,6 +128,7 @@ class LocalStore {
     return _defaultCycleAt(configs, index, await defaultRotateCycle());
   }
 
+  /// 读取所有轮替人员的首个轮替日与周期配置。
   Future<List<RotatorConfig>> loadRotatingConfigs() async {
     final p = await SharedPreferences.getInstance();
     final raw = p.getString(_rotatingConfigKey);
@@ -148,6 +159,7 @@ class LocalStore {
     return list.take(rotating.length).toList();
   }
 
+  /// 写入轮替配置列表。
   Future<void> _writeRotatingConfigs(List<RotatorConfig> list) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(
@@ -156,6 +168,7 @@ class LocalStore {
     );
   }
 
+  /// 设置指定轮替人员的首个轮替日。
   Future<void> setRotatorStart(int index, String start) async {
     final list = await loadRotatingConfigs();
     if (index < 0 || index >= list.length) return;
@@ -166,6 +179,7 @@ class LocalStore {
     await _writeRotatingConfigs(list);
   }
 
+  /// 设置指定轮替人员的轮替周期。
   Future<void> setRotatorCycle(int index, int cycle) async {
     final list = await loadRotatingConfigs();
     if (index < 0 || index >= list.length) return;
@@ -178,6 +192,7 @@ class LocalStore {
     await _writeRotatingConfigs(list);
   }
 
+  /// 新增轮替人员并写入默认配置。
   Future<void> addRotatingPerson(String name) async {
     final n = name.trim();
     if (n.isEmpty) return;
@@ -195,6 +210,7 @@ class LocalStore {
     await _writeRotatingConfigs(configs);
   }
 
+  /// 删除轮替人员及其配置与覆盖。
   Future<void> removeRotatingPerson(String name) async {
     final l = await loadRotatingPeople();
     final i = l.indexOf(name);
@@ -206,6 +222,7 @@ class LocalStore {
     await _writeRotatingConfigs(configs);
   }
 
+  /// 调整轮替人员顺序。
   Future<void> moveRotatingPerson(int from, int to) async {
     final l = await loadRotatingPeople();
     if (from < 0 || from >= l.length || to < 0 || to >= l.length) return;
@@ -220,6 +237,7 @@ class LocalStore {
     await _writeRotatingConfigs(configs);
   }
 
+  /// 重命名轮替人员并同步手动覆盖表中的姓名。
   Future<bool> renameRotatingPerson(String oldName, String newName) async {
     final o = oldName.trim(), n = newName.trim();
     if (o.isEmpty || n.isEmpty || o == n) return false;
@@ -239,6 +257,7 @@ class LocalStore {
     return (v == null || v < 1) ? 7 : v;
   }
 
+  /// 保存全局轮替周期天数。
   Future<void> saveCycleDays(int days) async {
     final p = await SharedPreferences.getInstance();
     await p.setInt(_cycleKey, days < 1 ? 1 : days);
@@ -260,6 +279,7 @@ class LocalStore {
   // ---- 手动覆盖（微调某一段，恢复自动即删除该键） ----
   Future<Map<String, String>> loadOverrides() => _readMap(_overridesKey);
 
+  /// 设置单个班次的手动覆盖人员。
   Future<void> setOverride(String slotId, String name) async {
     final m = await loadOverrides();
     final n = name.trim();
@@ -271,6 +291,7 @@ class LocalStore {
     await _writeMap(_overridesKey, m);
   }
 
+  /// 清除单个班次的手动覆盖，恢复自动排班。
   Future<void> clearOverride(String slotId) async {
     final m = await loadOverrides()
       ..remove(slotId);
@@ -327,6 +348,7 @@ class LocalStore {
     return DateTime.tryParse(raw);
   }
 
+  /// 保存排班锚点日期。
   Future<void> saveScheduleAnchor(DateTime day) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(
@@ -349,6 +371,7 @@ class LocalStore {
     return {};
   }
 
+  /// 写入网络节假日缓存。
   Future<void> saveHolidayCache(Map<String, dynamic> cache) async {
     final p = await SharedPreferences.getInstance();
     await p.setString(_holidayCacheKey, jsonEncode(cache));
@@ -374,6 +397,7 @@ class LocalStore {
     }
   }
 
+  /// 写入手机日历农历/节气缓存。
   Future<void> savePhoneLunarCache(
     Map<String, Map<String, String>> data,
   ) async {

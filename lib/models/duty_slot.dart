@@ -96,11 +96,13 @@ class DutySlot {
   /// 左闭右开，避免相邻班次在同一秒重复命中
   bool contains(DateTime t) => !t.isBefore(start) && t.isBefore(end);
 
+  /// 日期键 YYYY-MM-DD，作为日历与缓存的统一索引。
   static String dayKey(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
+  /// 时间键 HHmm，用于生成班次 ID。
   static String hhmm(DateTime d) =>
       '${d.hour.toString().padLeft(2, '0')}:'
       '${d.minute.toString().padLeft(2, '0')}';

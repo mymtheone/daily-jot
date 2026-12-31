@@ -1,3 +1,5 @@
+// 人员选择弹层：点击班次后覆盖值班人员或恢复自动排班。
+
 import 'package:flutter/material.dart';
 
 import 'name_display.dart';
@@ -39,6 +41,7 @@ class _PersonSheet extends StatefulWidget {
 
 class _PersonSheetState extends State<_PersonSheet> {
   @override
+  /// 构建人员胶囊列表与恢复操作。
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
@@ -162,6 +165,7 @@ class _PersonSheetState extends State<_PersonSheet> {
     );
   }
 
+  /// 构建恢复自动排班等操作按钮。
   Widget _glassAction({
     required String label,
     required VoidCallback onTap,

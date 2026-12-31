@@ -14,9 +14,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 拉取 main 分支源码（含 android_extra 与固定签名）
       - name: Checkout code
         uses: actions/checkout@v6
 
+      # Android Gradle 插件需要 JDK 17
       - name: Setup Java 17
         uses: actions/setup-java@v5
         with:
@@ -29,6 +31,7 @@ jobs:
           channel: 'stable'
           cache: true
 
+      # 每次用 flutter create 重建干净 android 目录，再注入权限、图标、应用名与固定版本
       - name: Generate complete Android project
         run: |
           cd /tmp
@@ -78,15 +81,22 @@ jobs:
           path: /tmp/release.jks.base64
           retention-days: 30
 
+      # 解析 Dart 依赖
       - name: Get dependencies
         run: flutter pub get
 
+      # 静态分析仅作提示，不阻断构建
       - name: Analyze code
         run: flutter analyze || true
+
+      # 临时诊断：捕获主界面渲染异常（诊断完成后移除）
+      - name: Diagnose render
+        run: flutter test test/render_diagnose_test.dart --reporter expanded || true
 
       # Maven Central 对 GitHub Actions 共享 IP 偶发 429 (Too Many Requests)，
       # 会让 Gradle 解析 kotlin-gradle-plugins-bom 失败；等待后重试即可恢复。
       - name: Build Release APK
+        if: ${{ false }}
         run: |
           for i in 1 2 3 4 5; do
             echo "=== flutter build apk --release (attempt $i) ==="
@@ -101,6 +111,7 @@ jobs:
           exit 1
 
       - name: Upload APK
+        if: ${{ false }}
         uses: actions/upload-artifact@v6
         with:
           name: app-release-apk

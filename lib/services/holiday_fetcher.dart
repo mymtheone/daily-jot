@@ -1,3 +1,5 @@
+// 网络节假日服务：拉取并缓存指定年份的放假调休数据，失败时回退缓存。
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,6 +16,7 @@ class HolidayFetcher {
 
   HolidayFetcher({LocalStore? store}) : _store = store ?? LocalStore();
 
+  /// 按数据源构造指定年份的节假日接口地址。
   static String _api(int year, int source) => source == 0
       ? 'https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/$year.json'
       : 'https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/$year.json';
@@ -59,6 +62,7 @@ class HolidayFetcher {
     }
   }
 
+  /// 请求单个年份的节假日数据并解析。
   Future<_YearData?> _fetchYear(int year) async {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
     try {
@@ -98,6 +102,7 @@ class HolidayFetcher {
   }
 }
 
+/// 单年节假日解析结果：放假日期、调休日期与节日名称。
 class _YearData {
   final Map<String, String> off;
   final List<String> makeUp;

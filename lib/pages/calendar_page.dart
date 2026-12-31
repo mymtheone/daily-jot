@@ -1,3 +1,5 @@
+// 唯一主页面·班表页：日期农历、现在值班卡片、竖向切月日历与更多菜单。
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -76,14 +78,17 @@ class _CalendarPageState extends State<CalendarPage> {
     super.dispose();
   }
 
+  /// 把竖向 PageView 页码换算为月份，以打开时的月份为中心。
   DateTime _monthAt(int page) => DateTime(
         _baseMonth.year,
         _baseMonth.month + page - _centerPage,
         1,
       );
 
+  /// 月份缓存键（year-month）。
   String _monthKey(DateTime m) => '${m.year}-${m.month}';
 
+  /// 当前停留月份。
   DateTime get _currentMonth => _monthAt(_page);
 
   /// 预载当前及前后一个月的排班，保证跟手切月时相邻页数据已就绪。
@@ -108,12 +113,14 @@ class _CalendarPageState extends State<CalendarPage> {
     }
   }
 
+  /// 清空月份缓存并按当前页重新计算排班。
   Future<void> _reload() async {
     _monthBundles.clear();
     _monthDays.clear();
     await _preload(_page);
   }
 
+  /// 跳转到指定年月并把页码裁剪到有效范围。
   void _jumpTo(int year, int month) {
     var target = _centerPage +
         (year - _baseMonth.year) * 12 +
@@ -127,11 +134,13 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
+  /// 回到今天所在月份。
   void _goToday() {
     final now = DateTime.now();
     _jumpTo(now.year, now.month);
   }
 
+  /// 弹出「前往」年月面板，选中后跳转对应月份。
   Future<void> _openMonthPicker() async {
     final picked = await showMonthPickerSheet(
       context,
@@ -142,6 +151,7 @@ class _CalendarPageState extends State<CalendarPage> {
     _jumpTo(picked.year, picked.month);
   }
 
+  /// 打开「只看」人员选择面板。
   Future<void> _openFocus() => widget.onOpenFocus(
         _monthBundles[_monthKey(_currentMonth)]?.pickNames ?? const [],
       );
@@ -265,6 +275,7 @@ class _CalendarPageState extends State<CalendarPage> {
     }
   }
 
+  /// 手动覆盖某班次的值班人并刷新日历与今日模块。
   Future<void> _onPersonChanged(DutySlot slot, String? name) async {
     slot.personName = name;
     if (name == null) {
@@ -276,6 +287,7 @@ class _CalendarPageState extends State<CalendarPage> {
     if (mounted) setState(() => _todayRefreshKey++);
   }
 
+  /// 打开当天详情二级弹层，支持逐班次覆盖/恢复。
   Future<void> _openDay(
     DateTime d,
     ScheduleBundle bundle,
@@ -297,6 +309,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   @override
+  /// 构建单页班表：日期农历与按钮栏、现在值班、星期行、竖向切月日历。
   Widget build(BuildContext context) {
     final cm = _currentMonth;
     final now = DateTime.now();
@@ -655,6 +668,7 @@ class _CalendarPageState extends State<CalendarPage> {
         color: hit ? blue : const Color(0xFF303644),
       );
 
+      /// 统一包裹班次行的内边距与圆角底色。
       Widget wrap(Widget content) {
         Widget w = Padding(
           padding: const EdgeInsets.only(top: 0.5),
@@ -721,6 +735,7 @@ class _CalendarPageState extends State<CalendarPage> {
     return lines;
   }
 
+  /// 按日类型返回日期数字颜色。
   Color _dateColor(DayType type) {
     switch (type) {
       case DayType.holiday:

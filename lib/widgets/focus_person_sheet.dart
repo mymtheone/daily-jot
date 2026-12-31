@@ -1,3 +1,5 @@
+// 「只看」弹层：选择高亮或只显示某位人员，选择后直接生效无提示。
+
 import 'package:flutter/material.dart';
 
 import 'glass_button.dart';
@@ -47,6 +49,7 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
   late bool _only;
 
   @override
+  /// 从当前状态初始化高亮/只看模式。
   void initState() {
     super.initState();
     _only = widget.only;
@@ -62,6 +65,7 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
   }
 
   @override
+  /// 构建纯文字标题与小胶囊人员列表。
   Widget build(BuildContext context) {
     const blue = Color(0xFF3B6EF6);
     return Padding(

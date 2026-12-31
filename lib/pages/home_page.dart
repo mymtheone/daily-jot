@@ -1,3 +1,5 @@
+// 今日概览组件：现在值班姓名与今日分段，可点击覆盖值班人员。
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -40,6 +42,7 @@ class _TodayOverviewState extends State<TodayOverview>
   Timer? _clockTimer;
 
   @override
+  /// 注册应用生命周期监听并加载今日排班。
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
@@ -51,6 +54,7 @@ class _TodayOverviewState extends State<TodayOverview>
   }
 
   @override
+  /// 注销生命周期监听，避免内存泄漏。
   void dispose() {
     _clockTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -58,10 +62,12 @@ class _TodayOverviewState extends State<TodayOverview>
   }
 
   @override
+  /// 回到前台时重新读取今日排班，保证覆盖与跨天状态最新。
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) _load();
   }
 
+  /// 读取今天（含跨夜班次）的排班与当前时段。
   Future<void> _load() async {
     final now = DateTime.now();
     // 与班表页共用排班服务（当月 1 号起、含今天之前倒推、跨月延续、含轮替人员）
@@ -103,6 +109,7 @@ class _TodayOverviewState extends State<TodayOverview>
   }
 
   @override
+  /// 构建左右布局：左为现在值班，右为今日分段。
   Widget build(BuildContext context) {
     final cur = _current;
     final name = (cur?.personName == null || cur!.personName!.isEmpty)

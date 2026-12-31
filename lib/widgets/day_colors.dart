@@ -1,3 +1,5 @@
+// 日类型配色：休息日、调休日等日历底色与图例。
+
 import 'package:flutter/material.dart';
 
 import '../models/duty_slot.dart';
@@ -19,6 +21,7 @@ Color? dayBackground(ColorScheme cs, DayType type) {
 
 /// 三色图例：节假日 / 周末 / 补班日。
 Widget dayColorLegend(BuildContext context) {
+  /// 构建单个图例项（色块 + 名称）。
   Widget item(String label, DayType type) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [

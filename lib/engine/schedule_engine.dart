@@ -1,3 +1,5 @@
+// 班表生成引擎：按季节/日类型展开每日班次并支持当前班次定位。
+
 import '../models/duty_slot.dart';
 import 'calendar_holidays.dart';
 
@@ -51,6 +53,7 @@ class ScheduleEngine {
     final summer = DutySlot.isSummer(d);
     final afternoonEnd = summer ? 18 : 17;
     final afternoonMin = summer ? 0 : 30;
+    /// 构造当天指定时分的 DateTime。
     DateTime at(int h, int m) => DateTime(d.year, d.month, d.day, h, m);
     return [
       DutySlot(

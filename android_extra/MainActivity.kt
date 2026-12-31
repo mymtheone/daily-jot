@@ -17,12 +17,16 @@ import java.util.TimeZone
 /// 只读手机系统日历中的「中国农历 / 二十四节气 / 传统节日」事件。
 /// CI 生成完整 Android 工程后会把本文件复制到 MainActivity.kt。
 class MainActivity : FlutterActivity() {
+    // 与 Dart 侧 PhoneCalendarService 约定的 MethodChannel 名称
     private val channelName = "daily_jot/phone_calendar"
+    // 日历读取权限请求码
     private val reqCalendar = 20261228
+    // 权限申请期间暂存的回调与查询时间范围，授权后继续查询
     private var pendingResult: MethodChannel.Result? = null
     private var pendingStart = 0L
     private var pendingEnd = 0L
 
+    // 只筛选农历、节气与常见节日标题，避免把普通日程读入农历表
     private val keywords = listOf(
         "农历", "初一", "廿", "除夕", "春节", "元宵", "龙抬头", "端午", "七夕", "中元",
         "中秋", "重阳", "腊八", "小年", "元旦", "情人节", "妇女节", "植树节", "愚人节",
@@ -34,6 +38,7 @@ class MainActivity : FlutterActivity() {
         "节气"
     )
 
+    // 注册「readLunarEvents」方法：已授权直接查询，未授权先申请 READ_CALENDAR
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
@@ -63,6 +68,7 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    // 权限申请结果回调：授予权限后继续上次挂起的日历查询，否则返回 DENIED
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -79,10 +85,12 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // 判断事件标题是否包含农历/节气/节日关键词
     private fun isRelevant(title: String): Boolean {
         return keywords.any { title.contains(it) }
     }
 
+    // 只读查询系统日历中指定时间范围内的相关事件；全天事件按 UTC 日期，普通事件按本地时区
     private fun queryEvents(start: Long, end: Long): List<Map<String, Any>> {
         val out = ArrayList<Map<String, Any>>()
         val projection = arrayOf(

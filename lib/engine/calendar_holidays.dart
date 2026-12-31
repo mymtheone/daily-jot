@@ -20,8 +20,11 @@ class CalendarHolidays {
   }) : offDays = offDays ?? <String, String>{},
        makeUpDays = makeUpDays ?? <String>{};
 
+  /// 是否为休息日（含周末之外的放假）。
   bool isHoliday(String dayKey) => offDays.containsKey(dayKey);
+  /// 是否为调休上班日。
   bool isMakeUpDay(String dayKey) => makeUpDays.contains(dayKey);
+  /// 获取该日节假日名称。
   String? holidayName(String dayKey) => offDays[dayKey];
   int get holidayCount => offDays.length;
   int get makeUpCount => makeUpDays.length;

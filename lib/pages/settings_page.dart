@@ -1,3 +1,5 @@
+// 设置页：人员、轮替、首个轮替日与周期编辑；改动仅存草稿，点保存才提交。
+
 import 'package:flutter/material.dart';
 
 import '../models/duty_slot.dart';
@@ -34,6 +36,7 @@ class _SettingsPageState extends State<SettingsPage> {
   String? _addingKind; // 'p' / 'r'：末尾刚新增、待输入姓名的占位行
 
   @override
+  /// 首次进入时从正式配置初始化草稿。
   void initState() {
     super.initState();
     _load();
@@ -56,6 +59,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// 在页面底部显示轻量提示。
   void _msg(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -72,6 +76,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('已设为第 $n 号');
   }
 
+  /// 调整轮替人员顺序/编号并同步草稿列表。
   void _applyRotatingNumber(int index, int raw, int max) {
     final n = raw.clamp(1, max < 1 ? 1 : max) as int;
     if (n - 1 == index) return;
@@ -86,6 +91,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('轮替人员已设为第 $n 号');
   }
 
+  /// 在草稿中移动固定人员位置。
   void _movePerson(int from, int to) {
     if (from < 0 || from >= _people.length || to < 0 || to >= _people.length) {
       return;
@@ -96,6 +102,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// 在草稿中移动轮替人员位置。
   void _moveRotatingPerson(int from, int to) {
     if (from < 0 ||
         from >= _rotating.length ||
@@ -122,6 +129,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// 新增轮替人员草稿，并初始化其首个轮替日与周期。
   Future<void> _addRotating() async {
     if (_rotating.contains('')) return;
     final cycle = await _store.defaultRotateCycleFor(_configs.length);
@@ -133,6 +141,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// 提交新增固定人员姓名到草稿（去重、去空）。
   void _commitNewPerson(String raw) {
     final v = raw.trim();
     if (v.isEmpty) {
@@ -150,6 +159,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// 提交新增轮替人员姓名到草稿（去重、去空）。
   void _commitNewRotating(String raw) {
     final v = raw.trim();
     if (v.isEmpty) {
@@ -180,6 +190,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('已添加轮替人员「${displayName(v)}」，请在下方设置首个轮替日和周期');
   }
 
+  /// 取消当前新增输入。
   void _cancelNew() {
     setState(() {
       final i = _rotating.indexOf('');
@@ -191,6 +202,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// 草稿中重命名固定人员，记录改名映射用于同步手动覆盖。
   void _renamePerson(String oldName, String newName) {
     final n = newName.trim();
     if (n.isEmpty || _people.contains(n)) {
@@ -204,6 +216,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('已将「${displayName(oldName)}」改为「${displayName(n)}」，点「保存」后同步班表');
   }
 
+  /// 草稿中重命名轮替人员，记录改名映射用于同步手动覆盖。
   void _renameRotating(String oldName, String newName) {
     final n = newName.trim();
     if (n.isEmpty || _rotating.contains(n)) {
@@ -217,11 +230,13 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('轮替人员「${displayName(oldName)}」已改为「${displayName(n)}」');
   }
 
+  /// 从草稿删除固定人员。
   void _deletePerson(String name) {
     setState(() => _people.remove(name));
     _msg('已删除「${displayName(name)}」，点「保存」后同步班表');
   }
 
+  /// 从草稿删除轮替人员及其轮替配置。
   void _deleteRotating(String name) {
     final i = _rotating.indexOf(name);
     if (i < 0) return;
@@ -232,6 +247,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('已删除轮替人员「${displayName(name)}」');
   }
 
+  /// 打开中文日期面板选择该轮替人员的首个轮替日（仅草稿）。
   Future<void> _pickStartDate(int index) async {
     final current = index < _configs.length
         ? DateTime.tryParse(_configs[index].rotateStart)
@@ -258,6 +274,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('${displayName(_rotating[index])} 的首个轮替日已设为 $key');
   }
 
+  /// 解析并保存轮替周期天数到草稿。
   Future<void> _saveCycle(int index, String text) async {
     final v = int.tryParse(text.trim());
     final c = (v == null || v < 1)
@@ -357,6 +374,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   @override
+  /// 构建设置列表与底部「保存」按钮。
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
@@ -502,11 +520,13 @@ class _RotatorRow extends StatefulWidget {
   State<_RotatorRow> createState() => _RotatorRowState();
 }
 
+/// 轮替人员行：姓名、首个轮替日与轮替周期。
 class _RotatorRowState extends State<_RotatorRow> {
   late final TextEditingController _cycleCtrl;
   late final FocusNode _cycleFocus;
 
   @override
+  /// 首次进入时从正式配置初始化草稿。
   void initState() {
     super.initState();
     _cycleCtrl = TextEditingController(text: '${widget.config.rotateCycle}');
@@ -531,11 +551,13 @@ class _RotatorRowState extends State<_RotatorRow> {
     super.dispose();
   }
 
+  /// 提交周期输入并收起键盘。
   void _commitCycle() {
     _cycleFocus.unfocus();
     widget.onSaveCycle(_cycleCtrl.text);
   }
 
+  /// 把 YYYY-MM-DD 格式化为中文日期显示。
   static String _fmtCN(String key) {
     final p = key.split('-');
     if (p.length != 3) return key;
@@ -543,6 +565,7 @@ class _RotatorRowState extends State<_RotatorRow> {
   }
 
   @override
+  /// 构建设置列表与底部「保存」按钮。
   Widget build(BuildContext context) {
     final c = widget.config;
     return Padding(
@@ -685,6 +708,7 @@ class _NameChip extends StatefulWidget {
   State<_NameChip> createState() => _NameChipState();
 }
 
+/// 可点击进入内联重命名的姓名胶囊。
 class _NameChipState extends State<_NameChip> {
   late bool _editing = widget.autoStart;
   late final TextEditingController _ctrl = TextEditingController(
@@ -693,6 +717,7 @@ class _NameChipState extends State<_NameChip> {
   late final FocusNode _focus = FocusNode();
 
   @override
+  /// 首次进入时从正式配置初始化草稿。
   void initState() {
     super.initState();
     if (widget.autoStart) {
@@ -718,6 +743,7 @@ class _NameChipState extends State<_NameChip> {
     super.dispose();
   }
 
+  /// 进入内联编辑态并选中原姓名。
   void _start() {
     _ctrl.text = widget.name;
     setState(() => _editing = true);
@@ -731,6 +757,7 @@ class _NameChipState extends State<_NameChip> {
     });
   }
 
+  /// 提交数字输入并归一化到合法范围。
   void _commit() {
     if (!_editing) return;
     final v = _ctrl.text.trim();
@@ -747,6 +774,7 @@ class _NameChipState extends State<_NameChip> {
   }
 
   @override
+  /// 构建设置列表与底部「保存」按钮。
   Widget build(BuildContext context) {
     if (_editing) {
       // 与序号编辑态同款的单层蓝边玻璃胶囊：不再有外层容器造成框中框
@@ -956,6 +984,7 @@ class _GlassNumberBadgeState extends State<GlassNumberBadge> {
     super.dispose();
   }
 
+  /// 进入内联编辑态并选中原姓名。
   void _start() {
     _ctrl.text = '${widget.number}';
     setState(() => _editing = true);
@@ -969,6 +998,7 @@ class _GlassNumberBadgeState extends State<GlassNumberBadge> {
     });
   }
 
+  /// 提交数字输入并归一化到合法范围。
   void _commit() {
     if (!_editing) return;
     final v = int.tryParse(_ctrl.text.trim()) ?? widget.number;
@@ -978,6 +1008,7 @@ class _GlassNumberBadgeState extends State<GlassNumberBadge> {
   }
 
   @override
+  /// 构建设置列表与底部「保存」按钮。
   Widget build(BuildContext context) {
     final decoration = BoxDecoration(
       color: Colors.white.withValues(alpha: 0.72),

@@ -5,12 +5,14 @@
 /// 只用于展示，不改动存储与排班逻辑中的真实姓名。
 final RegExp _twoHan = RegExp(r'^[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]{2}$');
 
+/// 返回用于界面显示的姓名（两字姓名居中对齐处理）。
 String displayName(String name) {
   final s = name.trim();
   if (s.length != 2 || !_twoHan.hasMatch(s)) return s;
   return '${s[0]}\u3000${s[1]}';
 }
 
+/// 可空版本的姓名展示处理。
 String? displayNameOrNull(String? name) {
   if (name == null || name.isEmpty) return name;
   return displayName(name);

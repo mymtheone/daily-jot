@@ -1,3 +1,5 @@
+// 玻璃质感小按钮：通用二级页面操作胶囊。
+
 import 'package:flutter/material.dart';
 
 /// 与整体 iOS 液态玻璃风格统一的小按钮：
@@ -30,6 +32,7 @@ class GlassMiniButton extends StatelessWidget {
   });
 
   @override
+  /// 按 dimmed 与 onPressed 状态渲染按钮外观。
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !dimmed;
     final fg = dimmed ? const Color(0xFF9AA1B0) : foreground;

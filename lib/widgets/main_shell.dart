@@ -1,3 +1,5 @@
+// 主壳：单页班表容器，负责手机日历同步、排班锚点与二级设置弹层。
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -114,6 +116,7 @@ class _MainShellState extends State<MainShell> {
   }
 
   @override
+  /// 构建单页主界面：仅承载 CalendarPage，通过 reloadToken 原地刷新。
   Widget build(BuildContext context) {
     return Scaffold(
       body: CalendarPage(

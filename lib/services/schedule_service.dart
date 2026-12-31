@@ -1,3 +1,5 @@
+// 排班服务：组合节假日、手机日历与锚点日期，生成月/区间班表缓存。
+
 import '../engine/auto_scheduler.dart';
 import '../engine/calendar_holidays.dart';
 import '../engine/schedule_engine.dart';
@@ -63,6 +65,7 @@ class ScheduleService {
     return h;
   }
 
+  /// 读取节假日缓存或回退到本地数据。
   Future<CalendarHolidays> _loadHolidays() async {
     if (_holidayCache != null) return _holidayCache!;
     final h = await _fetcher.load();
@@ -101,6 +104,7 @@ class ScheduleService {
     return _build(DateTime(anchor.year, anchor.month, 1), endDay, anchorDay: anchor);
   }
 
+  /// 内部构建：读取配置与覆盖表后生成班次并应用手动覆盖。
   Future<ScheduleBundle> _build(
     DateTime fromDay,
     DateTime endDay, {

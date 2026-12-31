@@ -1,3 +1,5 @@
+// 手机日历只读服务：通过 MethodChannel 读取农历/节气/节日事件并缓存。
+
 import 'package:flutter/services.dart';
 
 import '../store/local_store.dart';
@@ -19,6 +21,7 @@ class PhoneCalendarResult {
   });
 }
 
+/// 手机日历只读服务：读取系统日历中的农历、节气与节日事件。
 class PhoneCalendarService {
   static const _channel = MethodChannel('daily_jot/phone_calendar');
   final _store = LocalStore();
