@@ -127,16 +127,16 @@ class _TodayOverviewState extends State<TodayOverview>
     if (_loading) {
       return const SizedBox(height: 120);
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _glassCard(
-          tint: heroColor,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+    // 直接返回自适应高度的玻璃卡片：父级 Column 的高度约束是无界的，
+    // 若在 Row 中使用 crossAxisAlignment.stretch 会把无限高传给子组件导致整帧布局失败。
+    return _glassCard(
+      tint: heroColor,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Row(
+          // 顶部对齐，左右两列高度由内容决定，避免无限高 stretch
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
                 // 左：现在值班
                 Expanded(
                   flex: 3,
@@ -218,8 +218,6 @@ class _TodayOverviewState extends State<TodayOverview>
               ],
             ),
           ),
-        ),
-      ],
     );
   }
 

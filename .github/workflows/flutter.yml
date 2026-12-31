@@ -40,8 +40,8 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           rm -rf android
           cp -r /tmp/flutter_app/android ./android
-          # APK 版本号精确为 1.2631.1（pubspec 为合法三段 semver 1.2631.1+4，versionCode=4）
-          sed -i 's/versionName = flutter.versionName/versionName = "1.2631.1"/' android/app/build.gradle.kts
+          # APK 版本号精确为 1.2631.2（pubspec 为合法三段 semver 1.2631.2+5，versionCode=5）
+          sed -i 's/versionName = flutter.versionName/versionName = "1.2631.2"/' android/app/build.gradle.kts
           sed -i 's/android:label="daily_jot"/android:label="福报"/' android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.READ_CALENDAR"/><application|' android/app/src/main/AndroidManifest.xml
           # 应用图标：使用仓库内「福」字图，移除默认自适应图标 XML，保证各系统版本都显示自定义图标
@@ -89,14 +89,13 @@ jobs:
       - name: Analyze code
         run: flutter analyze || true
 
-      # 临时诊断：捕获主界面渲染异常（诊断完成后移除）
-      - name: Diagnose render
-        run: flutter test test/render_diagnose_test.dart --reporter expanded || true
+      # 回归测试：验证主界面完整渲染，防止无界高度导致空白
+      - name: Widget regression test
+        run: flutter test test/calendar_render_test.dart --reporter expanded
 
       # Maven Central 对 GitHub Actions 共享 IP 偶发 429 (Too Many Requests)，
       # 会让 Gradle 解析 kotlin-gradle-plugins-bom 失败；等待后重试即可恢复。
       - name: Build Release APK
-        if: ${{ false }}
         run: |
           for i in 1 2 3 4 5; do
             echo "=== flutter build apk --release (attempt $i) ==="
@@ -111,7 +110,6 @@ jobs:
           exit 1
 
       - name: Upload APK
-        if: ${{ false }}
         uses: actions/upload-artifact@v6
         with:
           name: app-release-apk
