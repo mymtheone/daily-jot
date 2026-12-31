@@ -9,7 +9,6 @@ import '../pages/settings_page.dart';
 import '../services/phone_calendar_service.dart';
 import '../services/schedule_service.dart';
 import '../widgets/focus_person_sheet.dart';
-import '../widgets/glass_button.dart';
 
 /// 主壳：只保留「班表」单页，无底栏、无左右切页与左右滑动动画。
 /// 设置从班表页右上角弹出二级面板；上下滑动切月由班表页自己的竖向 PageView 负责。
@@ -77,23 +76,15 @@ class _MainShellState extends State<MainShell> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 2),
-                  child: Row(
-                    children: [
-                      const Text(
-                        '设置',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2C3140),
-                        ),
-                      ),
-                      const Spacer(),
-                      GlassMiniButton(
-                        label: '关闭',
-                        onPressed: () => Navigator.pop(sheetContext),
-                      ),
-                    ],
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+                  // 头部仅标题；关闭按钮已删除，点遮罩空白处或下拉关闭
+                  child: const Text(
+                    '设置',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF2C3140),
+                    ),
                   ),
                 ),
                 Expanded(

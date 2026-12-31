@@ -7,6 +7,7 @@ import '../models/rotator_config.dart';
 import '../services/phone_calendar_service.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
+import '../widgets/date_picker_sheet.dart';
 import '../widgets/glass_button.dart';
 import '../widgets/name_display.dart';
 
@@ -247,21 +248,15 @@ class _SettingsPageState extends State<SettingsPage> {
     _msg('已删除轮替人员「${displayName(name)}」');
   }
 
-  /// 打开中文日期面板选择该轮替人员的首个轮替日（仅草稿）。
+  /// 打开与整体同款的玻璃中文日历，选择该轮替人员的首个轮替日（仅草稿）。
   Future<void> _pickStartDate(int index) async {
     final current = index < _configs.length
         ? DateTime.tryParse(_configs[index].rotateStart)
         : null;
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: current ?? now,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(now.year + 10),
-      helpText: '选择首个轮替日',
-    );
-    if (picked == null) return;
-    final key = DutySlot.dayKey(picked);
+    // 返回 DateTime 为选中日期，'clear' 为清空，null 为取消
+    final result = await showDatePickerSheet(context, initialDate: current);
+    if (!mounted || result == null) return;
+    final key = result is DateTime ? DutySlot.dayKey(result) : '';
     setState(() {
       while (_configs.length <= index) {
         _configs.add(const RotatorConfig());
@@ -271,7 +266,9 @@ class _SettingsPageState extends State<SettingsPage> {
         rotateCycle: _configs[index].rotateCycle,
       );
     });
-    _msg('${displayName(_rotating[index])} 的首个轮替日已设为 $key');
+    _msg(key.isEmpty
+        ? '已清空「${displayName(_rotating[index])}」的首个轮替日'
+        : '${displayName(_rotating[index])} 的首个轮替日已设为 $key');
   }
 
   /// 解析并保存轮替周期天数到草稿。

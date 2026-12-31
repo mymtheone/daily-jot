@@ -127,9 +127,10 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
                   .toList(),
             ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              if (widget.current != null)
+          // 底部操作：仅已选人时显示「取消只看」；关闭按钮已删除，点遮罩空白处关闭
+          if (widget.current != null)
+            Row(
+              children: [
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () =>
@@ -137,15 +138,8 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
                     child: const Text('取消只看'),
                   ),
                 ),
-              if (widget.current != null) const SizedBox(width: 8),
-              Expanded(
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('关闭'),
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );

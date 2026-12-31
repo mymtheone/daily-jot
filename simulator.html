@@ -57,7 +57,7 @@
   .phone::before { content:''; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent); z-index:6; pointer-events:none; }
   .screen { flex: 1 1 auto; overflow-y: auto; padding: 18px 10px 24px; scrollbar-width: none; }
   .screen::-webkit-scrollbar { display: none; }
-  /* 现在值班卡片在日历上方，日历网格填满剩余高度 */
+  /* 现在值班卡片在日历下方且只在当月显示，日历网格填满剩余高度 */
   .cal-screen { display: flex; flex-direction: column; }
   .cal-screen .grid { flex: 1 0 auto; grid-auto-rows: minmax(84px, 1fr); }
   /* 上下切月动画（26px 轻移淡入），无左右切页动画 */
@@ -67,8 +67,8 @@
   .screen.anim-down { animation: monthInDown .26s cubic-bezier(.22,.61,.36,1); }
   .card { background: var(--glass); border: 1px solid var(--glass-hi); border-radius: 18px; padding: 14px; margin-bottom: 12px; backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); box-shadow: var(--glass-shadow); }
   .hero { background: linear-gradient(145deg, rgba(228,236,255,.82), rgba(255,255,255,.62)); padding: 18px 18px 12px; }
-  /* 日历上方的现在值班卡片：左侧姓名，右侧今日分段 */
-  .cal-today { margin: 4px 0 10px; }
+  /* 日历下方的现在值班卡片：左侧姓名，右侧今日分段 */
+  .cal-today { margin: 10px 0 2px; }
   .cal-today .card.hero { padding: 12px 14px; }
   .hero-cols { display: flex; align-items: stretch; gap: 12px; }
   .hero-left { flex: 0 0 38%; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
@@ -241,17 +241,15 @@
   .longmenu button { display: block; width: 100%; border: 0; background: transparent; color: #fff; padding: 9px 14px; text-align: center; font-size: 13px; cursor: pointer; border-radius: 8px; font-family: inherit; }
   .longmenu button.danger { color: #ff837a; }
   .longmenu button:hover { background: rgba(255,255,255,.12); }
-  /* 中文日期选择器 */
+  /* 首个轮替日中文日历：弹层与「前往 / 更多」同款玻璃二级页面，日期胶囊与 .mp-m 一致 */
   .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .dp-head button { border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.72); border-radius: 11px; width: 34px; height: 32px; font-size: 16px; cursor: pointer; color: var(--blue); box-shadow: var(--glass-shadow); }
-  .dp-head strong { font-size: 15px; font-weight: 650; }
+  .dp-head strong { font-size: 15px; font-weight: 650; color: var(--ink); }
   .dp-week { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-  .dp-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
-  .dp-day { aspect-ratio: 1; border: 0; border-radius: 12px; background: transparent; font-size: 14px; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .dp-day:hover { background: rgba(59,110,246,.1); }
-  .dp-day.sel { background: linear-gradient(135deg, #3b6ef6, #648aff); color: #fff; font-weight: 650; box-shadow: 0 4px 12px rgba(59,110,246,.28); }
-  .dp-day.today { border: 1px solid var(--blue); color: var(--blue); }
-  .dp-day.blank { cursor: default; }
+  .dp-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 8px; }
+  /* 日期按钮复用 .mp-m 的玻璃底色、蓝字与选中蓝渐变，额外标记今天描边 */
+  .dp-day { font-family: inherit; }
+  .dp-day.today { border: 1.5px solid var(--blue); }
+  .dp-blank { display: block; }
 </style>
 </head>
 <body>
@@ -382,7 +380,7 @@ const STATUTORY_SET = new Set(Object.values(STATUTORY_HOLIDAYS).flat());
 // 判断某日是否为法定节假日。
 function isStatutory(dayKey) { return STATUTORY_SET.has(dayKey); }
 
-// ---- 值班费计算（隐藏入口，仅长按「只看」后触发） ----
+// ---- 值班费计算（隐藏入口，仅长按「今天」按钮后触发） ----
 const DUTY_PAY = {
   workday_afternoon: 50,
   workday_night: 100,
@@ -870,7 +868,7 @@ function toast(msg) {
   clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 4200);
 }
 let animClass = '', settingsOpen = false, subModal = false;
-// 重绘主班表页面：日期农历、按钮栏、现在值班与日历。
+// 重绘主班表页面：日期农历、按钮栏、日历与当月才显示的现在值班。
 function render() {
   const el = document.getElementById('screen');
   el.className = 'cal-screen';
@@ -896,7 +894,8 @@ function renderSettingsSheet(animate) {
   const top = old ? old.scrollTop : 0;
   const ov = animate ? ' mp-overlay' : '', sh = animate ? ' mp-sheet' : '';
   m.innerHTML = '<div class="overlay'+ov+'" onclick="if(event.target===this)closeSettingsSheet()"><div class="sheet'+sh+'">'+
-    '<div class="mp-head"><h3>设置</h3><button class="btn mini" onclick="closeSettingsSheet()">关闭</button></div>'+
+    // 头部仅标题；关闭按钮已删除，点遮罩空白处关闭
+    '<div class="mp-head"><h3>设置</h3></div>'+
     setHTML()+'</div></div>';
   const cur = m.querySelector ? m.querySelector('.sheet') : null;
   if (cur) cur.scrollTop = top;
@@ -954,7 +953,7 @@ function todayHTML() {
   return h;
 }
 const PART_SHORT = {morning:'上', afternoon:'下', night:'晚', allDay:'全'};
-// 渲染当前月份的星期行与 7 列日历网格。
+// 渲染当前月份的星期行、7 列日历网格，以及日历下方只在当月显示的现在值班。
 function calHTML() {
   const map = monthMap(cy,cm), H = calendarHolidays();
   const first = new Date(cy,cm,1), leading = (first.getDay()+6)%7, days = new Date(cy,cm+1,0).getDate();
@@ -965,12 +964,11 @@ function calHTML() {
     '<div class="mtitle today-title"><div class="d">'+info.d+'<span>'+info.wd+'</span></div>'+
     (info.l ? '<div class="l">'+info.l+'</div>' : '')+'</div>'+
     '<div class="mbtns">'+
-    '<button class="today'+(atThisMonth?' off':'')+'"'+(atThisMonth?' disabled':'')+' onclick="goToday()">今天</button>'+
+    // 「今天」按钮：短按回本月，长按 800ms 进入隐藏的值班费计算（不能用 disabled，否则长按事件不触发）
+    '<button class="today'+(atThisMonth?' off':'')+'" ontouchstart="longPressTodayStart()" ontouchend="longPressTodayEnd()" onmousedown="longPressTodayStart()" onmouseup="longPressTodayEnd()" onmouseleave="longPressTodayEnd()" onclick="onTodayClick()">今天</button>'+
     '<button class="menubtn'+(focusPerson?' on':'')+'" onclick="openMoreMenu()" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'+
     '</div></div>';
-  // 现在值班（含右侧今日分段）在日历上方
-  h += '<div class="cal-today">'+todayHTML()+'</div>';
-  // 上下滑动切月只作用于日历网格；顶部日期栏与现在值班卡片固定不参与滑动
+  // 上下滑动切月只作用于日历网格；顶部日期栏固定不参与滑动
   h += '<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>'+
     '<div class="grid" ontouchstart="calSwipeStart(event)" ontouchmove="calSwipeMove(event)" ontouchend="calSwipeEnd(event)" onmousedown="calSwipeStart(event)" onmousemove="calSwipeMove(event)" onmouseup="calSwipeEnd(event)">';
   for (let i=0;i<cells;i++) {
@@ -998,6 +996,8 @@ function calHTML() {
     h += '</div>';
   }
   h += '</div>';   // 日历网格结束（图例已删除）
+  // 现在值班（含右侧今日分段）换回日历下方，且只在当月显示
+  if (atThisMonth) h += '<div class="cal-today">'+todayHTML()+'</div>';
   return h;
 }
 // ---- 「更多」收纳菜单：只看 / 前往 / 设置 ----
@@ -1008,7 +1008,8 @@ function openMoreMenu() {
   let h = '<div class="overlay mp-overlay" onclick="if(event.target===this)closeModal()"><div class="sheet mp-sheet">';
   h += '<div class="mp-head"><h3>更多</h3><button class="btn mini" onclick="closeModal()">关闭</button></div>';
   h += '<div class="menu-list">';
-  h += '<button class="menu-item" ontouchstart="longPressOnlyStart()" ontouchend="longPressOnlyEnd()" onmousedown="longPressOnlyStart()" onmouseup="longPressOnlyEnd()" onmouseleave="longPressOnlyEnd()" onclick="onOnlyClick()"><span>'+onlyText+'</span><span class="menu-arrow">›</span></button>';
+  // 「只看」恢复为纯短按；隐藏的值班费入口已转移到「今天」按钮长按
+  h += '<button class="menu-item" onclick="openFocusSheet()"><span>'+onlyText+'</span><span class="menu-arrow">›</span></button>';
   h += '<button class="menu-item" onclick="openMonthPicker()"><span>前往</span><span class="menu-arrow">›</span></button>';
   h += '<button class="menu-item" onclick="openSettingsSheet()"><span>设置</span><span class="menu-arrow">›</span></button>';
   h += '</div></div></div>';
@@ -1025,8 +1026,9 @@ function openFocusSheet() {
   h += '<div class="rule" style="margin:10px 0 6px">选择人员</div><div>'+
     (names.length ? names.map((n,i) => '<span class="chip'+(n===focusPerson?' chip-on':'')+'" onclick="setFocusPerson('+i+')">'+esc(fn(n))+'</span>').join('') : '<span class="rule">请先在「设置」里添加人员</span>')+
     '</div>';
-  h += '<div class="acts">'+(focusPerson ? '<button class="btn out" style="margin:0" onclick="clearFocus()">取消只看</button>' : '')+
-    '<button class="btn out" style="margin:0" onclick="closeModal()">关闭</button></div></div></div>';
+  // 底部操作：仅已选人时显示「取消只看」；关闭按钮已删除，点遮罩空白处关闭
+  if (focusPerson) h += '<div class="acts"><button class="btn out" style="margin:0" onclick="clearFocus()">取消只看</button></div>';
+  h += '</div></div>';
   document.getElementById('modal').innerHTML = h;
 }
 // 选择只看目标人员并立即刷新界面。
@@ -1254,7 +1256,7 @@ function fmtCN(key) {
   return p.length===3 ? p[0]+'年'+p[1]+'月'+p[2]+'日' : '';
 }
 let dpState = null;
-// 中文日历：选择第 i 位轮替人员的首个轮替日（替代浏览器 input[type=date] 的英文界面）
+// 中文日历：选择第 i 位轮替人员的首个轮替日；弹层与整体玻璃二级页面同款
 function openChineseDatePicker(i) {
   subModal = true;
   const cfg = (D.rotatingConfig && D.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i, D.rotatingConfig, D.people) };
@@ -1262,23 +1264,27 @@ function openChineseDatePicker(i) {
   dpState = { idx: i, year: cur.getFullYear(), month: cur.getMonth(), day: cfg.rotateStart || '' };
   renderChineseDatePicker();
 }
-// 渲染中文年月网格日历（首个轮替日专用，无年月切换）。
+// 渲染中文日期网格日历（首个轮替日专用，无年月下拉选择项，UI 与整体玻璃二级弹层一致）。
 function renderChineseDatePicker() {
   if (!dpState) return;
   const {year, month, day, idx} = dpState;
   const leading = (new Date(year, month, 1).getDay() + 6) % 7;
   const days = new Date(year, month + 1, 0).getDate();
-  let h = '<div class="overlay" onclick="if(event.target===this){dpState=null;closeSubModal()}"><div class="sheet">';
-  h += '<h3>'+esc(fn(D.rotating[idx]||'轮替人员'))+' · 首个轮替日</h3>';
-  h += '<div class="dp-head"><button onclick="dpShift(-1)">‹</button><strong>'+year+' 年 '+(month+1)+' 月</strong><button onclick="dpShift(1)">›</button></div>';
+  // 容器与「前往 / 更多 / 设置」共用 mp-overlay / mp-sheet / mp-head
+  let h = '<div class="overlay mp-overlay" onclick="if(event.target===this){dpState=null;closeSubModal()}"><div class="sheet mp-sheet">';
+  h += '<div class="mp-head"><h3>'+esc(fn(D.rotating[idx]||'轮替人员'))+' · 首个轮替日</h3>'+
+    '<button class="btn mini" onclick="dpState=null;closeSubModal()">取消</button></div>';
+  // 年月栏只有玻璃胶囊翻页箭头，不提供年份 / 月份下拉选择项
+  h += '<div class="dp-head"><button class="btn mini" onclick="dpShift(-1)">‹</button><strong>'+year+' 年 '+(month+1)+' 月</strong><button class="btn mini" onclick="dpShift(1)">›</button></div>';
   h += '<div class="dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="dp-grid">';
-  for (let b=0;b<leading;b++) h += '<span class="dp-day blank"></span>';
+  for (let b=0;b<leading;b++) h += '<span class="dp-blank"></span>';
   for (let n=1;n<=days;n++) {
     const key = year+'-'+pad(month+1)+'-'+pad(n);
-    const cls = 'dp-day'+(key===day?' sel':'')+(key===dk(TODAY)?' today':'');
+    // 日期按钮复用「前往」的 .mp-m 玻璃胶囊：选中 .on 蓝渐变，今天额外描边
+    const cls = 'mp-m dp-day'+(key===day?' on':'')+(key===dk(TODAY)?' today':'');
     h += '<button class="'+cls+'" onclick="dpPick(\''+key+'\')">'+n+'</button>';
   }
-  h += '</div><div class="acts"><button class="btn out" style="margin:0" onclick="dpClear()">清空</button><button class="btn out" style="margin:0" onclick="dpState=null;closeSubModal()">取消</button></div></div></div>';
+  h += '</div><div class="acts"><button class="btn mini" onclick="dpClear()">清空</button></div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
 // 中文日期面板按月翻页。
@@ -1390,7 +1396,8 @@ function openMonthPicker() { mpState = { year: Math.max(2026, cy), month: cm }; 
 function renderMonthPicker() {
   const { year, month } = mpState, years = mpYears();
   let h = '<div class="overlay mp-overlay" onclick="if(event.target===this){mpState=null;closeModal()}"><div class="sheet mp-sheet">';
-  h += '<div class="mp-head"><h3>前往</h3><button class="btn mini" onclick="mpState=null;closeModal()">取消</button></div>';
+  // 头部仅标题；取消按钮已删除，点遮罩空白处关闭
+  h += '<div class="mp-head"><h3>前往</h3></div>';
   // 年份与月份共用 .mp-grid / .mp-m，UI 与配色完全一致
   h += '<div class="mp-grid" style="margin-bottom:10px">'+
     years.map(y => '<button class="mp-m'+(y===year?' on':'')+'" onclick="mpSetYear('+y+')">'+y+'</button>').join('')+
@@ -1545,32 +1552,32 @@ function openDay(key) {
   h += '<div class="acts"><button class="btn fill" style="margin:0" onclick="detailDate=null;closeModal()">关闭</button></div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
-// ---- 值班费计算（隐藏入口：长按「只看」按钮触发） ----
-let longPressTimer = null, onlyLongPressFired = false;
-// 「只看」按钮长按开始计时（长按进入隐藏的值班费入口）。
-function longPressOnlyStart() {
+// ---- 值班费计算（隐藏入口：长按「今天」按钮触发） ----
+let longPressTimer = null, todayLongPressFired = false;
+// 「今天」按钮长按开始计时（长按进入隐藏的值班费入口）。
+function longPressTodayStart() {
   if (longPressTimer) clearTimeout(longPressTimer);
-  onlyLongPressFired = false;
+  todayLongPressFired = false;
   longPressTimer = setTimeout(() => {
-    onlyLongPressFired = true;
+    todayLongPressFired = true;
     longPressTimer = null;
     openCostCalc();
   }, 800);   // 长按 800ms 触发值班费计算
 }
-// 取消「只看」长按计时器。
-function longPressOnlyEnd() {
+// 取消「今天」长按计时器。
+function longPressTodayEnd() {
   if (longPressTimer) {
     clearTimeout(longPressTimer);
     longPressTimer = null;
   }
-  if (onlyLongPressFired) {
-    setTimeout(() => { onlyLongPressFired = false; }, 300);
+  if (todayLongPressFired) {
+    setTimeout(() => { todayLongPressFired = false; }, 300);
   }
 }
-// 「只看」按钮短按：打开只看弹层。
-function onOnlyClick() {
-  if (onlyLongPressFired) { onlyLongPressFired = false; return; }
-  openFocusSheet();
+// 「今天」按钮短按：回到今天所在月份；长按时不触发短按。
+function onTodayClick() {
+  if (todayLongPressFired) { todayLongPressFired = false; return; }
+  goToday();
 }
 // 打开值班费计算弹层。
 function openCostCalc() {

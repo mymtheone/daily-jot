@@ -8,6 +8,8 @@ class GlassMiniButton extends StatelessWidget {
   final String? label;
   final IconData? icon;
   final VoidCallback? onPressed;
+  /// 长按回调：用于承载隐藏入口（如「今天」长按进入值班费计算），不影响短按。
+  final VoidCallback? onLongPress;
   final double height;
   final double horizontalPadding;
   final double fontSize;
@@ -22,6 +24,7 @@ class GlassMiniButton extends StatelessWidget {
     this.label,
     this.icon,
     this.onPressed,
+    this.onLongPress,
     this.height = 30,
     this.horizontalPadding = 11,
     this.fontSize = 12,
@@ -66,6 +69,7 @@ class GlassMiniButton extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: onPressed,
+            onLongPress: onLongPress,
             borderRadius: BorderRadius.circular(r),
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: horizontalPadding),

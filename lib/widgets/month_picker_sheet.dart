@@ -87,22 +87,14 @@ class _MonthPickerSheetState extends State<_MonthPickerSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    '前往',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2C3140),
-                    ),
-                  ),
-                  GlassMiniButton(
-                    label: '取消',
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+              // 头部仅标题；取消按钮已删除，点遮罩空白处或下拉关闭
+              const Text(
+                '前往',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF2C3140),
+                ),
               ),
               const SizedBox(height: 14),
               _grid(

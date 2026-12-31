@@ -1,7 +1,7 @@
 name: daily_jot
 description: "从网上获取节假日调休、从手机日历读取农历节气并自动排值班表（季节班次 + 跨月连续 + 轮替，仅 Android）"
 publish_to: 'none'
-version: 1.2631.2+5
+version: 1.1231.3+6
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

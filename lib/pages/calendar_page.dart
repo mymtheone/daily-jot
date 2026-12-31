@@ -1,4 +1,4 @@
-// 唯一主页面·班表页：日期农历、现在值班卡片、竖向切月日历与更多菜单。
+// 唯一主页面·班表页：日期农历、竖向切月日历、当月才显示的现在值班卡片与更多菜单。
 
 import 'dart:ui';
 
@@ -17,7 +17,7 @@ import '../widgets/name_display.dart';
 import '../utils/lunar_calendar.dart';
 
 /// 唯一主页面 · 班表页：自绘 7 列月历（微信清爽风 + iOS 液态玻璃）。
-/// 左上角显示当天日期与农历，右侧「只看 / 今天 / 前往 / 设置」玻璃胶囊；
+/// 左上角显示当天日期与农历，右侧「今天 / 更多」玻璃胶囊，长按「今天」进入隐藏的值班费计算；
 /// 上下滑动用竖向 PageView 跟手切月（26px 轻移淡入），月份栏与星期行固定不参与滑动。
 /// 界面不显示任何值班费信息与颜色图例。
 /// 节假日 / 调休从网上获取，农历 / 节气 / 节日自动从手机日历只读获取；只排当月及之后，今天之前按今天的人员倒推。
@@ -157,7 +157,7 @@ class _CalendarPageState extends State<CalendarPage> {
       );
 
   /// 右上角「更多」收纳菜单：只看 / 前往 / 设置，与其他二级页面同款玻璃弹层。
-  /// 长按「只看」仍是隐藏的值班费计算入口。
+  /// 隐藏的值班费计算入口已移到「今天」按钮长按，菜单项只响应短按。
   Future<void> _openMoreSheet() async {
     final items = <(String, String)>[
       (
@@ -205,56 +205,47 @@ class _CalendarPageState extends State<CalendarPage> {
                   ],
                 ),
                 const SizedBox(height: 14),
+                // 菜单项均为纯短按；隐藏的值班费入口已转移到「今天」按钮长按
                 for (final e in items)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: GestureDetector(
-                      onLongPress: e.$1 == 'focus'
-                          ? () {
-                              Navigator.pop(sheetContext);
-                              WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => showDutyPaySheet(context),
-                              );
-                            }
-                          : null,
-                      child: InkWell(
-                        onTap: () => Navigator.pop(sheetContext, e.$1),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          height: 46,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.74),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.95),
+                    child: InkWell(
+                      onTap: () => Navigator.pop(sheetContext, e.$1),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        height: 46,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.74),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.95),
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x0F2A3464),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
                             ),
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x0F2A3464),
-                                blurRadius: 6,
-                                offset: Offset(0, 2),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              e.$2,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF2C3140),
                               ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                e.$2,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF2C3140),
-                                ),
-                              ),
-                              const Spacer(),
-                              const Icon(
-                                Icons.chevron_right,
-                                size: 18,
-                                color: Color(0xFF3B6EF6),
-                              ),
-                            ],
-                          ),
+                            ),
+                            const Spacer(),
+                            const Icon(
+                              Icons.chevron_right,
+                              size: 18,
+                              color: Color(0xFF3B6EF6),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -309,7 +300,7 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   @override
-  /// 构建单页班表：日期农历与按钮栏、现在值班、星期行、竖向切月日历。
+  /// 构建单页班表：日期农历与按钮栏、星期行、竖向切月日历，日历下方仅在当月显示现在值班。
   Widget build(BuildContext context) {
     final cm = _currentMonth;
     final now = DateTime.now();
@@ -317,7 +308,7 @@ class _CalendarPageState extends State<CalendarPage> {
     final atThisMonth = cm.year == now.year && cm.month == now.month;
     final todayLunar = LunarCalendar.of(now);
     const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
-    // 日历网格按剩余高度自适应行高；现在值班卡片在日历上方
+    // 日历网格按剩余高度自适应行高；现在值班卡片在日历下方且只在当月出现
     final leading = DateTime(cm.year, cm.month, 1).weekday - 1;
     final daysInMonth = DateTime(cm.year, cm.month + 1, 0).day;
     final rows = ((leading + daysInMonth) / 7).ceil();
@@ -380,6 +371,8 @@ class _CalendarPageState extends State<CalendarPage> {
                       label: '今天',
                       dimmed: atThisMonth,
                       onPressed: _goToday,
+                      // 隐藏入口：长按「今天」打开值班费计算（短按仍是回本月）
+                      onLongPress: () => showDutyPaySheet(context),
                       horizontalPadding: 10,
                     ),
                     const SizedBox(width: 5),
@@ -397,18 +390,6 @@ class _CalendarPageState extends State<CalendarPage> {
                   ],
                 ),
               ],
-            ),
-          ),
-          // 日历上方：现在值班（左侧姓名 + 右侧今日分段）
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: TodayOverview(
-                key: ValueKey(_todayRefreshKey),
-                focusPerson: widget.focusPerson,
-                focusOnly: widget.focusOnly,
-              ),
             ),
           ),
           // 星期行与竖向切月网格填满剩余高度
@@ -477,12 +458,25 @@ class _CalendarPageState extends State<CalendarPage> {
               },
             ),
           ),
+          // 日历下方：现在值班（左侧姓名 + 右侧今日分段），只在当月显示
+          if (atThisMonth)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+              child: SizedBox(
+                width: double.infinity,
+                child: TodayOverview(
+                  key: ValueKey(_todayRefreshKey),
+                  focusPerson: widget.focusPerson,
+                  focusOnly: widget.focusOnly,
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
 
-  /// 单月网格：行高按可用高度自适应，填满日历上方卡片以外的空间。
+  /// 单月网格：行高按可用高度自适应，填满日历下方卡片以外的空间。
   Widget _buildMonthGrid(
     DateTime month,
     ScheduleBundle bundle,
