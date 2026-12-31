@@ -105,8 +105,7 @@
   .monthbar .menubtn { width: 32px; padding: 0; }
   .monthbar .menubtn svg { width: 18px; height: 18px; fill: currentColor; }
   .monthbar .today:hover, .monthbar .menubtn:hover, .only:hover { background: rgba(255,255,255,.9); }
-  .monthbar .today:active, .monthbar .menubtn:active, .only:active { transform: scale(.97); }
-  .monthbar .menubtn.on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(59,110,246,.26); }
+  .monthbar .today:active,   .monthbar .menubtn:active, .only:active { transform: scale(.97); }
   .only.on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(59,110,246,.26), inset 0 1px 0 rgba(255,255,255,.35); }
   /* 当前已在本月时「今天」置灰且不可点，切到其他月恢复蓝色 */
   .monthbar .today.off { color: #9aa1b0; background: rgba(255,255,255,.52); border-color: rgba(255,255,255,.8); cursor: default; }
@@ -1007,7 +1006,8 @@ function calHTML() {
     '<div class="mtitle today-title">'+titleHtml+'</div>'+
     '<div class="mbtns">'+
     // 顶部只保留「更多」；「今天」移到页面底部悬浮，浏览当月时隐藏、其他月份显示
-    '<button class="menubtn'+(focusPerson?' on':'')+'" onclick="openMoreMenu()" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'+
+    // 聚焦（高亮/只看）生效后不再给「更多」加蓝色胶囊，保持普通玻璃样式
+    '<button class="menubtn" onclick="openMoreMenu()" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'+
     '</div></div>';
   // 上下滑动切月只作用于日历网格；顶部日期栏固定不参与滑动
   h += '<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>'+

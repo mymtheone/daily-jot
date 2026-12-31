@@ -378,12 +378,8 @@ class _CalendarPageState extends State<CalendarPage> {
                     GlassMiniButton(
                       icon: Icons.more_horiz,
                       horizontalPadding: 8,
-                      background: widget.focusPerson == null
-                          ? null
-                          : const Color(0xFF3B6EF6),
-                      foreground: widget.focusPerson == null
-                          ? const Color(0xFF3B6EF6)
-                          : Colors.white,
+                      // 聚焦（高亮/只看）生效后不再把「更多」变蓝胶囊，保持普通玻璃样式
+                      foreground: const Color(0xFF3B6EF6),
                       onPressed: _openMoreSheet,
                       onLongPress: () => showDutyPaySheet(context),
                     ),
