@@ -1,0 +1,4 @@
+FETCH FAILED: invalid zip data
+下载 CI 日志 zip...
+zip 大小: 49744
+[ERR] 错误: invalid zip data
