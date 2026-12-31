@@ -658,8 +658,21 @@ class _CalendarPageState extends State<CalendarPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                const SizedBox(height: 1),
-                ..._slotLines(list.take(3), type),
+                // 班次行区域：占满格子剩余固定高度（84px 行高），内容超出时
+                // 硬裁剪（不可滚动），避免 RenderFlex 溢出报错——测试用大字体
+                // 或极端内容时不再把整帧渲染弄挂
+                Expanded(
+                  child: ClipRect(
+                    child: SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _slotLines(list.take(3), type),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
