@@ -52,6 +52,15 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
     _only = widget.only;
   }
 
+  /// 已选中某人时切换显示方式直接生效并关闭弹层，不必再点一次人名。
+  void _setMode(bool only) {
+    if (widget.current != null) {
+      Navigator.pop(context, FocusChoice(widget.current, only));
+    } else {
+      setState(() => _only = only);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const blue = Color(0xFF3B6EF6);
@@ -77,14 +86,14 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
               const SizedBox(width: 10),
               GlassMiniButton(
                 label: '高亮显示',
-                onPressed: () => setState(() => _only = false),
+                onPressed: () => _setMode(false),
                 background: _only ? null : blue,
                 foreground: _only ? blue : Colors.white,
               ),
               const SizedBox(width: 6),
               GlassMiniButton(
                 label: '只看此人',
-                onPressed: () => setState(() => _only = true),
+                onPressed: () => _setMode(true),
                 background: _only ? blue : null,
                 foreground: _only ? Colors.white : blue,
               ),

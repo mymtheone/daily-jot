@@ -15,6 +15,7 @@ class LocalStore {
   static const _rotatingConfigKey = 'duty_rotating_config_v2'; // 每人独立起始日+周期
   static const _cycleKey = 'duty_rotate_cycle_days_v1'; // 旧版基准周期（保留兼容，默认周期已改为首位=值班人数+1，后每位+1）
   static const _overridesKey = 'duty_overrides_v1'; // slotId -> 手动覆盖姓名
+  static const _anchorKey = 'duty_schedule_anchor_v1'; // 排班锚点日：只在点「保存」时更新为当天
   static const _holidayCacheKey = 'duty_holiday_cache_v1'; // 年 -> {off, makeUp}
   static const _phoneLunarKey = 'duty_phone_calendar_lunar_v1'; // 手机日历农历/节气/节日缓存
 
@@ -274,6 +275,66 @@ class LocalStore {
     final m = await loadOverrides()
       ..remove(slotId);
     await _writeMap(_overridesKey, m);
+  }
+
+  /// 一次性提交设置页草稿（点「保存」时调用），改动在此之前只停留在页面草稿里。
+  /// 同时把草稿期间的改名同步到手动覆盖表。
+  Future<void> commitSettings({
+    required List<String> people,
+    required List<String> rotating,
+    required List<RotatorConfig> rotatingConfigs,
+    Map<String, String> renames = const {},
+  }) async {
+    final p = await SharedPreferences.getInstance();
+    final cleanPeople = people
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final cleanRotating = rotating
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final configs = rotatingConfigs.take(cleanRotating.length).toList();
+    while (configs.length < cleanRotating.length) {
+      configs.add(const RotatorConfig());
+    }
+    await p.setStringList(_peopleKey, cleanPeople);
+    await p.setStringList(_rotatingKey, cleanRotating);
+    await p.setString(
+      _rotatingConfigKey,
+      jsonEncode(configs.map((e) => e.toJson()).toList()),
+    );
+    if (renames.isNotEmpty) {
+      final ov = await loadOverrides();
+      var changed = false;
+      for (final entry in renames.entries) {
+        for (final k in ov.keys.toList()) {
+          if (ov[k] == entry.key) {
+            ov[k] = entry.value;
+            changed = true;
+          }
+        }
+      }
+      if (changed) await _writeMap(_overridesKey, ov);
+    }
+  }
+
+  // ---- 排班锚点日：未点「保存」时跨天不重排 ----
+  Future<DateTime?> loadScheduleAnchor() async {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString(_anchorKey);
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw);
+  }
+
+  Future<void> saveScheduleAnchor(DateTime day) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(
+      _anchorKey,
+      '${day.year.toString().padLeft(4, '0')}-'
+      '${day.month.toString().padLeft(2, '0')}-'
+      '${day.day.toString().padLeft(2, '0')}',
+    );
   }
 
   // ---- 网上节假日缓存 ----

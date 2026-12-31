@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'name_display.dart';
 
-/// 手动覆盖弹层（今日页分段 / 班表页日期详情共用）：直接从名单点选，或「恢复」自动轮换。
+/// 手动覆盖弹层（今日分段 / 班表日期详情共用）：直接从名单点选，或「恢复」自动轮换。
 /// 返回：姓名字符串 = 覆盖；空串 = 恢复自动；null = 取消。
 Future<String?> showPersonSheet(
   BuildContext context, {

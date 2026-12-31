@@ -70,19 +70,35 @@ class ScheduleService {
     return h;
   }
 
-  /// 从「今天」起排到指定日期（首页、节假日状态查询用）。
-  Future<ScheduleBundle> fromTodayTo(DateTime endDay) async {
+  /// 取排班锚点日：首次使用时以当天为锚点并立即锁定；
+  /// 之后跨天打开 App 只要没点「保存」就沿用该锚点，不重排已有班表。
+  Future<DateTime> _anchorDay() async {
+    final saved = await _store.loadScheduleAnchor();
+    if (saved != null) return DateTime(saved.year, saved.month, saved.day);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    return _build(today, endDay, anchorDay: today);
+    await _store.saveScheduleAnchor(today);
+    return today;
   }
 
-  /// 从当月 1 号起排到指定日期；今天之前按今天的值班人员倒推排上。
-  /// 只排当月及之后，上个月不排。
-  Future<ScheduleBundle> fromMonthStartTo(DateTime endDay) async {
+  /// 点「保存」时调用：把锚点更新为当天并刷新节假日，之后按新的今天重新排班。
+  Future<void> lockAnchorToToday() async {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    return _build(DateTime(now.year, now.month, 1), endDay, anchorDay: today);
+    await _store.saveScheduleAnchor(DateTime(now.year, now.month, now.day));
+    await refreshHolidays();
+  }
+
+  /// 从锚点日起排到指定日期（首页、节假日状态查询用）。
+  Future<ScheduleBundle> fromTodayTo(DateTime endDay) async {
+    final anchor = await _anchorDay();
+    return _build(anchor, endDay, anchorDay: anchor);
+  }
+
+  /// 从锚点所在月 1 号起排到指定日期；锚点之前按锚点日的值班人员倒推排上。
+  /// 只排锚点所在月及之后，上个月不排；未在「保存」中重新锚定时跨天保持不变。
+  Future<ScheduleBundle> fromMonthStartTo(DateTime endDay) async {
+    final anchor = await _anchorDay();
+    return _build(DateTime(anchor.year, anchor.month, 1), endDay, anchorDay: anchor);
   }
 
   Future<ScheduleBundle> _build(

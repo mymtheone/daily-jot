@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/duty_slot.dart';
+import 'home_page.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
 import '../widgets/day_colors.dart';
@@ -11,22 +12,25 @@ import '../widgets/month_picker_sheet.dart';
 import '../widgets/name_display.dart';
 import '../utils/lunar_calendar.dart';
 
-/// 页面 2 · 班表页：自绘 7 列月历（微信清爽风 + iOS 液态玻璃）。
-/// 顶部左侧显示年月，右侧「只看 / 今天 / 前往」三个玻璃胶囊：短按「只看」可选人高亮 / 只看此人，
-/// 长按「只看」打开隐藏的值班费计算；「今天」回到本月，「前往」跳转指定年月；
-/// 上下滑动用竖向 PageView 跟手切月（与左右切页动画一致），月份栏与星期行固定不参与滑动。
+/// 唯一主页面 · 班表页：自绘 7 列月历（微信清爽风 + iOS 液态玻璃）。
+/// 左上角显示当天日期与农历，右侧「只看 / 今天 / 前往 / 设置」玻璃胶囊；
+/// 上下滑动用竖向 PageView 跟手切月（26px 轻移淡入），月份栏与星期行固定不参与滑动。
 /// 界面不显示任何值班费信息与颜色图例。
 /// 节假日 / 调休从网上获取，农历 / 节气 / 节日自动从手机日历只读获取；只排当月及之后，今天之前按今天的人员倒推。
 class CalendarPage extends StatefulWidget {
+  final int reloadToken;
   final String? focusPerson;
   final bool focusOnly;
   final Future<void> Function(List<String> people) onOpenFocus;
+  final VoidCallback onOpenSettings;
 
   const CalendarPage({
     super.key,
+    this.reloadToken = 0,
     required this.focusPerson,
     required this.focusOnly,
     required this.onOpenFocus,
+    required this.onOpenSettings,
   });
 
   @override
@@ -42,6 +46,7 @@ class _CalendarPageState extends State<CalendarPage> {
   late final DateTime _baseMonth;
   late final PageController _monthController;
   int _page = _centerPage;
+  int _todayRefreshKey = 0; // 手动覆盖后联动刷新日历下方今日模块
   final Map<String, ScheduleBundle> _monthBundles = {};
   final Map<String, Map<String, List<DutySlot>>> _monthDays = {};
 
@@ -52,6 +57,15 @@ class _CalendarPageState extends State<CalendarPage> {
     _baseMonth = DateTime(now.year, now.month, 1);
     _monthController = PageController(initialPage: _centerPage);
     _preload(_centerPage);
+  }
+
+  @override
+  void didUpdateWidget(covariant CalendarPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reloadToken != oldWidget.reloadToken) {
+      _reload();
+      if (mounted) setState(() => _todayRefreshKey++);
+    }
   }
 
   @override
@@ -130,6 +144,125 @@ class _CalendarPageState extends State<CalendarPage> {
         _monthBundles[_monthKey(_currentMonth)]?.pickNames ?? const [],
       );
 
+  /// 右上角「更多」收纳菜单：只看 / 前往 / 设置，与其他二级页面同款玻璃弹层。
+  /// 长按「只看」仍是隐藏的值班费计算入口。
+  Future<void> _openMoreSheet() async {
+    final items = <(String, String)>[
+      (
+        'focus',
+        widget.focusPerson == null
+            ? '只看'
+            : '${displayName(widget.focusPerson!)}${widget.focusOnly ? ' · 只看' : ' · 高亮'}',
+      ),
+      ('go', '前往'),
+      ('settings', '设置'),
+    ];
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.9),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    const Text(
+                      '更多',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2C3140),
+                      ),
+                    ),
+                    const Spacer(),
+                    GlassMiniButton(
+                      label: '关闭',
+                      onPressed: () => Navigator.pop(sheetContext),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                for (final e in items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: GestureDetector(
+                      onLongPress: e.$1 == 'focus'
+                          ? () {
+                              Navigator.pop(sheetContext);
+                              WidgetsBinding.instance.addPostFrameCallback(
+                                (_) => showDutyPaySheet(context),
+                              );
+                            }
+                          : null,
+                      child: InkWell(
+                        onTap: () => Navigator.pop(sheetContext, e.$1),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          height: 46,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.74),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.95),
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x0F2A3464),
+                                blurRadius: 6,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                e.$2,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF2C3140),
+                                ),
+                              ),
+                              const Spacer(),
+                              const Icon(
+                                Icons.chevron_right,
+                                size: 18,
+                                color: Color(0xFF3B6EF6),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'focus') {
+      await _openFocus();
+    } else if (choice == 'go') {
+      await _openMonthPicker();
+    } else if (choice == 'settings') {
+      widget.onOpenSettings();
+    }
+  }
+
   Future<void> _onPersonChanged(DutySlot slot, String? name) async {
     slot.personName = name;
     if (name == null) {
@@ -138,6 +271,7 @@ class _CalendarPageState extends State<CalendarPage> {
       await _store.setOverride(slot.id, name);
     }
     await _reload();
+    if (mounted) setState(() => _todayRefreshKey++);
   }
 
   Future<void> _openDay(
@@ -150,8 +284,13 @@ class _CalendarPageState extends State<CalendarPage> {
       date: d,
       slots: byDay[DutySlot.dayKey(d)] ?? [],
       people: bundle.pickNames,
-      hasOverride: (id) => bundle.overrides.containsKey(id),
+      // 实时读最新 bundle，恢复自动后不再残留「已手动覆盖」
+      hasOverride: (id) =>
+          _monthBundles[_monthKey(_currentMonth)]?.overrides.containsKey(id) ??
+          false,
       onPersonChanged: _onPersonChanged,
+      onRefresh: () async =>
+          _monthDays[_monthKey(_currentMonth)]?[DutySlot.dayKey(d)] ?? [],
     );
   }
 
@@ -161,65 +300,67 @@ class _CalendarPageState extends State<CalendarPage> {
     final now = DateTime.now();
     final todayKey = DutySlot.dayKey(now);
     final atThisMonth = cm.year == now.year && cm.month == now.month;
-    final gz = LunarCalendar.yearGanZhiZodiac(cm.year, cm.month);
+    final todayLunar = LunarCalendar.of(now);
+    const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+    // 日历网格按剩余高度自适应行高；现在值班卡片在日历上方
+    final leading = DateTime(cm.year, cm.month, 1).weekday - 1;
+    final daysInMonth = DateTime(cm.year, cm.month + 1, 0).day;
+    final rows = ((leading + daysInMonth) / 7).ceil();
 
     return SafeArea(
       child: Column(
         children: [
-          // 顶部一行：左「年月」，右「只看 / 今天 / 前往」三个玻璃胶囊
+          // 顶部一行：左「当天日期 + 星期 + 农历」，右「今天 / 更多」玻璃胶囊
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
             child: Row(
               children: [
                 Expanded(
-                  child: RichText(
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '${cm.year} 年 ${cm.month} 月',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF2C3140),
-                          ),
-                        ),
-                        if (gz.isNotEmpty)
-                          TextSpan(
-                            text: '  $gz',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            '${now.month}月${now.day}日',
                             style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF1D212B),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '星期${weekdays[now.weekday - 1]}',
+                            style: const TextStyle(
+                              fontSize: 12,
                               color: Color(0xFF8C93A4),
                             ),
                           ),
+                        ],
+                      ),
+                      if (todayLunar != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          '${todayLunar.detailLabel} · '
+                          '${todayLunar.ganZhiYear}${todayLunar.zodiac}年',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF3B6EF6),
+                          ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 6),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // 长按「只看」是隐藏入口，界面不露出任何费用信息
-                    GestureDetector(
-                      onLongPress: () => showDutyPaySheet(context),
-                      child: GlassMiniButton(
-                        label: widget.focusPerson == null
-                            ? '只看'
-                            : '${displayName(widget.focusPerson!)}${widget.focusOnly ? ' · 只看' : ' · 高亮'}',
-                        onPressed: _openFocus,
-                        horizontalPadding: 10,
-                        background: widget.focusPerson == null
-                            ? null
-                            : const Color(0xFF3B6EF6),
-                        foreground: widget.focusPerson == null
-                            ? const Color(0xFF3B6EF6)
-                            : Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
                     GlassMiniButton(
                       label: '今天',
                       dimmed: atThisMonth,
@@ -228,52 +369,95 @@ class _CalendarPageState extends State<CalendarPage> {
                     ),
                     const SizedBox(width: 5),
                     GlassMiniButton(
-                      label: '前往',
-                      horizontalPadding: 10,
-                      onPressed: _openMonthPicker,
+                      icon: Icons.more_horiz,
+                      horizontalPadding: 8,
+                      background: widget.focusPerson == null
+                          ? null
+                          : const Color(0xFF3B6EF6),
+                      foreground: widget.focusPerson == null
+                          ? const Color(0xFF3B6EF6)
+                          : Colors.white,
+                      onPressed: _openMoreSheet,
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          // 星期行与月份栏留出间距
-          const Padding(
-            padding: EdgeInsets.fromLTRB(4, 8, 4, 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Text('一'),
-                Text('二'),
-                Text('三'),
-                Text('四'),
-                Text('五'),
-                Text('六'),
-                Text('日'),
-              ],
+          // 日历上方：现在值班（左侧姓名 + 右侧今日分段）
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: TodayOverview(
+                key: ValueKey(_todayRefreshKey),
+                focusPerson: widget.focusPerson,
+                focusOnly: widget.focusOnly,
+              ),
             ),
           ),
-          // 竖向 PageView：与左右切页完全一致的跟手滑动过渡
+          // 星期行与竖向切月网格填满剩余高度
           Expanded(
-            child: PageView.builder(
-              scrollDirection: Axis.vertical,
-              controller: _monthController,
-              onPageChanged: (p) {
-                setState(() => _page = p);
-                _preload(p);
-              },
-              itemCount: _totalPages,
-              itemBuilder: (ctx, p) {
-                final m = _monthAt(p);
-                final key = _monthKey(m);
-                final bundle = _monthBundles[key];
-                final byDay = _monthDays[key] ?? {};
-                if (bundle == null) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                return Align(
-                  alignment: Alignment.topCenter,
-                  child: _buildMonthGrid(m, bundle, byDay, todayKey),
+            child: LayoutBuilder(
+              builder: (context, cons) {
+                const weekH = 28.0;
+                const gap = 4.0;
+                const bottomPad = 4.0;
+                final cellExtent =
+                    ((cons.maxHeight - weekH - bottomPad - gap * (rows - 1)) /
+                            rows)
+                        .clamp(84.0, 220.0)
+                        .toDouble();
+                return Column(
+                  children: [
+                    SizedBox(
+                      height: weekH,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          Text('一'),
+                          Text('二'),
+                          Text('三'),
+                          Text('四'),
+                          Text('五'),
+                          Text('六'),
+                          Text('日'),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: cellExtent * rows + gap * (rows - 1) + bottomPad,
+                      child: PageView.builder(
+                        scrollDirection: Axis.vertical,
+                        controller: _monthController,
+                        onPageChanged: (p) {
+                          setState(() => _page = p);
+                          _preload(p);
+                        },
+                        itemCount: _totalPages,
+                        itemBuilder: (ctx, p) {
+                          final m = _monthAt(p);
+                          final key = _monthKey(m);
+                          final bundle = _monthBundles[key];
+                          final byDay = _monthDays[key] ?? {};
+                          if (bundle == null) {
+                            return const Center(
+                                child: CircularProgressIndicator());
+                          }
+                          return Align(
+                            alignment: Alignment.topCenter,
+                            child: _buildMonthGrid(
+                              m,
+                              bundle,
+                              byDay,
+                              todayKey,
+                              cellExtent,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -283,12 +467,13 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  /// 单月网格：格子按内容高度（90px）排布，不拉伸铺满整屏。
+  /// 单月网格：行高按可用高度自适应，填满日历上方卡片以外的空间。
   Widget _buildMonthGrid(
     DateTime month,
     ScheduleBundle bundle,
     Map<String, List<DutySlot>> byDay,
     String todayKey,
+    double cellExtent,
   ) {
     final cs = Theme.of(context).colorScheme;
     final first = DateTime(month.year, month.month, 1);
@@ -300,11 +485,11 @@ class _CalendarPageState extends State<CalendarPage> {
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
         mainAxisSpacing: 4,
         crossAxisSpacing: 4,
-        mainAxisExtent: 90,
+        mainAxisExtent: cellExtent,
       ),
       itemCount: cells,
       itemBuilder: (ctx, i) {
@@ -447,7 +632,7 @@ class _CalendarPageState extends State<CalendarPage> {
     );
   }
 
-  /// 月历格里的班次行：人名统一 12px、等比缩放不裁全名。
+  /// 月历格里的班次行：「上下晚」标签缩小、人名放大并等比缩放不裁全名。
   /// 周末 / 节假日的全天班把姓名放到「全」的下一行，缩进与工作日「下 姓名」里的姓名起始位置一致。
   /// 聚焦某人时，命中行高亮；其余行在高亮模式下淡化、在只看模式下隐藏（保留占位）。
   List<Widget> _slotLines(Iterable<DutySlot> slots, DayType dayType) {
@@ -456,14 +641,14 @@ class _CalendarPageState extends State<CalendarPage> {
     for (final s in slots) {
       final hit = widget.focusPerson != null && s.personName == widget.focusPerson;
       final labelStyle = TextStyle(
-        fontSize: 10,
+        fontSize: 8.5,
         color: hit ? blue : _partColor(s.part, dayType),
         fontWeight: hit
             ? FontWeight.w700
             : (dayType == DayType.workday ? FontWeight.w500 : FontWeight.w600),
       );
       final nameStyle = TextStyle(
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: hit ? FontWeight.w700 : FontWeight.w500,
         color: hit ? blue : const Color(0xFF303644),
       );

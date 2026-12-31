@@ -13,8 +13,10 @@ import '../widgets/name_display.dart';
 /// 农历 / 节气 / 节日自动从手机日历只读获取；点「保存」自动从网上更新节假日。
 class SettingsPage extends StatefulWidget {
   final Future<void> Function()? onHolidayUpdated;
+  /// 保存完成后收起设置弹层（回到班表页，不跳转其他页面）。
+  final VoidCallback? onSaved;
 
-  const SettingsPage({super.key, this.onHolidayUpdated});
+  const SettingsPage({super.key, this.onHolidayUpdated, this.onSaved});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -26,6 +28,7 @@ class _SettingsPageState extends State<SettingsPage> {
   List<String> _people = [];
   List<String> _rotating = [];
   List<RotatorConfig> _configs = [];
+  Map<String, String> _pendingRenames = {}; // 草稿期间的改名，保存时才同步覆盖表
   bool _refreshing = false;
   bool _loading = true;
   String? _addingKind; // 'p' / 'r'：末尾刚新增、待输入姓名的占位行
@@ -36,8 +39,10 @@ class _SettingsPageState extends State<SettingsPage> {
     _load();
   }
 
+  /// 从正式配置读取到页面草稿；仅在首次进入与点「保存」之后调用。
   Future<void> _load() async {
     _addingKind = null;
+    _pendingRenames = {};
     final people = await _store.loadPeople();
     final rotating = await _store.loadRotatingPeople();
     final configs = await _store.loadRotatingConfigs();
@@ -56,24 +61,59 @@ class _SettingsPageState extends State<SettingsPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  /// 点击编号就地输入数字（不弹框），把人员移动到该编号对应的位置。
-  Future<void> _applyPersonNumber(int index, int raw, int max) async {
+  /// 点击编号就地输入数字（不弹框），把人员移动到该编号对应的位置（只改草稿）。
+  void _applyPersonNumber(int index, int raw, int max) {
     final n = raw.clamp(1, max < 1 ? 1 : max) as int;
     if (n - 1 == index) return;
-    await _store.movePerson(index, n - 1);
-    await _load();
+    setState(() {
+      final moved = _people.removeAt(index);
+      _people.insert(n - 1, moved);
+    });
     _msg('已设为第 $n 号');
   }
 
-  Future<void> _applyRotatingNumber(int index, int raw, int max) async {
+  void _applyRotatingNumber(int index, int raw, int max) {
     final n = raw.clamp(1, max < 1 ? 1 : max) as int;
     if (n - 1 == index) return;
-    await _store.moveRotatingPerson(index, n - 1);
-    await _load();
+    setState(() {
+      final moved = _rotating.removeAt(index);
+      _rotating.insert(n - 1, moved);
+      if (index < _configs.length) {
+        final c = _configs.removeAt(index);
+        _configs.insert(n - 1, c);
+      }
+    });
     _msg('轮替人员已设为第 $n 号');
   }
 
-  /// 点「添加」不弹框：直接在名单末尾增加一行并进入内联编辑。
+  void _movePerson(int from, int to) {
+    if (from < 0 || from >= _people.length || to < 0 || to >= _people.length) {
+      return;
+    }
+    setState(() {
+      final n = _people.removeAt(from);
+      _people.insert(to, n);
+    });
+  }
+
+  void _moveRotatingPerson(int from, int to) {
+    if (from < 0 ||
+        from >= _rotating.length ||
+        to < 0 ||
+        to >= _rotating.length) {
+      return;
+    }
+    setState(() {
+      final n = _rotating.removeAt(from);
+      _rotating.insert(to, n);
+      if (from < _configs.length) {
+        final c = _configs.removeAt(from);
+        _configs.insert(to, c);
+      }
+    });
+  }
+
+  /// 点「添加」不弹框：直接在名单末尾增加一行并进入内联编辑（只改草稿）。
   void _addPerson() {
     if (_people.contains('')) return;
     setState(() {
@@ -82,71 +122,113 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
-  void _addRotating() {
+  Future<void> _addRotating() async {
     if (_rotating.contains('')) return;
+    final cycle = await _store.defaultRotateCycleFor(_configs.length);
+    if (!mounted) return;
     setState(() {
       _addingKind = 'r';
       _rotating.add('');
-      _configs.add(const RotatorConfig());
+      _configs.add(RotatorConfig(rotateCycle: cycle));
     });
   }
 
-  Future<void> _commitNewPerson(String raw) async {
+  void _commitNewPerson(String raw) {
     final v = raw.trim();
-    if (v.isEmpty || _people.any((e) => e.isNotEmpty && e == v)) {
-      if (v.isNotEmpty) _msg('添加失败：已存在同名人员');
-      await _load();
+    if (v.isEmpty) {
+      setState(() => _people.remove(''));
       return;
     }
-    await _store.addPerson(v);
-    await _load();
+    if (_people.any((e) => e.isNotEmpty && e == v)) {
+      _msg('添加失败：已存在同名人员');
+      setState(() => _people.remove(''));
+      return;
+    }
+    setState(() {
+      final i = _people.indexOf('');
+      if (i >= 0) _people[i] = v;
+    });
   }
 
-  Future<void> _commitNewRotating(String raw) async {
+  void _commitNewRotating(String raw) {
     final v = raw.trim();
-    if (v.isEmpty || _rotating.any((e) => e.isNotEmpty && e == v)) {
-      if (v.isNotEmpty) _msg('添加失败：已存在同名轮替人员');
-      await _load();
+    if (v.isEmpty) {
+      setState(() {
+        final i = _rotating.indexOf('');
+        if (i >= 0) {
+          _rotating.removeAt(i);
+          if (i < _configs.length) _configs.removeAt(i);
+        }
+      });
       return;
     }
-    await _store.addRotatingPerson(v);
-    await _load();
+    if (_rotating.any((e) => e.isNotEmpty && e == v)) {
+      _msg('添加失败：已存在同名轮替人员');
+      setState(() {
+        final i = _rotating.indexOf('');
+        if (i >= 0) {
+          _rotating.removeAt(i);
+          if (i < _configs.length) _configs.removeAt(i);
+        }
+      });
+      return;
+    }
+    setState(() {
+      final i = _rotating.indexOf('');
+      if (i >= 0) _rotating[i] = v;
+    });
     _msg('已添加轮替人员「${displayName(v)}」，请在下方设置首个轮替日和周期');
   }
 
-  Future<void> _cancelNew() async => _load();
+  void _cancelNew() {
+    setState(() {
+      final i = _rotating.indexOf('');
+      if (i >= 0) {
+        _rotating.removeAt(i);
+        if (i < _configs.length) _configs.removeAt(i);
+      }
+      _people.remove('');
+    });
+  }
 
-  Future<void> _renamePerson(String oldName, String newName) async {
-    final ok = await _store.renamePerson(oldName, newName);
-    if (!ok) {
+  void _renamePerson(String oldName, String newName) {
+    final n = newName.trim();
+    if (n.isEmpty || _people.contains(n)) {
       _msg('修改失败：新姓名为空或与现有人员重名');
-      await _load();
       return;
     }
-    await _load();
-    _msg('已将「${displayName(oldName)}」改为「${displayName(newName)}」，班表已按新姓名重算');
+    final i = _people.indexOf(oldName);
+    if (i < 0) return;
+    setState(() => _people[i] = n);
+    _pendingRenames[oldName] = n;
+    _msg('已将「${displayName(oldName)}」改为「${displayName(n)}」，点「保存」后同步班表');
   }
 
-  Future<void> _renameRotating(String oldName, String newName) async {
-    final ok = await _store.renameRotatingPerson(oldName, newName);
-    if (!ok) {
+  void _renameRotating(String oldName, String newName) {
+    final n = newName.trim();
+    if (n.isEmpty || _rotating.contains(n)) {
       _msg('修改失败：新姓名为空或与现有轮替人员重名');
-      await _load();
       return;
     }
-    await _load();
-    _msg('轮替人员「${displayName(oldName)}」已改为「${displayName(newName)}」');
+    final i = _rotating.indexOf(oldName);
+    if (i < 0) return;
+    setState(() => _rotating[i] = n);
+    _pendingRenames[oldName] = n;
+    _msg('轮替人员「${displayName(oldName)}」已改为「${displayName(n)}」');
   }
 
-  Future<void> _deletePerson(String name) async {
-    await _store.removePerson(name);
-    await _load();
-    _msg('已删除「${displayName(name)}」');
+  void _deletePerson(String name) {
+    setState(() => _people.remove(name));
+    _msg('已删除「${displayName(name)}」，点「保存」后同步班表');
   }
 
-  Future<void> _deleteRotating(String name) async {
-    await _store.removeRotatingPerson(name);
-    await _load();
+  void _deleteRotating(String name) {
+    final i = _rotating.indexOf(name);
+    if (i < 0) return;
+    setState(() {
+      _rotating.removeAt(i);
+      if (i < _configs.length) _configs.removeAt(i);
+    });
     _msg('已删除轮替人员「${displayName(name)}」');
   }
 
@@ -164,8 +246,15 @@ class _SettingsPageState extends State<SettingsPage> {
     );
     if (picked == null) return;
     final key = DutySlot.dayKey(picked);
-    await _store.setRotatorStart(index, key);
-    await _load();
+    setState(() {
+      while (_configs.length <= index) {
+        _configs.add(const RotatorConfig());
+      }
+      _configs[index] = RotatorConfig(
+        rotateStart: key,
+        rotateCycle: _configs[index].rotateCycle,
+      );
+    });
     _msg('${displayName(_rotating[index])} 的首个轮替日已设为 $key');
   }
 
@@ -174,25 +263,42 @@ class _SettingsPageState extends State<SettingsPage> {
     final c = (v == null || v < 1)
         ? await _store.defaultRotateCycleFor(index)
         : v;
-    await _store.setRotatorCycle(index, c);
-    await _load();
+    if (!mounted) return;
+    setState(() {
+      while (_configs.length <= index) {
+        _configs.add(RotatorConfig(rotateCycle: c));
+      }
+      _configs[index] = RotatorConfig(
+        rotateStart: _configs[index].rotateStart,
+        rotateCycle: c,
+      );
+    });
     _msg('${displayName(_rotating[index])} 的轮替周期已设为每 $c 天');
   }
 
-  /// 「保存」：自动从手机日历只读获取农历 / 节气 / 节日，
-  /// 并自动从网上更新节假日（重建各页数据），停留在当前页不返回。
+  /// 「保存」：一次性提交设置页草稿到正式配置（班表此刻才同步更新），
+  /// 同时把排班锚点重设为当天、从手机日历只读同步农历节气、从网上更新节假日，停留在当前页不返回。
   Future<void> _save() async {
     if (_refreshing) return;
     setState(() => _refreshing = true);
+    await _store.commitSettings(
+      people: _people,
+      rotating: _rotating,
+      rotatingConfigs: _configs,
+      renames: _pendingRenames,
+    );
+    _pendingRenames = {};
     await PhoneCalendarService().sync();
     final cb = widget.onHolidayUpdated;
     if (cb != null) {
       await cb();
     } else {
-      await _service.refreshHolidays();
+      await _service.lockAnchorToToday();
     }
+    await _load();
     if (!mounted) return;
     setState(() => _refreshing = false);
+    widget.onSaved?.call();
   }
 
   /// 正式人员一行：序号 + 姓名框（点一下直接改、点 × 删人）+ ↑↓ 调顺序。
@@ -201,9 +307,9 @@ class _SettingsPageState extends State<SettingsPage> {
     required int total,
     required String name,
     required String keyPrefix,
-    required Future<void> Function(String oldName, String newName) onRename,
-    required Future<void> Function(String name) onDelete,
-    required Future<void> Function(int from, int to) onMove,
+    required void Function(String oldName, String newName) onRename,
+    required void Function(String name) onDelete,
+    required void Function(int from, int to) onMove,
     required void Function(int target) onSetNumber,
     required bool autoStart,
     required VoidCallback onCancel,
@@ -286,10 +392,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         keyPrefix: 'p',
                         onRename: _renamePerson,
                         onDelete: _deletePerson,
-                        onMove: (a, b) async {
-                          await _store.movePerson(a, b);
-                          await _load();
-                        },
+                        onMove: _movePerson,
                         onSetNumber: (target) =>
                             _applyPersonNumber(i, target, _people.length),
                         autoStart: _addingKind == 'p' &&
@@ -332,10 +435,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             : _renameRotating(old, v),
                         onDelete: (n) =>
                             n.isEmpty ? _cancelNew() : _deleteRotating(n),
-                        onMove: (a, b) async {
-                          await _store.moveRotatingPerson(a, b);
-                          await _load();
-                        },
+                        onMove: _moveRotatingPerson,
                         onPickStart: () => _pickStartDate(i),
                         onSaveCycle: (text) => _saveCycle(i, text),
                         onSetNumber: (target) =>
@@ -373,9 +473,9 @@ class _RotatorRow extends StatefulWidget {
   final int total;
   final String name;
   final RotatorConfig config;
-  final Future<void> Function(String oldName, String newName) onRename;
-  final Future<void> Function(String name) onDelete;
-  final Future<void> Function(int from, int to) onMove;
+  final void Function(String oldName, String newName) onRename;
+  final void Function(String name) onDelete;
+  final void Function(int from, int to) onMove;
   final Future<void> Function() onPickStart;
   final Future<void> Function(String text) onSaveCycle;
   final void Function(int target) onSetNumber;
@@ -649,21 +749,8 @@ class _NameChipState extends State<_NameChip> {
   @override
   Widget build(BuildContext context) {
     if (_editing) {
-      // 与整体玻璃风格一致的内联姓名输入框
-      return Container(
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(15),
-          // 单框玻璃胶囊：不再叠加蓝色外扩光圈，避免看起来像两个框
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0F2A3464),
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: SizedBox(
+      // 与序号编辑态同款的单层蓝边玻璃胶囊：不再有外层容器造成框中框
+      return SizedBox(
           width: 140,
           height: 34,
           child: TextField(
@@ -683,7 +770,7 @@ class _NameChipState extends State<_NameChip> {
               hintText: '输入姓名',
               hintStyle: TextStyle(fontSize: 13, color: Color(0xFFA0A6B4)),
               filled: true,
-              fillColor: Color(0x00FFFFFF),
+              fillColor: Color(0xEBFFFFFF),
               contentPadding: EdgeInsets.symmetric(horizontal: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(15)),
@@ -699,7 +786,6 @@ class _NameChipState extends State<_NameChip> {
               ),
             ),
           ),
-        ),
       );
     }
     // 微信风：点姓名直接改，长按在姓名位置弹「删除 / 取消」，姓名后无 ×
@@ -907,15 +993,13 @@ class _GlassNumberBadgeState extends State<GlassNumberBadge> {
     );
     if (_editing) {
       return Container(
-        width: 30,
-        height: 28,
+        width: 34,
+        height: 30,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.94),
-          border: Border.all(
-            color: const Color(0xFF3B6EF6).withValues(alpha: 0.85),
-          ),
-          borderRadius: BorderRadius.circular(14),
+          color: const Color(0xEBFFFFFF),
+          border: Border.all(color: const Color(0xFF3B6EF6)),
+          borderRadius: BorderRadius.circular(15),
           boxShadow: const [
             BoxShadow(
               color: Color(0x0F2A3464),

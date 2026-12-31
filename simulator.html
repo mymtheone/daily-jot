@@ -53,31 +53,33 @@
     display: flex; flex-direction: column;
   }
   .phone::before { content:''; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent); z-index:6; pointer-events:none; }
-  .screen { flex: 1 1 auto; overflow-y: auto; padding: 18px 10px 68px; scrollbar-width: none; }
+  .screen { flex: 1 1 auto; overflow-y: auto; padding: 18px 10px 24px; scrollbar-width: none; }
   .screen::-webkit-scrollbar { display: none; }
-  /* 首页内容垂直居中；班表页网格按内容高度排布，不铺满整屏 */
-  .home-screen { display: flex; flex-direction: column; justify-content: center; }
+  /* 现在值班卡片在日历上方，日历网格填满剩余高度 */
   .cal-screen { display: flex; flex-direction: column; }
-  .cal-screen .grid { flex: 0 0 auto; grid-auto-rows: auto; }
-  /* 微信风过渡：左右切页与上下切月动画完全一致（26px 轻移淡入） */
-  @keyframes pageInRight { from { opacity: .55; transform: translateX(26px); } to { opacity: 1; transform: none; } }
-  @keyframes pageInLeft { from { opacity: .55; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+  .cal-screen .grid { flex: 1 0 auto; grid-auto-rows: minmax(84px, 1fr); }
+  /* 上下切月动画（26px 轻移淡入），无左右切页动画 */
   @keyframes monthInUp { from { opacity: .55; transform: translateY(26px); } to { opacity: 1; transform: none; } }
   @keyframes monthInDown { from { opacity: .55; transform: translateY(-26px); } to { opacity: 1; transform: none; } }
-  .screen.anim-right { animation: pageInRight .26s cubic-bezier(.22,.61,.36,1); }
-  .screen.anim-left { animation: pageInLeft .26s cubic-bezier(.22,.61,.36,1); }
   .screen.anim-up { animation: monthInUp .26s cubic-bezier(.22,.61,.36,1); }
   .screen.anim-down { animation: monthInDown .26s cubic-bezier(.22,.61,.36,1); }
-  .tabs { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; background: rgba(255,255,255,.94); border-top: 1px solid rgba(140,150,180,.16); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); }
-  .tabs button { flex: 1; border: 0; background: transparent; padding: 7px 0 8px; font-size: 11px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: color .2s; }
-  .tabs button svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .tabs button.on { color: var(--blue); font-weight: 600; }
   .card { background: var(--glass); border: 1px solid var(--glass-hi); border-radius: 18px; padding: 14px; margin-bottom: 12px; backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); box-shadow: var(--glass-shadow); }
-  .hero { background: linear-gradient(145deg, rgba(228,236,255,.82), rgba(255,255,255,.62)); padding: 24px 20px 26px; }
-  .home-screen .card:last-child { margin-bottom: 0; }
+  .hero { background: linear-gradient(145deg, rgba(228,236,255,.82), rgba(255,255,255,.62)); padding: 18px 18px 12px; }
+  /* 日历上方的现在值班卡片：左侧姓名，右侧今日分段 */
+  .cal-today { margin: 4px 0 10px; }
+  .cal-today .card.hero { padding: 12px 14px; }
+  .hero-cols { display: flex; align-items: stretch; gap: 12px; }
+  .hero-left { flex: 0 0 38%; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .hero-right { flex: 1 1 auto; min-width: 0; border-left: 1px solid rgba(140,150,180,.16); padding-left: 12px; }
   .hero .label { font-size: 12px; color: #6b78a8; font-weight: 600; }
-  .hero .name { font-size: 34px; font-weight: 700; margin: 14px 0 8px; letter-spacing: -.02em; }
-  .hero .sub { font-size: 12px; color: #6b78a8; line-height: 1.6; }
+  .hero .name { font-size: 28px; font-weight: 700; margin: 8px 0 4px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero .sub { font-size: 11px; color: #6b78a8; line-height: 1.5; }
+  .seg-head { font-size: 11px; font-weight: 600; color: #6b78a8; margin-bottom: 2px; }
+  .seg { padding: 4px 6px; margin: 0 -6px; border-radius: 10px; cursor: pointer; border-bottom: 1px solid rgba(140,150,180,.12); }
+  .seg:last-child { border-bottom: 0; }
+  .seg-t { font-size: 12px; font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 4px; }
+  .seg-t .seg-ov { font-size: 9px; color: var(--blue); }
+  .seg-s { font-size: 10px; color: #8c93a4; line-height: 1.3; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(140,150,180,.13); }
   .row:last-child { border-bottom: 0; }
   .row .t { font-size: 13px; font-weight: 500; }
@@ -91,23 +93,32 @@
   .btn.mini:disabled { color: var(--muted); opacity: .55; cursor: default; }
   .monthbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; padding: 0 2px; }
   .monthbar .mtitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .monthbar .today-title { white-space: normal; line-height: 1.2; }
+  .monthbar .today-title .d { font-size: 18px; font-weight: 650; color: var(--ink); }
+  .monthbar .today-title .d span { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  .monthbar .today-title .l { font-size: 12px; color: var(--blue); margin-top: 3px; }
   .monthbar strong { font-size: 14px; font-weight: 600; color: #2c3140; }
   .monthbar .mbtns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-  .monthbar .today, .monthbar .go, .only { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.68); color: var(--blue); border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); box-shadow: var(--glass-shadow); transition: background .2s, transform .14s; white-space: nowrap; -webkit-touch-callout: none; user-select: none; }
-  .monthbar .today:hover, .monthbar .go:hover, .only:hover { background: rgba(255,255,255,.9); }
-  .monthbar .today:active, .monthbar .go:active, .only:active { transform: scale(.97); }
+  .monthbar .today, .monthbar .menubtn, .only { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 30px; padding: 0 10px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.68); color: var(--blue); border-radius: 15px; font-size: 12px; font-weight: 600; cursor: pointer; backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); box-shadow: var(--glass-shadow); transition: background .2s, transform .14s; white-space: nowrap; -webkit-touch-callout: none; user-select: none; }
+  .monthbar .menubtn { width: 32px; padding: 0; }
+  .monthbar .menubtn svg { width: 18px; height: 18px; fill: currentColor; }
+  .monthbar .today:hover, .monthbar .menubtn:hover, .only:hover { background: rgba(255,255,255,.9); }
+  .monthbar .today:active, .monthbar .menubtn:active, .only:active { transform: scale(.97); }
+  .monthbar .menubtn.on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(59,110,246,.26); }
   .only.on { background: linear-gradient(135deg, rgba(59,110,246,.94), rgba(88,132,255,.9)); color: #fff; border-color: rgba(255,255,255,.9); box-shadow: 0 4px 14px rgba(59,110,246,.26), inset 0 1px 0 rgba(255,255,255,.35); }
   /* 当前已在本月时「今天」置灰且不可点，切到其他月恢复蓝色 */
   .monthbar .today.off { color: #9aa1b0; background: rgba(255,255,255,.52); border-color: rgba(255,255,255,.8); cursor: default; }
   .monthbar .today.off:hover { background: rgba(255,255,255,.52); }
   .monthbar .today.off:active { transform: none; }
-  /* 今日页聚焦高亮 / 淡化 / 隐藏，与班表页语义一致 */
+  /* 聚焦高亮 / 淡化 / 隐藏 */
   .hero .name.focus-hit { display: inline-block; padding: 2px 12px; border-radius: 16px; background: rgba(59,110,246,.15); box-shadow: inset 0 0 0 1px rgba(59,110,246,.38); color: var(--blue); }
   .row.focus-hit { background: rgba(59,110,246,.13); border-radius: 14px; padding: 9px 12px; box-shadow: inset 0 0 0 1px rgba(59,110,246,.3); }
   .row.focus-hit .t { color: var(--blue); font-weight: 600; }
-  .row.focus-mute { opacity: .42; }
-  .row.focus-hide, .hero .name.focus-hide { visibility: hidden; }
-  .week { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 11px; color: var(--muted); margin-top: 8px; padding: 0 0 7px; }
+  .seg.focus-hit { background: rgba(59,110,246,.13); box-shadow: inset 0 0 0 1px rgba(59,110,246,.3); }
+  .seg.focus-hit .seg-t { color: var(--blue); font-weight: 600; }
+  .row.focus-mute, .seg.focus-mute { opacity: .42; }
+  .row.focus-hide, .seg.focus-hide, .hero .name.focus-hide { visibility: hidden; }
+  .week { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 11px; color: var(--muted); margin-top: 0; padding: 0 0 7px; }
   /* 网格内垂直手势交给 JS 切月，避免被 .screen 的原生纵向滚动抢走 */
   .grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; touch-action: pan-x; }
   .cell { min-height: 84px; border-radius: 12px; padding: 4px 4px 3px; cursor: pointer; background: rgba(255,255,255,.68); border: 1px solid rgba(255,255,255,.9); box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); overflow: visible; transition: transform .14s, border-color .14s; }
@@ -135,7 +146,7 @@
   .mp-m:hover { background: rgba(255,255,255,.92); }
   .mp-m.on { background: linear-gradient(135deg, #3b6ef6, #648aff); color: #fff; box-shadow: 0 4px 12px rgba(59,110,246,.26); }
   .cell .l { font-size: 12px; color: #303644; line-height: 1.32; margin-top: 2px; white-space: nowrap; overflow: hidden; font-weight: 500; }
-  .cell .l .p { color: #8c93a4; font-size: 9.5px; margin-right: 1px; font-weight: 500; }
+  .cell .l .p { color: #8c93a4; font-size: 8.5px; margin-right: 1px; font-weight: 500; }
   .cell .l .p.afternoon { color: #c9863b; }
   .cell .l .p.night { color: #7a6bd6; }
   .cell .l .p.allDay { color: #dc5b58; }
@@ -144,7 +155,7 @@
   .cell.holiday .l .p.morning, .cell.weekend .l .p.morning, .cell.makeup .l .p.morning { color: #7c8599; }
   .cell.holiday .l .p.afternoon, .cell.weekend .l .p.afternoon, .cell.makeup .l .p.afternoon { color: #b8763a; }
   .cell.holiday .l .p.night, .cell.weekend .l .p.night, .cell.makeup .l .p.night { color: #5f64be; }
-  .cell .l .nm { white-space: nowrap; font-size: 9.5px; }
+  .cell .l .nm { white-space: nowrap; font-size: 11.5px; }
   .cell .l.center { text-align: center; }
   .cell .l .indent { display: inline-block; width: 9px; }
   /* 人员聚焦：高亮某人 / 隐藏其他人（保留占位，格子高度不变） */
@@ -191,25 +202,19 @@
   .overlay { position: absolute; inset: 0; background: rgba(26,32,54,.32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; z-index: 5; }
   .sheet { width: 100%; background: rgba(255,255,255,.86); border-top: 1px solid rgba(255,255,255,.95); border-radius: 24px 24px 0 0; padding: 18px 16px 22px; max-height: 84%; overflow-y: auto; backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 -12px 40px rgba(40,52,100,.14); }
   .sheet h3 { margin: 0 0 10px; font-size: 16px; font-weight: 650; }
-  .today-bar { padding: 12px 16px; margin: 0 0 12px; border-radius: 16px; background: rgba(59,110,246,.07); border: 1px solid rgba(255,255,255,.92); box-shadow: var(--glass-shadow); }
-  .today-bar .d { font-size: 19px; font-weight: 650; letter-spacing: .2px; color: var(--ink); }
-  .today-bar .d span { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 8px; }
-  .today-bar .l { font-size: 13px; color: var(--blue); margin-top: 4px; }
-  /* 「前往」弹层：弹出滑入；年份面板复用同一弹出动画 */
+  /* 「前往」弹层：弹出滑入；年份列表与月份列表使用同一套胶囊 UI 与配色 */
   @keyframes sheetPop { from { opacity: .4; transform: translateY(28px) scale(.985); } to { opacity: 1; transform: none; } }
   @keyframes fadePop { from { opacity: 0; } to { opacity: 1; } }
   .mp-overlay { animation: fadePop .22s ease-out; }
   .mp-sheet { animation: sheetPop .28s cubic-bezier(.22,.61,.36,1); }
   .mp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .mp-head h3 { margin: 0; font-size: 16px; font-weight: 650; color: var(--ink); }
-  .mp-year-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .mp-arrow, .mp-year-trigger { height: 34px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.78); color: var(--blue); border-radius: 17px; box-shadow: var(--glass-shadow); cursor: pointer; font-family: inherit; backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); }
-  .mp-arrow { width: 34px; font-size: 17px; color: #5d6475; }
-  .mp-arrow:disabled { opacity: .38; cursor: default; }
-  .mp-year-trigger { flex: 1; font-size: 14px; font-weight: 650; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .mp-year-trigger .chev { width: 14px; height: 14px; transition: transform .2s; }
-  .mp-year-trigger.open .chev { transform: rotate(180deg); }
-  .mp-year-panel { animation: sheetPop .28s cubic-bezier(.22,.61,.36,1); padding: 12px; margin-bottom: 12px; border-radius: 16px; background: rgba(59,110,246,.06); border: 1px solid rgba(255,255,255,.94); box-shadow: var(--glass-shadow); }
+  /* 「更多」收纳菜单：与二级页面同款玻璃行 */
+  .menu-list { display: flex; flex-direction: column; gap: 8px; }
+  .menu-item { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.74); color: var(--ink); border-radius: 14px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; box-shadow: var(--glass-shadow); backdrop-filter: blur(14px) saturate(165%); -webkit-backdrop-filter: blur(14px) saturate(165%); -webkit-touch-callout: none; user-select: none; }
+  .menu-item:hover { background: rgba(255,255,255,.92); }
+  .menu-item:active { transform: scale(.99); }
+  .menu-arrow { color: var(--blue); font-size: 18px; font-weight: 400; }
   .mp-year-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
   .mp-y { height: 32px; border: 1px solid var(--glass-hi); background: rgba(255,255,255,.82); color: var(--ink); border-radius: 16px; font-size: 12px; font-family: inherit; cursor: pointer; box-shadow: var(--glass-shadow); }
   .mp-y.on { background: rgba(59,110,246,.94); color: #fff; font-weight: 600; }
@@ -227,7 +232,8 @@
   .num { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.72); border: 1px solid var(--glass-hi); color: var(--blue); align-items: center; justify-content: center; font-size: 12px; font-weight: 600; margin-right: 0; cursor: pointer; font-family: inherit; box-shadow: var(--glass-shadow); transition: transform .14s, background .2s; }
   .num:hover { background: rgba(255,255,255,.92); }
   .num:active { transform: scale(.94); }
-  .numinput { padding: 0; width: 30px; height: 26px; text-align: center; border-radius: 13px; font-weight: 600; color: var(--blue); }
+  /* 序号编辑态与姓名编辑态同款单框玻璃胶囊（不再叠加 .num 圆形徽章样式） */
+  .numinput { padding: 0; width: 34px; height: 30px; text-align: center; border-radius: 15px; font-weight: 600; color: var(--blue); display: inline-block; }
   /* 仿微信长按对话弹出的深色操作菜单 */
   .longmenu { position: absolute; z-index: 8; background: rgba(38,42,54,.94); border-radius: 12px; padding: 4px; box-shadow: 0 10px 30px rgba(20,26,46,.24); color: #fff; font-size: 13px; min-width: 96px; }
   .longmenu button { display: block; width: 100%; border: 0; background: transparent; color: #fff; padding: 9px 14px; text-align: center; font-size: 13px; cursor: pointer; border-radius: 8px; font-family: inherit; }
@@ -237,8 +243,6 @@
   .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .dp-head button { border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.72); border-radius: 11px; width: 34px; height: 32px; font-size: 16px; cursor: pointer; color: var(--blue); box-shadow: var(--glass-shadow); }
   .dp-head strong { font-size: 15px; font-weight: 650; }
-  .dp-sel { display: flex; gap: 8px; margin-bottom: 10px; }
-  .dp-sel select { flex: 1; font-size: 13px; padding: 7px; }
   .dp-week { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
   .dp-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
   .dp-day { aspect-ratio: 1; border: 0; border-radius: 12px; background: transparent; font-size: 14px; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -250,16 +254,11 @@
 </head>
 <body>
 <div class="page">
-  <div class="hint"><strong>值班表 App 模拟器 · 微信清爽风 + iOS 液态玻璃</strong> · 设备分辨率 <strong>3168×1440</strong>（竖屏 1440×3168，3x 逻辑 480×1056dp）—— 夜班按季节：5/1–9/30 下午 12:00–18:00、晚班 18:00–次日 08:00；10/1–次年 4/30 下午 12:00–17:30、晚班 17:30–次日 08:00；周末与节假日全天 08:00–次日 08:00。节假日 / 调休从网上获取，农历 / 节气 / 节日从手机日历只读获取（未授权时本地历表兜底）。轮替人员每人独立设「首个轮替日（中文日历）」与周期，跨月连续。只排当月及之后，今天之前按今天的值班人员倒推排上。</div>
+  <div class="hint"><strong>值班表 App 模拟器 · 微信清爽风 + iOS 液态玻璃</strong> · 设备分辨率 <strong>3168×1440</strong>（竖屏 1440×3168，3x 逻辑 480×1056dp）—— 夜班按季节：5/1–9/30 下午 12:00–18:00、晚班 18:00–次日 08:00；10/1–次年 4/30 下午 12:00–17:30、晚班 17:30–次日 08:00；周末与节假日全天 08:00–次日 08:00。节假日 / 调休从网上获取，农历 / 节气 / 节日从手机日历只读获取（未授权时本地历表兜底）。轮替人员每人独立设「首个轮替日（中文日历）」与周期，跨月连续。只排锚点所在月及之后，锚点之前按锚点日的值班人员倒推排上；跨天未点「保存」不重排。</div>
   <div class="layout">
     <div class="phone-wrap" id="phoneWrap">
     <div class="phone" id="phone">
       <div class="screen" id="screen"></div>
-      <div class="tabs">
-        <button id="tab-home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></svg>今日</button>
-        <button id="tab-cal" onclick="go('cal')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17.5h2"/></svg>班表</button>
-        <button id="tab-set" onclick="go('set')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>设置</button>
-      </div>
       <div class="toast" id="toast"></div>
       <div id="modal"></div>
     </div>
@@ -267,17 +266,17 @@
     <div class="side">
       <button class="btn out" style="margin:0 0 12px" onclick="loadDemo()">载入示例：2027年10月 · 完整姓名</button>
       <h2>怎么试</h2>
-      1. 「设置」里「轮替人员」加人（如 赵六、孙七），周期默认按<strong>值班人员数量 + 1</strong> 填好，再选<strong>「首个轮替日」</strong>（中文日历）→ 回「班表」看轮替日。<br>
+      1. 班表右上角「⋯」→「设置」弹出设置面板，「轮替人员」加人（如 赵六、孙七），周期默认按<strong>值班人员数量 + 1</strong> 填好，再选<strong>「首个轮替日」</strong>（中文日历）→ 点「保存」回到「班表」看轮替日。<br>
       2. 看寒冬和盛夏的差别：<strong>2026 年 12 月</strong>晚班 17:30–次日 08:00；<strong>2027 年 5 月</strong>下午 12:00–18:00、晚班 18:00–次日 08:00；周末 / 节假日全天 08:00–次日 08:00。<br>
       3. 周五晚班结束于周六 08:00，正好接上周六全天班 08:00，<strong>不再重叠</strong>。<br>
       4. 点某天格子看当日详情与手动覆盖（覆盖优先于轮替）。<br>
-      5. 今日页顶部显示当天日期与农历；班表页<strong>上下滑动切换月份</strong>，右上角「只看」可选一人<strong>高亮显示</strong>或<strong>只看此人</strong>，「今天」回到本月，「前往」选择 2026 年及以后的年月跳转。<br>
+      5. 左上角显示当天日期与农历，右上角「今天」回到本月、「⋯」收纳「只看 / 前往 / 设置」；<strong>上下滑动切换月份</strong>，「只看」可选一人<strong>高亮显示</strong>或<strong>只看此人</strong>。<br>
       <h2 style="margin-top:18px">规则</h2>
       工作日：上午 <code>08:00–12:00</code>；下午 10–4 月 <code>12:00–17:30</code>、5–9 月 <code>12:00–18:00</code>；晚上 10–4 月 <code>17:30–次日 08:00</code>、5–9 月 <code>18:00–次日 08:00</code>（跨天，归起始日）。<br>
       周末 / 节假日：<code>全天 08:00–次日 08:00</code>（归起始日），不分时段。<br>
       优先级：调休上班日 &gt; 节假日 &gt; 周末 &gt; 工作日。<br>
       节假日与调休从网上获取（国务院放假安排），中国农历 / 节气 / 节日自动从手机日历只读获取，断网或未授权时使用内置历表兜底。<br>
-      自动排班：前一天下午与第二天上午、晚上为同一人；<strong>只排当月及之后</strong>，今天之前按今天的值班人员倒推排上，<strong>下个月自动延续上个月的顺序</strong>。<br>
+      自动排班：前一天下午与第二天上午、晚上为同一人；<strong>只排锚点所在月及之后</strong>，锚点之前按锚点日的值班人员倒推排上，<strong>下个月自动延续上个月的顺序</strong>；排班锚点在首次使用时锁定为当天，之后跨天不点「保存」不会重排，点「保存」才以当天重新锚定。<br>
       <strong>轮替人员</strong>：每个人可以单独设置「首个轮替日」和「轮替周期」。从该日起每 N 天一个轮替日、跨月连续；未设置首个轮替日时该人员不生效；工作日轮替日只顶「晚上」，周末 / 节假日顶「全天」；<strong>手动覆盖 &gt; 轮替 &gt; 自动</strong>。
     </div>
   </div>
@@ -300,7 +299,22 @@ window.addEventListener('resize', fitDevice);
 
 const KEY = 'daily_jot_sim_v4';
 const TODAY = new Date(); TODAY.setHours(0,0,0,0);
-let S = load(), view = 'home', cy, cm, pendingSlot = null, detailDate = null, HD = null, editing = null, costPerson = '', costYear = 0, costMonth = 0;
+// 排班锚点日：首次使用锁定为当天并持久化；之后跨天不点「保存」就沿用旧锚点，不重排
+const ANCHOR_KEY = 'daily_jot_schedule_anchor_v1';
+function loadAnchor() {
+  try {
+    const v = localStorage.getItem(ANCHOR_KEY);
+    if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  } catch(e) {}
+  const k = TODAY.getFullYear()+'-'+String(TODAY.getMonth()+1).padStart(2,'0')+'-'+String(TODAY.getDate()).padStart(2,'0');
+  try { localStorage.setItem(ANCHOR_KEY, k); } catch(e) {}
+  return k;
+}
+let ANCHOR = loadAnchor();
+let S = load(), view = 'cal', cy, cm, pendingSlot = null, detailDate = null, HD = null, editing = null, costPerson = '', costYear = 0, costMonth = 0;
+// 设置页草稿：编辑期间只改 D，不写入正式配置 S；点「保存」才一次性提交并刷新班表
+function cloneConfig(c) { return JSON.parse(JSON.stringify(c)); }
+let D = cloneConfig(S), PENDING_RENAMES = {};
 // 人员聚焦：'' = 不聚焦；'highlight' = 高亮此人，'only' = 只显示此人（隐藏其他人）
 let focusPerson = '', focusMode = 'highlight';
 // 手机日历（只读）中的中国农历 / 节气 / 节日：命中时优先于本地历表，未命中由本地兜底
@@ -314,9 +328,12 @@ let phoneCal = loadPhoneCal();
 let ALL_SLOTS = null;   // 包含多天多个月份的所有班次
 function ensureAllSlots() {
   if (ALL_SLOTS) return;
-  const sy = TODAY.getFullYear(), sm = TODAY.getMonth();
-  let ey = cy, em = cm;
-  if (ey < sy || (ey === sy && em < sm)) { ey = sy; em = sm; }
+  // 从锚点所在月 1 号起排，确保锚点日及之后的排班跨天保持不变
+  const anchorDate = parseDay(ANCHOR) || TODAY;
+  const sy = anchorDate.getFullYear(), sm = anchorDate.getMonth();
+  const startIdx = sy * 12 + sm;
+  const endIdx = Math.max(cy * 12 + cm, TODAY.getFullYear() * 12 + TODAY.getMonth(), startIdx);
+  const ey = Math.floor(endIdx / 12), em = endIdx % 12;
   const out = [];
   let y = sy, m = sm, guard = 0;
   while ((y < ey || (y === ey && m <= em)) && guard++ < 360) {
@@ -621,8 +638,9 @@ function loadDemo() {
   S.rotatingConfig = [{ rotateStart: '2026-12-29', rotateCycle: defaultRotateCycle() }];
   S.overrides = {};
   save();
+  D = cloneConfig(S); PENDING_RENAMES = {};
   cy = 2027; cm = 9; ALL_SLOTS = null;
-  go('cal');
+  render();
   toast('已载入示例：2027年10月 · 完整姓名');
 }
 
@@ -728,8 +746,8 @@ function assign(slots) {
   
   const rotators = (S.rotating || []).map(x => String(x).trim()).filter(Boolean);
 
-  // 今天所在位置对应 unit=0；今天之前为负、之后为正
-  const todayKey = dk(TODAY);
+  // 锚点日所在位置对应 unit=0；锚点之前为负、之后为正（未点「保存」跨天不重排）
+  const todayKey = ANCHOR;
   const todayIdx = uniqueDays.indexOf(todayKey);
   let unit = todayIdx >= 0 ? -todayIdx : 0;
   
@@ -815,32 +833,61 @@ function toast(msg) {
   t.textContent = msg; t.style.display = 'block';
   clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 4200);
 }
-let animClass = '', pendingAnim = '';
-function go(v) {
-  const V = ['home','cal','set'];
-  const dir = V.indexOf(v) >= V.indexOf(view) ? 'anim-right' : 'anim-left';
-  animClass = pendingAnim || dir;
-  pendingAnim = '';
-  view = v;
-  ['home','cal','set'].forEach(x => document.getElementById('tab-'+x).className = x===v ? 'on' : '');
-  render();
-}
+let animClass = '', settingsOpen = false, subModal = false;
 function render() {
   const el = document.getElementById('screen');
-  el.className = view === 'cal' ? 'cal-screen' : (view === 'home' ? 'home-screen' : '');
-  if (view==='home') el.innerHTML = homeHTML();
-  else if (view==='cal') el.innerHTML = calHTML();
-  else el.innerHTML = setHTML();
+  el.className = 'cal-screen';
+  el.innerHTML = calHTML();
   if (animClass) {
     const c = animClass; animClass = '';
     el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
   }
+  // 设置以二级弹层形式打开：草稿编辑后同步重绘弹层，不改动正式配置
+  if (settingsOpen && !subModal) renderSettingsSheet(false);
+}
+function openSettingsSheet() {
+  closeModal();
+  settingsOpen = true; subModal = false;
+  D = cloneConfig(S); PENDING_RENAMES = {}; editing = null; editingNum = null;
+  renderSettingsSheet(true);
+}
+function renderSettingsSheet(animate) {
+  const m = document.getElementById('modal');
+  const old = m.querySelector ? m.querySelector('.sheet') : null;
+  const top = old ? old.scrollTop : 0;
+  const ov = animate ? ' mp-overlay' : '', sh = animate ? ' mp-sheet' : '';
+  m.innerHTML = '<div class="overlay'+ov+'" onclick="if(event.target===this)closeSettingsSheet()"><div class="sheet'+sh+'">'+
+    '<div class="mp-head"><h3>设置</h3><button class="btn mini" onclick="closeSettingsSheet()">关闭</button></div>'+
+    setHTML()+'</div></div>';
+  const cur = m.querySelector ? m.querySelector('.sheet') : null;
+  if (cur) cur.scrollTop = top;
+}
+function closeSettingsSheet() {
+  settingsOpen = false; subModal = false;
+  D = cloneConfig(S); PENDING_RENAMES = {}; editing = null; editingNum = null;
+  closeModal();
+}
+function closeSubModal() {
+  subModal = false; closeModal();
+  if (settingsOpen) render();
 }
 function focusCls(person) {
   if (!focusPerson) return '';
   return person === focusPerson ? ' focus-hit' : (focusMode === 'only' ? ' focus-hide' : ' focus-mute');
 }
-function homeHTML() {
+// 当天日期与农历（班表页左上角）
+function todayDateInfo() {
+  const now = new Date();
+  const li = lunarDayOf(now.getFullYear(), now.getMonth()+1, now.getDate());
+  const wd = ['日','一','二','三','四','五','六'][now.getDay()];
+  return {
+    d: (now.getMonth()+1)+'月'+now.getDate()+'日',
+    wd: '星期'+wd,
+    l: li ? esc(li.detailLabel)+' · '+li.ganZhiYear+li.zodiac+'年' : ''
+  };
+}
+// 班表下方今日信息：「现在值班」与「今日分段」合并为一张卡片
+function todayHTML() {
   const now = new Date(), around = [];
   for (let i=-2;i<=1;i++) {
     const d = new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
@@ -850,19 +897,18 @@ function homeHTML() {
   const today = monthMap(now.getFullYear(),now.getMonth())[dk(now)] || [];
   const name = cur && cur.person ? cur.person : '未安排';
   const sub = cur ? PART[cur.part].label+' · '+cur.detail : '当前无班次';
-  const li = lunarDayOf(now.getFullYear(), now.getMonth()+1, now.getDate());
-  const wd = ['日','一','二','三','四','五','六'][now.getDay()];
-  let h = '<div class="today-bar"><div class="d">'+(now.getMonth()+1)+'月'+now.getDate()+'日<span>星期'+wd+'</span></div>'+
-    (li ? '<div class="l">'+esc(li.detailLabel)+' · '+li.ganZhiYear+li.zodiac+'年</div>' : '')+'</div>';
-  h += '<div class="card hero"><div class="label" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--blue)"></span>现在值班</div>'+
-    '<div class="name'+focusCls(name)+'">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div></div>';
-  h += '<div class="card"><div class="t" style="font-size:13px;font-weight:600;margin-bottom:6px">今日分段</div>';
+  let h = '<div class="card hero"><div class="hero-cols">'+
+    '<div class="hero-left"><div class="label" style="display:flex;align-items:center;gap:8px"><span style="display:inline-block;width:4px;height:14px;border-radius:2px;background:var(--blue)"></span>现在值班</div>'+
+    '<div class="name'+focusCls(name)+'">'+esc(fn(name))+'</div><div class="sub">'+esc(sub)+'</div></div>'+
+    '<div class="hero-right"><div class="seg-head">今日分段</div>';
   today.forEach(s => {
-    const ov = hasOverride(s.id) ? ' · 已手动覆盖' : '';
-    // 点击整行即可修改该段人员（不再显示「修改」按钮）
-    h += '<div class="row'+focusCls(s.person||'未安排')+'" style="cursor:pointer" onclick="openPerson(\''+s.id+'\')"><div><div class="t">'+PART[s.part].label+'</div><div class="s">'+esc(fn(s.person||'未安排'))+' · '+s.detail+ov+'</div></div></div>';
+    const ov = hasOverride(s.id) ? '<span class="seg-ov">已覆盖</span>' : '';
+    // 点击整行即可修改该段人员
+    h += '<div class="seg'+focusCls(s.person||'未安排')+'" onclick="openPerson(\''+s.id+'\')">'+
+      '<div class="seg-t"><span>'+PART[s.part].label+' · '+esc(fn(s.person||'未安排'))+'</span>'+ov+'</div>'+
+      '<div class="seg-s">'+esc(s.detail)+'</div></div>';
   });
-  h += '</div>';
+  h += '</div></div></div>';
   return h;
 }
 const PART_SHORT = {morning:'上', afternoon:'下', night:'晚', allDay:'全'};
@@ -870,16 +916,18 @@ function calHTML() {
   const map = monthMap(cy,cm), H = calendarHolidays();
   const first = new Date(cy,cm,1), leading = (first.getDay()+6)%7, days = new Date(cy,cm+1,0).getDate();
   const cells = Math.ceil((leading+days)/7)*7;
-  const gz = lunarYearGanZhiZodiac(cy, cm);
   const atThisMonth = cy === TODAY.getFullYear() && cm === TODAY.getMonth();
+  const info = todayDateInfo();
   let h = '<div class="monthbar">'+
-    '<div class="mtitle"><strong>'+cy+' 年 '+(cm+1)+' 月</strong>'+(gz ? '<span class="gz">'+gz+'</span>' : '')+'</div>'+
+    '<div class="mtitle today-title"><div class="d">'+info.d+'<span>'+info.wd+'</span></div>'+
+    (info.l ? '<div class="l">'+info.l+'</div>' : '')+'</div>'+
     '<div class="mbtns">'+
-    '<button class="only'+(focusPerson?' on':'')+'" ontouchstart="longPressOnlyStart()" ontouchend="longPressOnlyEnd()" onmousedown="longPressOnlyStart()" onmouseup="longPressOnlyEnd()" onmouseleave="longPressOnlyEnd()" onclick="onOnlyClick()">'+(focusPerson ? esc(fn(focusPerson))+(focusMode==='only'?' · 只看':' · 高亮') : '只看')+'</button>'+
     '<button class="today'+(atThisMonth?' off':'')+'"'+(atThisMonth?' disabled':'')+' onclick="goToday()">今天</button>'+
-    '<button class="go" onclick="openMonthPicker()">前往</button>'+
+    '<button class="menubtn'+(focusPerson?' on':'')+'" onclick="openMoreMenu()" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>'+
     '</div></div>';
-  // 上下滑动切月只作用于日历网格；月份栏固定不参与滑动
+  // 现在值班（含右侧今日分段）在日历上方
+  h += '<div class="cal-today">'+todayHTML()+'</div>';
+  // 上下滑动切月只作用于日历网格；顶部日期栏与现在值班卡片固定不参与滑动
   h += '<div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>'+
     '<div class="grid" ontouchstart="calSwipeStart(event)" ontouchmove="calSwipeMove(event)" ontouchend="calSwipeEnd(event)" onmousedown="calSwipeStart(event)" onmousemove="calSwipeMove(event)" onmouseup="calSwipeEnd(event)">';
   for (let i=0;i<cells;i++) {
@@ -909,6 +957,20 @@ function calHTML() {
   h += '</div>';   // 日历网格结束（图例已删除）
   return h;
 }
+// ---- 「更多」收纳菜单：只看 / 前往 / 设置 ----
+function openMoreMenu() {
+  const onlyText = focusPerson
+    ? esc(fn(focusPerson))+(focusMode==='only'?' · 只看':' · 高亮')
+    : '只看';
+  let h = '<div class="overlay mp-overlay" onclick="if(event.target===this)closeModal()"><div class="sheet mp-sheet">';
+  h += '<div class="mp-head"><h3>更多</h3><button class="btn mini" onclick="closeModal()">关闭</button></div>';
+  h += '<div class="menu-list">';
+  h += '<button class="menu-item" ontouchstart="longPressOnlyStart()" ontouchend="longPressOnlyEnd()" onmousedown="longPressOnlyStart()" onmouseup="longPressOnlyEnd()" onmouseleave="longPressOnlyEnd()" onclick="onOnlyClick()"><span>'+onlyText+'</span><span class="menu-arrow">›</span></button>';
+  h += '<button class="menu-item" onclick="openMonthPicker()"><span>前往</span><span class="menu-arrow">›</span></button>';
+  h += '<button class="menu-item" onclick="openSettingsSheet()"><span>设置</span><span class="menu-arrow">›</span></button>';
+  h += '</div></div></div>';
+  document.getElementById('modal').innerHTML = h;
+}
 // ---- 人员聚焦：选择某人 → 高亮当月排班 / 只显示此人 ----
 function openFocusSheet() {
   const names = pickNames();
@@ -927,9 +989,16 @@ function openFocusSheet() {
 function setFocusPerson(i) {
   focusPerson = pickNames()[i] || '';
   closeModal(); render();
-  if (focusPerson) toast('已选择 '+fn(focusPerson)+'：'+(focusMode==='only'?'只显示他的排班':'高亮显示他的排班'));
 }
-function setFocusMode(m) { focusMode = m; render(); openFocusSheet(); }
+// 已选中某人时，切换显示方式直接生效并关闭弹层，不用再点一次人名
+function setFocusMode(m) {
+  focusMode = m;
+  if (focusPerson) {
+    closeModal(); render();
+  } else {
+    render(); openFocusSheet();
+  }
+}
 function clearFocus() { focusPerson = ''; closeModal(); render(); }
 
 // ---- 姓名框：点姓名内联改名；长按弹出微信风「删除」菜单（无 ×） ----
@@ -946,6 +1015,7 @@ function chipPressStart(e, kind, i) {
 }
 function chipPressEnd() { if (chipLongTimer) { clearTimeout(chipLongTimer); chipLongTimer = null; } }
 function showDeleteMenu(kind, i, rect) {
+  subModal = true;
   const phone = document.getElementById('phone');
   const pr = phone ? phone.getBoundingClientRect() : { left: 0, top: 0 };
   const s = getDevScale();
@@ -953,10 +1023,10 @@ function showDeleteMenu(kind, i, rect) {
   const maxY = Math.max(8, (phone ? phone.clientHeight : DEV_H) - 92);
   const y = rect ? Math.min(Math.max(8, (rect.bottom - pr.top) / s + 6), maxY) : 160;
   document.getElementById('modal').innerHTML =
-    '<div class="overlay" style="background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none" onclick="closeModal()">' +
+    '<div class="overlay" style="background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none" onclick="closeSubModal()">' +
     '<div class="longmenu" style="left:'+x+'px;top:'+y+'px">' +
     '<button class="danger" onclick="event.stopPropagation();delName(\''+kind+'\','+i+')">删除</button>' +
-    '<button onclick="event.stopPropagation();closeModal()">取消</button></div></div>';
+    '<button onclick="event.stopPropagation();closeSubModal()">取消</button></div></div>';
 }
 function nameChip(kind, i, n) {
   if (editing && editing.kind === kind && editing.i === i) {
@@ -971,7 +1041,7 @@ function nameChip(kind, i, n) {
 let editingNum = null;
 function numBadge(kind, i, n) {
   if (editingNum && editingNum.kind === kind && editingNum.i === i) {
-    return '<input id="numInput" class="num numinput" type="number" min="1" value="' + (i+1) + '"' +
+    return '<input id="numInput" class="numinput" type="number" min="1" value="' + (i+1) + '"' +
       ' onkeydown="if(event.key===\'Enter\')commitNumEdit(this.value)" onblur="commitNumEdit(this.value)">';
   }
   return '<button class="num" title="点击输入编号" onclick="startNumEdit(\'' + kind + '\',' + i + ')">' + (i+1) + '</button>';
@@ -991,7 +1061,7 @@ function commitNumEdit(v) {
   else render();
 }
 function nameRows(kind) {
-  const list = kind === 'r' ? S.rotating : S.people;
+  const list = kind === 'r' ? D.rotating : D.people;
   return list.map((n, i) =>
     '<div class="row"><div class="t" style="display:flex;align-items:center;gap:8px">' + numBadge(kind, i, n) + nameChip(kind, i, n) + '</div><div style="display:flex;align-items:center;gap:6px">' +
     '<button class="btn mini" aria-label="上移" onclick="moveName(\'' + kind + '\',' + i + ',-1)">' + chev('up') + '</button>' +
@@ -999,9 +1069,9 @@ function nameRows(kind) {
 }
 // 轮替人员列表（直接在名字旁设置首个轮替日和周期）
 function rotatorRows() {
-  const list = S.rotating || [];
+  const list = D.rotating || [];
   return list.map((n, i) => {
-    const config = (S.rotatingConfig && S.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i) };
+    const config = (D.rotatingConfig && D.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i, D.rotatingConfig, D.people) };
     let h = '<div class="row">';
     h += '<div class="t" style="display:flex;align-items:center;gap:8px">' + numBadge('r', i, n);
     h += nameChip('r', i, n);
@@ -1017,18 +1087,18 @@ function rotatorRows() {
 }
 // 手动输入编号：把人员移动到该编号对应的位置（编号即名单顺序号）
 function setNumber(kind, i, v) {
-  const list = kind === 'r' ? S.rotating : S.people;
+  const list = kind === 'r' ? D.rotating : D.people;
   let n = parseInt(v, 10);
   if (!Number.isFinite(n)) { render(); return; }
   n = Math.max(1, Math.min(list.length, n));
   if (n - 1 === i) return;
   const moved = list.splice(i, 1)[0];
   list.splice(n - 1, 0, moved);
-  if (kind === 'r' && S.rotatingConfig && S.rotatingConfig.length > i) {
-    const c = S.rotatingConfig.splice(i, 1)[0];
-    S.rotatingConfig.splice(n - 1, 0, c);
+  if (kind === 'r' && D.rotatingConfig && D.rotatingConfig.length > i) {
+    const c = D.rotatingConfig.splice(i, 1)[0];
+    D.rotatingConfig.splice(n - 1, 0, c);
   }
-  save(); render();
+  render();
   toast('已把「'+fn(moved)+'」设为第 '+n+' 号');
 }
 function startEdit(kind, i) {
@@ -1039,7 +1109,7 @@ function startEdit(kind, i) {
 function commitEdit(v) {
   if (!editing) return;
   const { kind, i, isNew } = editing; editing = null;
-  const list = kind === 'r' ? S.rotating : S.people;
+  const list = kind === 'r' ? D.rotating : D.people;
   const old = list[i], nv = String(v == null ? '' : v).trim();
   if (isNew) {
     if (!nv) { list.splice(i, 1); render(); return; }
@@ -1048,53 +1118,54 @@ function commitEdit(v) {
       list.splice(i, 1); render(); return;
     }
     list[i] = nv;
-    save(); render();
+    render();
     toast('已添加「' + fn(nv) + '」');
     return;
   }
   if (!nv || nv === old) { render(); return; }
   if (list.includes(nv)) { toast('修改失败：与' + (kind === 'r' ? '现有轮替人员' : '现有人员') + '重名'); render(); return; }
   list[i] = nv;
-  Object.keys(S.overrides).forEach(k => { if (S.overrides[k] === old) S.overrides[k] = nv; });
-  save(); render();
-  toast('已将「' + fn(old) + '」改为「' + fn(nv) + '」' + (kind === 'r' ? '' : '，班表已按新姓名重算'));
+  // 改名联动先记入草稿，点「保存」时再同步到正式配置与手动覆盖表
+  PENDING_RENAMES[old] = nv;
+  render();
+  toast('已将「' + fn(old) + '」改为「' + fn(nv) + '」');
 }
 function delName(kind, i) {
-  const list = kind === 'r' ? S.rotating : S.people;
+  const list = kind === 'r' ? D.rotating : D.people;
   const old = list[i];
   list.splice(i, 1);
-  if (kind === 'r' && S.rotatingConfig && S.rotatingConfig[i]) {
-    S.rotatingConfig.splice(i, 1);   // 同时删除该人员的配置
+  if (kind === 'r' && D.rotatingConfig && D.rotatingConfig[i]) {
+    D.rotatingConfig.splice(i, 1);   // 同时删除该人员的配置
   }
   if (editing && editing.kind === kind) editing = null;
   editingNum = null; chipLongFired = false;
-  closeModal(); save(); render();
+  subModal = false; closeModal(); render();
   toast((kind === 'r' ? '已删除轮替人员「' : '已删除「') + fn(old) + '」');
 }
 function moveName(kind, i, delta) {
-  const list = kind === 'r' ? S.rotating : S.people;
+  const list = kind === 'r' ? D.rotating : D.people;
   const j = i + delta; if (j < 0 || j >= list.length) return;
   const n = list.splice(i,1)[0]; list.splice(j,0,n);
-  if (kind === 'r' && S.rotatingConfig && i < S.rotatingConfig.length) {
-    const c = S.rotatingConfig.splice(i,1)[0]; S.rotatingConfig.splice(j,0,c);
+  if (kind === 'r' && D.rotatingConfig && i < D.rotatingConfig.length) {
+    const c = D.rotatingConfig.splice(i,1)[0]; D.rotatingConfig.splice(j,0,c);
   }
-  save(); render();
+  render();
 }
 // 点「添加」不弹框：直接在末尾加一行并进入内联姓名输入
 function addPerson() {
-  if (S.people.includes('')) return;
-  S.people.push('');
-  editing = { kind: 'p', i: S.people.length - 1, isNew: true };
+  if (D.people.includes('')) return;
+  D.people.push('');
+  editing = { kind: 'p', i: D.people.length - 1, isNew: true };
   render();
   const el = document.getElementById('nameInput');
   if (el && el.focus) el.focus();
 }
 function addRotating() {
-  if (S.rotating.includes('')) return;
-  S.rotating.push('');
-  const defaultCycle = defaultRotateCycleAt(S.rotatingConfig.length, S.rotatingConfig);
-  S.rotatingConfig.push({ rotateStart: '', rotateCycle: defaultCycle });
-  editing = { kind: 'r', i: S.rotating.length - 1, isNew: true };
+  if (D.rotating.includes('')) return;
+  D.rotating.push('');
+  const defaultCycle = defaultRotateCycleAt(D.rotatingConfig.length, D.rotatingConfig, D.people);
+  D.rotatingConfig.push({ rotateStart: '', rotateCycle: defaultCycle });
+  editing = { kind: 'r', i: D.rotating.length - 1, isNew: true };
   render();
   const el = document.getElementById('nameInput');
   if (el && el.focus) el.focus();
@@ -1102,8 +1173,8 @@ function addRotating() {
 function setCycle(v) {
   const d = parseInt(v, 10);
   const c = (!d || d < 1) ? 7 : d;
-  if (c === S.cycle) { render(); return; }
-  S.cycle = c; save(); render();
+  if (c === D.cycle) { render(); return; }
+  D.cycle = c; render();
   toast('轮替周期已设为每 ' + c + ' 天');
 }
 function setRotateStart(v) {
@@ -1113,9 +1184,9 @@ function setRotateStart(v) {
     const p = s.split('-').map(Number), dt = new Date(p[0], p[1]-1, p[2]);
     if (dt.getFullYear() !== p[0] || dt.getMonth() !== p[1]-1 || dt.getDate() !== p[2]) { render(); return; }
   }
-  if (s === S.rotateStart) { render(); return; }
-  S.rotateStart = s; save(); render();
-  toast(s ? '首个轮替日已设为 ' + s + '（从这天起每 ' + ((S.rotatingConfig && S.rotatingConfig[0] && S.rotatingConfig[0].rotateCycle >= 1) ? S.rotatingConfig[0].rotateCycle : defaultRotateCycleAt(0)) + ' 天一个轮替日）' : '已清空首个轮替日，轮替不生效');
+  if (s === D.rotateStart) { render(); return; }
+  D.rotateStart = s; render();
+  toast(s ? '首个轮替日已设为 ' + s + '（从这天起每 ' + ((D.rotatingConfig && D.rotatingConfig[0] && D.rotatingConfig[0].rotateCycle >= 1) ? D.rotatingConfig[0].rotateCycle : defaultRotateCycleAt(0, D.rotatingConfig, D.people)) + ' 天一个轮替日）' : '已清空首个轮替日，轮替不生效');
 }
 // 中文日期格式化：2027-01-31 → 2027年1月31日
 function fmtCN(key) {
@@ -1125,7 +1196,8 @@ function fmtCN(key) {
 let dpState = null;
 // 中文日历：选择第 i 位轮替人员的首个轮替日（替代浏览器 input[type=date] 的英文界面）
 function openChineseDatePicker(i) {
-  const cfg = (S.rotatingConfig && S.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i) };
+  subModal = true;
+  const cfg = (D.rotatingConfig && D.rotatingConfig[i]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(i, D.rotatingConfig, D.people) };
   const cur = parseDay(cfg.rotateStart) || new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
   dpState = { idx: i, year: cur.getFullYear(), month: cur.getMonth(), day: cfg.rotateStart || '' };
   renderChineseDatePicker();
@@ -1135,14 +1207,9 @@ function renderChineseDatePicker() {
   const {year, month, day, idx} = dpState;
   const leading = (new Date(year, month, 1).getDay() + 6) % 7;
   const days = new Date(year, month + 1, 0).getDate();
-  let h = '<div class="overlay" onclick="if(event.target===this){dpState=null;closeModal()}"><div class="sheet">';
-  h += '<h3>'+esc(fn(S.rotating[idx]||'轮替人员'))+' · 首个轮替日</h3>';
+  let h = '<div class="overlay" onclick="if(event.target===this){dpState=null;closeSubModal()}"><div class="sheet">';
+  h += '<h3>'+esc(fn(D.rotating[idx]||'轮替人员'))+' · 首个轮替日</h3>';
   h += '<div class="dp-head"><button onclick="dpShift(-1)">‹</button><strong>'+year+' 年 '+(month+1)+' 月</strong><button onclick="dpShift(1)">›</button></div>';
-  h += '<div class="dp-sel"><select onchange="dpSetYM(this.value,'+month+')">';
-  for (let y = TODAY.getFullYear()-2; y <= TODAY.getFullYear()+8; y++) h += '<option value="'+y+'"'+(y===year?' selected':'')+'>'+y+' 年</option>';
-  h += '</select><select onchange="dpSetYM('+year+',this.value)">';
-  for (let m = 0; m < 12; m++) h += '<option value="'+m+'"'+(m===month?' selected':'')+'>'+(m+1)+' 月</option>';
-  h += '</select></div>';
   h += '<div class="dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="dp-grid">';
   for (let b=0;b<leading;b++) h += '<span class="dp-day blank"></span>';
   for (let n=1;n<=days;n++) {
@@ -1150,7 +1217,7 @@ function renderChineseDatePicker() {
     const cls = 'dp-day'+(key===day?' sel':'')+(key===dk(TODAY)?' today':'');
     h += '<button class="'+cls+'" onclick="dpPick(\''+key+'\')">'+n+'</button>';
   }
-  h += '</div><div class="acts"><button class="btn out" style="margin:0" onclick="dpClear()">清空</button><button class="btn out" style="margin:0" onclick="dpState=null;closeModal()">取消</button></div></div></div>';
+  h += '</div><div class="acts"><button class="btn out" style="margin:0" onclick="dpClear()">清空</button><button class="btn out" style="margin:0" onclick="dpState=null;closeSubModal()">取消</button></div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
 function dpShift(delta) {
@@ -1158,41 +1225,39 @@ function dpShift(delta) {
   dpState.year = d.getFullYear(); dpState.month = d.getMonth();
   renderChineseDatePicker();
 }
-function dpSetYM(y, m) { dpState.year = Number(y); dpState.month = Number(m); renderChineseDatePicker(); }
 function dpPick(key) {
-  const i = dpState.idx; dpState = null; closeModal();
+  const i = dpState.idx; dpState = null; subModal = false; closeModal();
   setRotatorStart(i, key);
 }
 function dpClear() {
-  const i = dpState.idx; dpState = null; closeModal();
+  const i = dpState.idx; dpState = null; subModal = false; closeModal();
   setRotatorStart(i, '');
 }
 // 设置第 i 个轮替人员的「首个轮替日」（每个人独立设置）
 function setRotatorStart(i, v) {
   const s = String(v == null ? '' : v).trim();
   if (s && !/^\d{4}-\d{2}-\d{2}$/.test(s)) { return; }
-  if (!S.rotatingConfig[i]) S.rotatingConfig[i] = { rotateStart: '', rotateCycle: defaultRotateCycleAt(i) };
-  S.rotatingConfig[i].rotateStart = s;
-  save(); render();
-  toast((i+1)+'号轮替人员「'+esc(fn(S.rotating[i]))+'」的首个轮替日已设为 '+fmtCN(s)+(s ? '' : '（未设置，该人员暂不生效）'));
+  if (!D.rotatingConfig[i]) D.rotatingConfig[i] = { rotateStart: '', rotateCycle: defaultRotateCycleAt(i, D.rotatingConfig, D.people) };
+  D.rotatingConfig[i].rotateStart = s;
+  render();
+  toast((i+1)+'号轮替人员「'+esc(fn(D.rotating[i]))+'」的首个轮替日已设为 '+fmtCN(s)+(s ? '' : '（未设置，该人员暂不生效）'));
 }
 // 设置第 i 个轮替人员的「轮替周期」
 function setRotatorCycle(i, v) {
   const d = parseInt(v, 10);
-  const c = (!d || d < 1) ? defaultRotateCycleAt(i) : d;
-  if (!S.rotatingConfig[i]) S.rotatingConfig[i] = { rotateStart: '', rotateCycle: c };
-  S.rotatingConfig[i].rotateCycle = c;
-  save();
-  toast(''+esc(fn(S.rotating[i]))+' 的轮替周期已设为每 '+c+' 天');
+  const c = (!d || d < 1) ? defaultRotateCycleAt(i, D.rotatingConfig, D.people) : d;
+  if (!D.rotatingConfig[i]) D.rotatingConfig[i] = { rotateStart: '', rotateCycle: c };
+  D.rotatingConfig[i].rotateCycle = c;
+  toast(''+esc(fn(D.rotating[i]))+' 的轮替周期已设为每 '+c+' 天');
 }
 function setHTML() {
   let h = '<div class="sec">值班人员 <button class="btn mini" style="float:right" onclick="addPerson()">添加</button></div>';
-  h += S.people.length ? nameRows('p') : '<div class="rule">名单为空，点「添加」输入姓名后即可自动排表</div>';
+  h += D.people.length ? nameRows('p') : '<div class="rule">名单为空，点「添加」输入姓名后即可自动排表</div>';
   h += '<div style="clear:both"></div>';
   h += '<div class="sec">轮替人员 <button class="btn mini" style="float:right" onclick="addRotating()">添加</button></div>';
-  h += S.rotating.length ? rotatorRows() : '<div class="rule">还没有轮替人员，添加后直接在姓名旁设置起始日和周期</div>';
+  h += D.rotating.length ? rotatorRows() : '<div class="rule">还没有轮替人员，添加后直接在姓名旁设置起始日和周期</div>';
   h += '<div style="clear:both"></div>';
-  // 农历 / 节气 / 节日自动从手机日历只读获取；点「保存」自动从网上更新节假日，停留在当前页
+  // 设置页改动只写入草稿；点「保存」才提交并同步班表、重锚定、更新节假日，停留在当前页
   h += '<button class="btn fill" style="margin-top:12px" onclick="saveOnly()">保存</button>';
   return h;
 }
@@ -1202,7 +1267,7 @@ function calSwipeStart(e) {
   if (!t) return;
   swipeX = t.clientX; swipeY = t.clientY;
 }
-// 跟手过渡：与左右切页一样，拖动时网格跟随手指轻移淡出
+// 跟手过渡：上下滑动切月时网格跟随手指轻移淡出
 function calSwipeMove(e) {
   if (view !== 'cal') return;
   if (e.touches === undefined && e.buttons !== 1) return;
@@ -1242,40 +1307,28 @@ function shift(n) {
   setTimeout(() => { swipeGuard = false; }, 280);
 }
 function goToday() { const n=new Date(); const up = (n.getFullYear()*12+n.getMonth()) >= (cy*12+cm); cy=n.getFullYear(); cm=n.getMonth(); ALL_SLOTS = null; animClass=up?'anim-up':'anim-down'; render(); }
-// 前往指定年月：选年份后点月份立即跳转
-let mpState = null, mpYearOpen = false;
+// 前往指定年月：直接显示 2026 年及以后的年份列表，选年份后点月份立即跳转
+let mpState = null;
 function mpYears() {
-  const lo = 2026, hi = Math.max(TODAY.getFullYear() + 10, mpState.year, cy), out = [];
+  const lo = 2026, hi = Math.max(TODAY.getFullYear() + 10, cy), out = [];
   for (let y = lo; y <= hi; y++) out.push(y);
   return out;
 }
-function openMonthPicker() { mpState = { year: Math.max(2026, cy), month: cm }; mpYearOpen = false; renderMonthPicker(); }
+function openMonthPicker() { mpState = { year: Math.max(2026, cy), month: cm }; renderMonthPicker(); }
 function renderMonthPicker() {
   const { year, month } = mpState, years = mpYears();
   let h = '<div class="overlay mp-overlay" onclick="if(event.target===this){mpState=null;closeModal()}"><div class="sheet mp-sheet">';
   h += '<div class="mp-head"><h3>前往</h3><button class="btn mini" onclick="mpState=null;closeModal()">取消</button></div>';
-  h += '<div class="mp-year-row">'+
-    '<button class="mp-arrow"'+(year<=years[0]?' disabled':'')+' onclick="mpShift(-1)">‹</button>'+
-    '<button class="mp-year-trigger'+(mpYearOpen?' open':'')+'" onclick="mpToggleYears()">'+year+' 年 '+
-    '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
-    '<button class="mp-arrow"'+(year>=years[years.length-1]?' disabled':'')+' onclick="mpShift(1)">›</button></div>';
-  if (mpYearOpen) {
-    h += '<div class="mp-year-panel"><div class="mp-year-grid">'+
-      years.map(y => '<button class="mp-y'+(y===year?' on':'')+'" onclick="mpSetYear('+y+')">'+y+'</button>').join('')+
-      '</div></div>';
-  }
+  // 年份与月份共用 .mp-grid / .mp-m，UI 与配色完全一致
+  h += '<div class="mp-grid" style="margin-bottom:10px">'+
+    years.map(y => '<button class="mp-m'+(y===year?' on':'')+'" onclick="mpSetYear('+y+')">'+y+'</button>').join('')+
+    '</div>';
   h += '<div class="mp-grid">'+
     Array.from({length:12},(_,m)=>'<button class="mp-m'+(m===month?' on':'')+'" onclick="mpPick('+m+')">'+(m+1)+' 月</button>').join('')+
     '</div></div></div>';
   document.getElementById('modal').innerHTML = h;
 }
-function mpToggleYears() { mpYearOpen = !mpYearOpen; renderMonthPicker(); }
-function mpShift(d) {
-  const years = mpYears(), next = mpState.year + d;
-  if (next < years[0] || next > years[years.length-1]) return;
-  mpState.year = next; renderMonthPicker();
-}
-function mpSetYear(y) { mpState.year = y; mpYearOpen = false; renderMonthPicker(); }
+function mpSetYear(y) { mpState.year = y; renderMonthPicker(); }
 function mpPick(m) {
   const y = mpState.year; mpState = null; closeModal();
   const up = (y*12+m) >= (cy*12+cm);
@@ -1288,12 +1341,36 @@ async function refreshHolidayUI() {
   const H = calendarHolidays();
   toast(ok ? '已联网更新 '+ok+' 个年份：'+Object.keys(H.off).length+' 个节假日 / '+H.makeUp.size+' 个调休上班日'
             : '联网获取失败，已使用内置 2026–2027 官方节假日数据');
-  // 自动从手机日历获取农历 / 节气 / 节日
-  requestPhoneCalendar(true);
+  // 已授权时静默刷新手机日历农历 / 节气 / 节日；未授权不弹授权页，保持在设置页
+  if (phoneCal.authorized) requestPhoneCalendar(true);
 }
-// 「保存」：自动从网上更新节假日，停留在设置页不返回
+// 「保存」：一次性提交设置页草稿到正式配置与班表，锚点更新为当天，并联网更新节假日；停留在当前页不跳转
 async function saveOnly() {
+  editing = null; editingNum = null;
+  D.people = (D.people || []).map(x => String(x || '').trim()).filter(Boolean);
+  const kept = [];
+  (D.rotating || []).forEach((n, idx) => {
+    const name = String(n || '').trim();
+    if (name) kept.push({ name, config: (D.rotatingConfig && D.rotatingConfig[idx]) || { rotateStart: '', rotateCycle: defaultRotateCycleAt(idx, D.rotatingConfig, D.people) } });
+  });
+  D.rotating = kept.map(x => x.name);
+  D.rotatingConfig = kept.map(x => x.config);
+  S = cloneConfig(D);
+  // 改名联动：正式生效时才同步手动覆盖表中的人名
+  Object.keys(PENDING_RENAMES).forEach(old => {
+    const nv = PENDING_RENAMES[old];
+    Object.keys(S.overrides || {}).forEach(k => { if (S.overrides[k] === old) S.overrides[k] = nv; });
+  });
+  PENDING_RENAMES = {};
+  save();
+  D = cloneConfig(S);
+  ANCHOR = dk(TODAY);
+  try { localStorage.setItem(ANCHOR_KEY, ANCHOR); } catch(e) {}
+  ALL_SLOTS = null;
   await refreshHolidayUI();
+  // 保存完成即收起设置弹层，停留在班表页（不跳转到其他页面）
+  closeSettingsSheet();
+  render();
 }
 // ---- 手机日历（只读）获取中国农历 / 节气 / 节日：模拟器演示授权与导入 ----
 function phoneCalendarData() {
@@ -1414,47 +1491,34 @@ function openCostCalc() {
   showCostSheet();
 }
 function showCostSheet() {
-  // 确保有排班数据
+  // 与其他二级页面同款：玻璃胶囊年份 / 月份 + 玻璃小胶囊人员名单
   ensureAllSlots();
-  
-  // 人员选择行
   const names = pickNames();
   let h = '<div class="overlay" onclick="if(event.target===this){costPerson=\'\';closeModal()}"><div class="sheet">';
-  h += '<h3>💰 值班费计算</h3>';
-  h += '<div class="rule" style="margin-bottom:10px">选择人员和月份后显示该人在当月的所有班次和总费用。</div>';
-  // 月份选择
-  h += '<div class="row" style="border-bottom:none;padding:4px 0"><div class="t" style="font-size:12px">年份</div><div><select id="costYearSel" onchange="showCostSheet()" style="flex:1;padding:6px;border:1px solid #d8dae2;border-radius:8px;font-size:13px">';
+  h += '<div class="mp-head"><h3>值班费计算</h3></div>';
+  h += '<div class="rule" style="margin:-4px 0 10px">选择人员和月份后显示该人在当月的所有班次和总费用。</div>';
+  h += '<div class="rule" style="margin:0 0 6px">年份</div><div class="mp-year-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px">';
   for (let y = TODAY.getFullYear()-2; y <= TODAY.getFullYear()+2; y++) {
-    h += '<option value="'+y+'"'+(y === costYear?' selected':'')+'>'+y+'年</option>';
+    h += '<button class="mp-y'+(y===costYear?' on':'')+'" onclick="setCostYear('+y+')">'+y+'</button>';
   }
-  h += '</select></div></div>';
-  h += '<div class="row" style="border-bottom:none;padding:4px 0"><div class="t" style="font-size:12px">月份</div><div><select id="costMonthSel" onchange="showCostSheet()" style="flex:1;padding:6px;border:1px solid #d8dae2;border-radius:8px;font-size:13px">';
+  h += '</div><div class="rule" style="margin:0 0 6px">月份</div><div class="mp-year-grid" style="margin-bottom:10px">';
   for (let m = 0; m < 12; m++) {
-    h += '<option value="'+m+'"'+(m === costMonth?' selected':'')+'>'+(m+1)+'月</option>';
+    h += '<button class="mp-y'+(m===costMonth?' on':'')+'" onclick="setCostMonth('+m+')">'+(m+1)+'月</button>';
   }
-  h += '</select></div></div>';
-  // 人员选择
-  h += '<div class="row" style="border-bottom:none;padding:4px 0"><div class="t" style="font-size:12px">人员</div><div><select id="costPersonSel" style="flex:1;padding:6px;border:1px solid #d8dae2;border-radius:8px;font-size:13px">';
-  h += '<option value="">— 选择人员 —</option>';
-  names.forEach((n,i) => { h += '<option value="'+esc(n)+'">'+esc(fn(n))+'</option>'; });
-  h += '</select></div></div>';
-  h += '<button class="btn fill" onclick="calcAndShow()">计算</button>';
-  h += '<div id="costResult" style="margin-top:12px"></div>';
-  h += '<div class="acts" style="margin-top:12px"><button class="btn out" style="margin:0" onclick="costPerson=\'\';closeModal()">关闭</button></div>';
-  h += '</div></div>';
+  h += '</div><div class="rule" style="margin:0 0 6px">人员</div><div>'+
+    (names.length ? names.map((n,i) => '<span class="chip'+(n===costPerson?' chip-on':'')+'" onclick="setCostPerson('+i+')">'+esc(fn(n))+'</span>').join('')
+                  : '<span class="rule">请先在「设置」里添加人员</span>')+'</div>';
+  h += '<div class="acts" style="margin-top:12px"><button class="btn fill" style="margin:0" onclick="calcAndShow()">计算</button>'+
+       '<button class="btn out" style="margin:0" onclick="costPerson=\'\';closeModal()">关闭</button></div>';
+  h += '<div id="costResult" style="margin-top:12px"></div></div></div>';
   document.getElementById('modal').innerHTML = h;
+  if (costPerson) calcAndShow();
 }
+function setCostYear(y) { costYear = y; showCostSheet(); }
+function setCostMonth(m) { costMonth = m; showCostSheet(); }
+function setCostPerson(i) { costPerson = pickNames()[i] || ''; showCostSheet(); }
 function calcAndShow() {
-  const sel = document.getElementById('costPersonSel');
-  if (!sel || !sel.value) return;
-  costPerson = sel.value;
-  
-  // 获取选中的年份和月份
-  const yearSel = document.getElementById('costYearSel');
-  const monthSel = document.getElementById('costMonthSel');
-  if (yearSel) costYear = parseInt(yearSel.value, 10);
-  if (monthSel) costMonth = parseInt(monthSel.value, 10);
-  
+  if (!costPerson) return;
   // 使用 ALL_SLOTS 全局排班数据
   ensureAllSlots();
   const targetYM = String(costYear).padEnd(4,'0') + '-' + String(costMonth+1).padStart(2,'0');
@@ -1468,16 +1532,16 @@ function calcAndShow() {
     return;
   }
   
-  let h = '<div style="background:#f8f9fc;border:1px solid #e7e8ee;border-radius:10px;padding:12px;margin-bottom:10px">';
+  let h = '<div style="background:rgba(59,110,246,.06);border:1px solid rgba(255,255,255,.92);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--glass-shadow)">';
   h += '<div style="font-size:14px;font-weight:600;margin-bottom:8px">'+esc(fn(costPerson))+' 在 '+costYear+'年'+(costMonth+1)+'月的值班情况：</div>';
   
   result.details.forEach(d => {
     h += '<div class="row" style="padding:6px 0"><div><div class="t">'+esc(d.day)+' · '+d.shift+' · '+esc(d.type)+'</div><div class="s">'+esc(d.detail)+'</div></div>';
-    h += '<div style="font-size:14px;font-weight:600;color:#4a52c9">¥'+d.pay+'</div></div>';
+    h += '<div style="font-size:14px;font-weight:600;color:var(--blue)">¥'+d.pay+'</div></div>';
   });
   
-  h += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e7e8ee;display:flex;justify-content:space-between;font-size:15px;font-weight:600">';
-  h += '<span>合计</span><span style="color:#4a52c9">¥'+result.totalPay+'</span></div>';
+  h += '<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.92);display:flex;justify-content:space-between;font-size:15px;font-weight:600">';
+  h += '<span>合计</span><span style="color:var(--blue)">¥'+result.totalPay+'</span></div>';
   h += '</div>';
   
   div.innerHTML = h;
@@ -1489,61 +1553,9 @@ if (!phoneCal.authorized) {
   phoneCal.count = Object.keys(phoneCal.days).length;
   localStorage.setItem(PHONE_KEY, JSON.stringify(phoneCal));
 }
-// 左右滑动切换「今日 / 班表 / 设置」：左滑下一页、右滑上一页
-(function bindPageSwipe() {
-  const el = document.getElementById('screen');
-  const VIEWS = ['home', 'cal', 'set'];
-  let sx = 0, sy = 0, tracking = false;
-  function start(e) {
-    const t = e.touches ? e.touches[0] : e;
-    if (!t) return;
-    sx = t.clientX; sy = t.clientY; tracking = true;
-  }
-  function move(e) {
-    if (!tracking) return;
-    if (e.touches === undefined && e.buttons !== 1) return;
-    const t = e.touches ? e.touches[0] : e;
-    if (!t) return;
-    const s = getDevScale();
-    const dx = (t.clientX - sx) / s, dy = (t.clientY - sy) / s;
-    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.2) {
-      el.style.transition = ''; el.style.transform = ''; el.style.opacity = '';
-      return;
-    }
-    const off = Math.max(-90, Math.min(90, dx * 0.55));
-    el.style.transition = 'none';
-    el.style.transform = 'translateX(' + off + 'px)';
-    el.style.opacity = String(Math.max(.6, 1 - Math.abs(off) / 240));
-  }
-  function end(e) {
-    if (!tracking) return;
-    tracking = false;
-    el.style.transition = 'transform .22s cubic-bezier(.22,.61,.36,1), opacity .22s';
-    el.style.transform = ''; el.style.opacity = '';
-    const t = e.changedTouches ? e.changedTouches[0] : e;
-    if (!t) return;
-    const s = getDevScale();
-    const dx = (t.clientX - sx) / s, dy = (t.clientY - sy) / s;
-    // 只认明显的水平滑动；垂直手势留给班表页上下切月 / 页面滚动
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    const next = VIEWS.indexOf(view) + (dx < 0 ? 1 : -1);
-    if (next < 0 || next >= VIEWS.length) return;
-    swipeGuard = true;           // 防止滑动结束时误触发日历格子点击
-    pendingAnim = dx < 0 ? 'anim-right' : 'anim-left';
-    go(VIEWS[next]);
-    setTimeout(() => { swipeGuard = false; }, 280);
-  }
-  el.addEventListener('touchstart', start, { passive: true });
-  el.addEventListener('touchmove', move, { passive: true });
-  el.addEventListener('touchend', end, { passive: true });
-  el.addEventListener('touchcancel', () => { tracking = false; el.style.transform = ''; el.style.opacity = ''; }, { passive: true });
-  el.addEventListener('mousedown', start);       // 桌面预览：鼠标拖拽
-  el.addEventListener('mousemove', move);
-  document.addEventListener('mouseup', end);
-})();
-// 打开时读取系统时间并及时刷新「现在值班」：定时 30 秒 + 回到前台/切换日期时更新
+// 打开时读取系统时间并及时刷新「现在值班」：定时 15 秒 + 回到前台/切换日期时更新
 function refreshNowOnTime() {
-  if (view !== 'home' || editing || (document.getElementById('modal') && document.getElementById('modal').innerHTML)) return;
+  if (editing || (document.getElementById('modal') && document.getElementById('modal').innerHTML)) return;
   const n = new Date();
   const day = n.getFullYear()+'-'+n.getMonth()+'-'+n.getDate();
   const stamp = day+'-'+n.getHours()+'-'+n.getMinutes();
@@ -1554,7 +1566,7 @@ function refreshNowOnTime() {
 }
 setInterval(refreshNowOnTime, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNowOnTime(); });
-go('home');
+render();
 // 启动时异步从网上获取当年及次年的节假日安排（失败则保持内置数据）
 refreshHolidays(false);
 </script>

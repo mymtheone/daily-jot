@@ -16,6 +16,8 @@ Future<void> showDayDetailSheet(
   required List<String> people,
   required bool Function(String slotId) hasOverride,
   required Future<void> Function(DutySlot slot, String? name) onPersonChanged,
+  /// 覆盖 / 恢复后取回最新排班，避免弹层沿用旧 slot 显示「未安排 · 已手动覆盖」。
+  required Future<List<DutySlot>> Function() onRefresh,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -26,6 +28,7 @@ Future<void> showDayDetailSheet(
       people: people,
       hasOverride: hasOverride,
       onPersonChanged: onPersonChanged,
+      onRefresh: onRefresh,
     ),
   );
 }
@@ -36,6 +39,7 @@ class _DayDetailSheet extends StatefulWidget {
   final List<String> people;
   final bool Function(String slotId) hasOverride;
   final Future<void> Function(DutySlot slot, String? name) onPersonChanged;
+  final Future<List<DutySlot>> Function() onRefresh;
 
   const _DayDetailSheet({
     required this.date,
@@ -43,6 +47,7 @@ class _DayDetailSheet extends StatefulWidget {
     required this.people,
     required this.hasOverride,
     required this.onPersonChanged,
+    required this.onRefresh,
   });
 
   @override
@@ -50,16 +55,17 @@ class _DayDetailSheet extends StatefulWidget {
 }
 
 class _DayDetailSheetState extends State<_DayDetailSheet> {
+  late List<DutySlot> _slots = widget.slots;
+
   @override
   Widget build(BuildContext context) {
-    final type = widget.slots.isEmpty ? '' : widget.slots.first.typeLabel;
+    final type = _slots.isEmpty ? '' : _slots.first.typeLabel;
     final d = widget.date;
     final lunar = LunarCalendar.of(d);
     final cs = Theme.of(context).colorScheme;
-    final barColor = widget.slots.isEmpty
+    final barColor = _slots.isEmpty
         ? cs.primaryContainer
-        : (dayBackground(cs, widget.slots.first.dayType) ??
-              cs.primaryContainer);
+        : (dayBackground(cs, _slots.first.dayType) ?? cs.primaryContainer);
 
     return SafeArea(
       top: false,
@@ -109,7 +115,7 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
                     ),
                   ),
                 const SizedBox(height: 8),
-                ...widget.slots.map(
+                ..._slots.map(
                   (s) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
@@ -134,7 +140,9 @@ class _DayDetailSheetState extends State<_DayDetailSheet> {
                         s,
                         name.isEmpty ? null : name,
                       );
-                      if (mounted) setState(() {});
+                      // 恢复自动后直接用重算后的排班刷新，显示恢复后的人员
+                      final fresh = await widget.onRefresh();
+                      if (mounted) setState(() => _slots = fresh);
                     },
                   ),
                 ),

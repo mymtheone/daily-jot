@@ -4,9 +4,11 @@ import '../engine/calendar_holidays.dart';
 import '../models/duty_slot.dart';
 import '../services/schedule_service.dart';
 import '../store/local_store.dart';
+import 'glass_button.dart';
 import 'name_display.dart';
 
 /// 隐藏入口：长按班表页「只看」按钮打开的值班费计算弹层，不在常规界面露出任何费用信息。
+/// 与其他二级页面一致：玻璃标题栏、玻璃胶囊选择年份 / 月份 / 人员。
 Future<void> showDutyPaySheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -39,6 +41,7 @@ class _DutyPaySheet extends StatefulWidget {
 }
 
 class _DutyPaySheetState extends State<_DutyPaySheet> {
+  static const Color _blue = Color(0xFF3B6EF6);
   final _service = ScheduleService();
   final _store = LocalStore();
   final _now = DateTime.now();
@@ -127,220 +130,316 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final years = List<int>.generate(
       5,
       (i) => _now.year - 2 + i,
       growable: false,
     );
-
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 20,
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('值班费计算', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 6),
-              const Text(
-                '选择年份、月份与人员后，计算该人在当月的所有班次和总费用。',
-                style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 34,
-                    child: Text('年份', style: TextStyle(fontSize: 13)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: DropdownButton<int>(
-                      isExpanded: true,
-                      value: _year,
-                      items: years
-                          .map(
-                            (y) => DropdownMenuItem<int>(
-                              value: y,
-                              child: Text('$y 年'),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) {
-                        if (v == null) return;
-                        setState(() {
-                          _year = v;
-                          _details = null;
-                        });
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const SizedBox(
-                    width: 34,
-                    child: Text('月份', style: TextStyle(fontSize: 13)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: DropdownButton<int>(
-                      isExpanded: true,
-                      value: _month,
-                      items: List<int>.generate(12, (i) => i + 1)
-                          .map(
-                            (m) => DropdownMenuItem<int>(
-                              value: m,
-                              child: Text('$m 月'),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) {
-                        if (v == null) return;
-                        setState(() {
-                          _month = v;
-                          _details = null;
-                        });
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 34,
-                    child: Text('人员', style: TextStyle(fontSize: 13)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      value: (_person != null && _names.contains(_person))
-                          ? _person
-                          : null,
-                      hint: const Text('— 选择人员 —'),
-                      items: _names
-                          .map(
-                            (n) => DropdownMenuItem<String>(
-                              value: n,
-                              child: Text(displayName(n)),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) => setState(() => _person = v),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: (_person == null || _person!.isEmpty || _loading)
-                    ? null
-                    : _calc,
-                child: Text(_loading ? '计算中…' : '计算'),
-              ),
-              if (_details != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerLow,
-                    border: Border.all(color: cs.outlineVariant),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${displayName(_person ?? '')} 在 $_year 年 $_month 月的值班情况：',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.78,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 与「前往」弹层同款标题栏
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      '值班费计算',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2C3140),
                       ),
-                      const SizedBox(height: 8),
-                      if (_details!.isEmpty)
-                        const Text(
-                          '该月无班次记录。',
-                          style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
-                        )
-                      else
-                        ..._details!.map(
-                          (d) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 5),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${d.date.month}/${d.date.day} · ${d.shift} · ${d.type}',
-                                        style: const TextStyle(fontSize: 13),
-                                      ),
-                                      Text(
-                                        d.detail,
-                                        style: const TextStyle(
-                                          color: Color(0xFF8C93A4),
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Text(
-                                  '¥${d.pay}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: cs.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 10),
-                        child: Divider(height: 1),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            '合计',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            '¥$_totalPay',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: cs.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                    GlassMiniButton(
+                      label: '关闭',
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 6),
+                const Text(
+                  '选择人员和月份后显示该人在当月的所有班次和总费用。',
+                  style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                _smallLabel('年份'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: years
+                      .map(
+                        (y) => _glassChip(
+                          label: '$y',
+                          selected: y == _year,
+                          onTap: () => setState(() {
+                            _year = y;
+                            _details = null;
+                          }),
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+                _smallLabel('月份'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: List<int>.generate(12, (i) => i + 1)
+                      .map(
+                        (m) => _glassChip(
+                          label: '$m 月',
+                          selected: m == _month,
+                          onTap: () => setState(() {
+                            _month = m;
+                            _details = null;
+                          }),
+                        ),
+                      )
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+                _smallLabel('人员'),
+                if (_names.isEmpty)
+                  const Text(
+                    '请先在「设置」里添加人员',
+                    style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _names
+                        .map(
+                          (n) => _glassChip(
+                            label: displayName(n),
+                            selected: n == _person,
+                            onTap: () => setState(() {
+                              _person = n;
+                              _details = null;
+                            }),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                const SizedBox(height: 16),
+                _glassAction(
+                  label: _loading ? '计算中…' : '计算',
+                  filled: true,
+                  onTap: (_person == null || _person!.isEmpty || _loading)
+                      ? null
+                      : _calc,
+                ),
+                if (_details != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _blue.withValues(alpha: 0.06),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x0F2A3464),
+                          blurRadius: 6,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${displayName(_person ?? '')} 在 $_year 年 $_month 月的值班情况：',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (_details!.isEmpty)
+                          const Text(
+                            '该月无班次记录。',
+                            style: TextStyle(
+                              color: Color(0xFF8C93A4),
+                              fontSize: 12,
+                            ),
+                          )
+                        else
+                          ..._details!.map(
+                            (d) => Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${d.date.month}/${d.date.day} · ${d.shift} · ${d.type}',
+                                          style: const TextStyle(fontSize: 13),
+                                        ),
+                                        Text(
+                                          d.detail,
+                                          style: const TextStyle(
+                                            color: Color(0xFF8C93A4),
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Text(
+                                    '¥${d.pay}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: _blue,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        const Padding(
+                          padding: EdgeInsets.only(top: 10),
+                          child: Divider(height: 1),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              '合计',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              '¥$_totalPay',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: _blue,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
-              const SizedBox(height: 16),
-              OutlinedButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('关闭'),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _smallLabel(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF7E8596)),
+        ),
+      );
+
+  /// 与「只看」/「手动覆盖」弹层名单同款的玻璃小胶囊；选中蓝底白字。
+  Widget _glassChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected
+                ? _blue.withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.78),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0F2A3464),
+                blurRadius: 6,
+                offset: Offset(0, 2),
               ),
             ],
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? Colors.white : const Color(0xFF303644),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _glassAction({
+    required String label,
+    required bool filled,
+    VoidCallback? onTap,
+  }) {
+    return Opacity(
+      opacity: onTap == null ? 0.45 : 1,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: filled
+                  ? _blue.withValues(alpha: 0.94)
+                  : Colors.white.withValues(alpha: 0.78),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0F2A3464),
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: filled ? Colors.white : _blue,
+              ),
+            ),
           ),
         ),
       ),
