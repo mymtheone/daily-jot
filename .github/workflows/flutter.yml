@@ -92,10 +92,8 @@ jobs:
         run: flutter analyze || true
 
       # 回归测试：验证主界面完整渲染，防止无界高度导致空白
-      # continue-on-error：测试当前存在待修复的环境性失败（CI 日志会打印真实异常），
-      # 先不阻断 APK 出包；根因修复后恢复为阻断。
+      # （2026-12-31 测试框架已修复为打印真实异常并快速失败，恢复阻断）
       - name: Widget regression test
-        continue-on-error: true
         run: flutter test test/calendar_render_test.dart --reporter expanded
 
       # Maven Central 对 GitHub Actions 共享 IP 偶发 429 (Too Many Requests)，
