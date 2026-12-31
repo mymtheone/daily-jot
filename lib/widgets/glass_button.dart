@@ -77,7 +77,7 @@ class GlassMiniButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(r),
             child: plain
                 // 纯文字态：不加任何胶囊装饰，保留点击区域
-                ? Padding(
+                ? Container(
                     padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                     alignment: Alignment.center,
                     child: content,
