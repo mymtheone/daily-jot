@@ -188,7 +188,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final i = _rotating.indexOf('');
       if (i >= 0) _rotating[i] = v;
     });
-    _msg('已添加轮替人员「${displayName(v)}」，请在下方设置首个轮替日和周期');
+    // 添加轮替人员成功不再显示提示（名单实时可见）；失败提示保留
   }
 
   /// 取消当前新增输入。
@@ -214,7 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (i < 0) return;
     setState(() => _people[i] = n);
     _pendingRenames[oldName] = n;
-    _msg('已将「${displayName(oldName)}」改为「${displayName(n)}」，点「保存」后同步班表');
+    // 改名成功不再显示提示（名单实时可见）；失败提示保留
   }
 
   /// 草稿中重命名轮替人员，记录改名映射用于同步手动覆盖。
@@ -228,7 +228,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (i < 0) return;
     setState(() => _rotating[i] = n);
     _pendingRenames[oldName] = n;
-    _msg('轮替人员「${displayName(oldName)}」已改为「${displayName(n)}」');
+    // 轮替人员改名成功不再显示提示；失败提示保留
   }
 
   /// 从草稿删除固定人员。

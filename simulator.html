@@ -1224,7 +1224,7 @@ function commitEdit(v) {
     }
     list[i] = nv;
     render();
-    toast('已添加「' + fn(nv) + '」');
+    // 添加成功不再弹提示（成功结果直接显示在名单里）；重名等失败提示保留
     return;
   }
   if (!nv || nv === old) { render(); return; }
@@ -1233,7 +1233,7 @@ function commitEdit(v) {
   // 改名联动先记入草稿，点「保存」时再同步到正式配置与手动覆盖表
   PENDING_RENAMES[old] = nv;
   render();
-  toast('已将「' + fn(old) + '」改为「' + fn(nv) + '」');
+  // 改名成功不再弹提示（名单实时可见）；失败提示保留
 }
 // 从草稿删除指定人员。
 function delName(kind, i) {
