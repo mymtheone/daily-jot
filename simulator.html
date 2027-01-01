@@ -1669,8 +1669,9 @@ function showCostSheet() {
   for (let m = 0; m < 12; m++) {
     h += '<button class="mp-m'+(m===costMonth?' on':'')+'" onclick="setCostMonth('+m+')">'+(m+1)+' 月</button>';
   }
-  h += '</div><div class="rule" style="margin:0 0 6px">人员</div><div>'+
-    (names.length ? names.map((n,i) => '<span class="chip'+(n===costPerson?' chip-on':'')+'" onclick="setCostPerson('+i+')">'+esc(fn(n))+'</span>').join('')
+  h += '</div><div class="rule" style="margin:0 0 6px">人员</div><div class="mp-grid">'+
+    // 人员网格与年份/月份同款 mp-m 玻璃胶囊：4 列、同配色、选中蓝渐变
+    (names.length ? names.map((n,i) => '<button class="mp-m'+(n===costPerson?' on':'')+'" onclick="setCostPerson('+i+')">'+esc(fn(n))+'</button>').join('')
                   : '<span class="rule">请先在「设置」里添加人员</span>')+'</div>';
   h += '<div class="acts" style="margin-top:12px"><button class="btn fill" style="margin:0" onclick="calcAndShow()">计算</button></div>';
   // 关闭按钮已删除，点遮罩空白处关闭

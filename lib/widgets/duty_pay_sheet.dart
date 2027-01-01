@@ -255,21 +255,27 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
                     style: TextStyle(color: Color(0xFF8C93A4), fontSize: 12),
                   )
                 else
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _names
-                        .map(
-                          (n) => _glassChip(
-                            label: displayName(n),
-                            selected: n == _person,
-                            onTap: () => setState(() {
-                              _person = n;
-                              _details = null;
-                            }),
-                          ),
-                        )
-                        .toList(),
+                  // 人员网格：与年份/月份同款 4 列玻璃胶囊，样式完全一致
+                  _grid(
+                    count: _names.length,
+                    itemBuilder: (i) {
+                      final n = _names[i];
+                      final selected = n == _person;
+                      return GlassMiniButton(
+                        label: displayName(n),
+                        height: 40,
+                        horizontalPadding: 8,
+                        fontSize: 13,
+                        background: selected
+                            ? _blue
+                            : Colors.white.withValues(alpha: 0.78),
+                        foreground: selected ? Colors.white : _blue,
+                        onPressed: () => setState(() {
+                          _person = n;
+                          _details = null;
+                        }),
+                      );
+                    },
                   ),
                 const SizedBox(height: 16),
                 _glassAction(
@@ -428,46 +434,6 @@ class _DutyPaySheetState extends State<_DutyPaySheet> {
           style: const TextStyle(fontSize: 12, color: Color(0xFF7E8596)),
         ),
       );
-
-  /// 与「只看」/「手动覆盖」弹层名单同款的玻璃小胶囊；选中蓝底白字。
-  Widget _glassChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected
-                ? _blue.withValues(alpha: 0.94)
-                : Colors.white.withValues(alpha: 0.78),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0F2A3464),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? Colors.white : const Color(0xFF303644),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 
   /// 构建玻璃质感操作按钮。
   Widget _glassAction({
