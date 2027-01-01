@@ -123,17 +123,25 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   /// 跳转到指定年月并把页码裁剪到有效范围。
+  /// 跨多页大跳（如点「当月」从远处月份回来）用 jumpToPage 即时到位：
+  /// 长距离 animateToPage 动画会被沿途月历的逐页重绘卡顿打断，可能停在中途页；
+  /// 近距离（≤3 页）保留平滑过渡动画。
   void _jumpTo(int year, int month) {
     var target = _centerPage +
         (year - _baseMonth.year) * 12 +
         (month - _baseMonth.month);
     if (target < 0) target = 0;
     if (target >= _totalPages) target = _totalPages - 1;
-    _monthController.animateToPage(
-      target,
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
-    );
+    if (target == _page) return;
+    if ((target - _page).abs() > 3) {
+      _monthController.jumpToPage(target);
+    } else {
+      _monthController.animateToPage(
+        target,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   /// 回到今天所在月份。
