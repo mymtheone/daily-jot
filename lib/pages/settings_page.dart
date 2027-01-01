@@ -852,7 +852,8 @@ class _NameChipState extends State<_NameChip> {
     );
   }
 
-  /// 仿微信长按消息：弹出菜单锚定在姓名正下方（不再从屏幕底部弹出）。
+  /// 仿微信长按消息：菜单优先弹出在姓名正上方、紧贴胶囊（间隔 6px），
+  /// 上方空间不足时回落到姓名下方；左缘与姓名对齐并限制在屏幕内。
   Future<void> _showDeleteAtName() async {
     final box = context.findRenderObject() as RenderBox?;
     final local = box?.localToGlobal(Offset.zero) ?? Offset.zero;
@@ -863,10 +864,15 @@ class _NameChipState extends State<_NameChip> {
       barrierColor: Colors.transparent,
       builder: (ctx) {
         final screen = MediaQuery.of(ctx).size;
+        const menuHeight = 46.0; // 菜单高度估算：外层 padding 8 + 单项约 38
         final maxX = screen.width - 112 > 8 ? screen.width - 112 : 8.0;
         final maxY = screen.height - 92 > 8 ? screen.height - 92 : 8.0;
         final left = local.dx.clamp(8.0, maxX).toDouble();
-        final top = (local.dy + size.height + 6).clamp(8.0, maxY).toDouble();
+        // 微信风：优先显示在长按内容上方；空间不够再放下方
+        final aboveTop = local.dy - 6 - menuHeight;
+        final top = aboveTop >= 8
+            ? aboveTop
+            : (local.dy + size.height + 6).clamp(8.0, maxY).toDouble();
         return Stack(
           children: [
             Positioned.fill(

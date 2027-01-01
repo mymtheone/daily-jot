@@ -1113,6 +1113,8 @@ function chipPressStart(e, kind, i) {
 // 取消长按计时器。
 function chipPressEnd() { if (chipLongTimer) { clearTimeout(chipLongTimer); chipLongTimer = null; } }
 // 在胶囊附近显示删除确认菜单（写入独立悬浮层 #sublayer，设置弹层不被覆盖）。
+// 位置参考微信：菜单优先弹在长按的姓名正上方、紧贴胶囊（间隔 6px），
+// 上方空间不足时回落到姓名下方；左缘与姓名对齐并限制在屏幕内。
 function showDeleteMenu(kind, i, rect) {
   subModal = true; delMenuOpen = true;
   const phone = document.getElementById('phone');
@@ -1120,6 +1122,19 @@ function showDeleteMenu(kind, i, rect) {
   const s = getDevScale();
   const x = rect ? Math.max(8, Math.min((rect.left - pr.left) / s, (phone ? phone.clientWidth : DEV_W) - 112)) : 120;
   const maxY = Math.max(8, (phone ? phone.clientHeight : DEV_H) - 92);
+  const menuH = 44;   // 菜单高度估算：外层 padding 8 + 单项约 36
+  if (rect) {
+    const aboveY = (rect.top - pr.top) / s - 6 - menuH;
+    if (aboveY >= 8) {
+      // 上方空间足够：显示在姓名正上方（微信风）
+      document.getElementById('sublayer').innerHTML =
+        '<div class="overlay" style="background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none" onclick="closeSubModal()">' +
+        '<div class="longmenu" style="left:'+x+'px;top:'+aboveY+'px">' +
+        '<button class="danger" onclick="event.stopPropagation();delName(\''+kind+'\','+i+')">删除</button></div></div>';
+      return;
+    }
+  }
+  // 上方空间不足：回落到姓名下方
   const y = rect ? Math.min(Math.max(8, (rect.bottom - pr.top) / s + 6), maxY) : 160;
   document.getElementById('sublayer').innerHTML =
     '<div class="overlay" style="background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none" onclick="closeSubModal()">' +
