@@ -864,8 +864,8 @@ class _NameChipState extends State<_NameChip> {
       barrierColor: Colors.transparent,
       builder: (ctx) {
         final screen = MediaQuery.of(ctx).size;
-        const menuHeight = 46.0; // 菜单高度估算：外层 padding 8 + 单项约 38
-        final maxX = screen.width - 112 > 8 ? screen.width - 112 : 8.0;
+        const menuHeight = 34.0; // 菜单高度估算：外层 padding 6 + 单项约 28
+        final maxX = screen.width - 88 > 8 ? screen.width - 88 : 8.0;
         final maxY = screen.height - 92 > 8 ? screen.height - 92 : 8.0;
         final left = local.dx.clamp(8.0, maxX).toDouble();
         // 微信风：优先显示在长按内容上方；空间不够再放下方
@@ -884,7 +884,7 @@ class _NameChipState extends State<_NameChip> {
               left: left,
               top: top,
               child: Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(3),
                 // 与整体一致的浅色玻璃风格（原深色黑底与全局不统一）
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.94),
@@ -902,19 +902,19 @@ class _NameChipState extends State<_NameChip> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      width: 96,
+                      width: 76,
                       child: Material(
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: () => Navigator.pop(ctx, true),
                           borderRadius: BorderRadius.circular(8),
                           child: const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 9),
+                            padding: EdgeInsets.symmetric(vertical: 6),
                             child: Center(
                               child: Text(
                                 '删除',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: Color(0xFFE25B59),
                                 ),

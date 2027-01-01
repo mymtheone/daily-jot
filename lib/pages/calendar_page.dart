@@ -123,9 +123,11 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   /// 跳转到指定年月并把页码裁剪到有效范围。
-  /// 跨多页大跳（如点「当月」从远处月份回来）用 jumpToPage 即时到位：
-  /// 长距离 animateToPage 动画会被沿途月历的逐页重绘卡顿打断，可能停在中途页；
-  /// 近距离（≤3 页）保留平滑过渡动画。
+  /// 一律用 jumpToPage 即时到位，不再走 animateToPage 动画：
+  /// 手机上快速上滑切月的惯性（fling）若与跳转动画竞争，动画会被惯性
+  /// 带偏、落在错误月份（如固定落到第 246 页即 2027 年 7 月）；
+  /// jumpToPage 无动画路径可被打断，必然落到目标页。
+  /// 跳转后再在两帧时间点校准一次，兜底消除任何残留惯性。
   void _jumpTo(int year, int month) {
     var target = _centerPage +
         (year - _baseMonth.year) * 12 +
@@ -133,15 +135,19 @@ class _CalendarPageState extends State<CalendarPage> {
     if (target < 0) target = 0;
     if (target >= _totalPages) target = _totalPages - 1;
     if (target == _page) return;
-    if ((target - _page).abs() > 3) {
-      _monthController.jumpToPage(target);
-    } else {
-      _monthController.animateToPage(
-        target,
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-      );
+    if (!_monthController.hasClients) return;
+    _monthController.jumpToPage(target);
+    // 校准兜底：跳转后短暂窗口内若页面被残留惯性带离目标，强制拉回
+    void reassert() {
+      if (!mounted || !_monthController.hasClients) return;
+      if (_monthController.page?.round() != target) {
+        _monthController.jumpToPage(target);
+      }
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => reassert());
+    Future.delayed(const Duration(milliseconds: 350), reassert);
+    setState(() => _page = target);
   }
 
   /// 回到今天所在月份。
@@ -463,11 +469,17 @@ class _CalendarPageState extends State<CalendarPage> {
                   duration: const Duration(milliseconds: 180),
                   child: IgnorePointer(
                     ignoring: atThisMonth,
-                    child: GlassMiniButton(
-                      // 按钮文案「当月」：回到今天所在月份
-                      label: '当月',
-                      onPressed: _goToday,
-                      horizontalPadding: 18,
+                    // 手指从「当月」按钮上起手稍有位移时，竖向拖动手势由按钮
+                    // 自己接管（空实现），不再漏给下方日历翻页产生大惯性滚动
+                    child: GestureDetector(
+                      onVerticalDragUpdate: (_) {},
+                      onVerticalDragEnd: (_) {},
+                      child: GlassMiniButton(
+                        // 按钮文案「当月」：回到今天所在月份
+                        label: '当月',
+                        onPressed: _goToday,
+                        horizontalPadding: 18,
+                      ),
                     ),
                   ),
                 ),
