@@ -123,11 +123,10 @@ class _CalendarPageState extends State<CalendarPage> {
   }
 
   /// 跳转到指定年月并把页码裁剪到有效范围。
-  /// 一律用 jumpToPage 即时到位，不再走 animateToPage 动画：
-  /// 手机上快速上滑切月的惯性（fling）若与跳转动画竞争，动画会被惯性
-  /// 带偏、落在错误月份（如固定落到第 246 页即 2027 年 7 月）；
-  /// jumpToPage 无动画路径可被打断，必然落到目标页。
-  /// 跳转后再在两帧时间点校准一次，兜底消除任何残留惯性。
+  /// 近距离（≤3 页）直接平滑滚动到目标页；远距离先即时落到目标页相邻页，
+  /// 再平滑滑入最后一页——保留滚动动画观感，又避免长距离逐页渲染卡顿。
+  /// 动画结束后双重校验：若动画中途被切月残留惯性（fling）打断带偏，
+  /// 强制拉回目标页，保证点「当月 / 前往」必然停在同一个月。
   void _jumpTo(int year, int month) {
     var target = _centerPage +
         (year - _baseMonth.year) * 12 +
@@ -136,18 +135,43 @@ class _CalendarPageState extends State<CalendarPage> {
     if (target >= _totalPages) target = _totalPages - 1;
     if (target == _page) return;
     if (!_monthController.hasClients) return;
-    _monthController.jumpToPage(target);
-    // 校准兜底：跳转后短暂窗口内若页面被残留惯性带离目标，强制拉回
-    void reassert() {
+    setState(() => _page = target);
+    final cur = _monthController.page?.round() ?? _page;
+    // 校验兜底：动画结束后页面必须停在目标页，否则拉回
+    void verify() {
       if (!mounted || !_monthController.hasClients) return;
       if (_monthController.page?.round() != target) {
         _monthController.jumpToPage(target);
       }
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => reassert());
-    Future.delayed(const Duration(milliseconds: 350), reassert);
-    setState(() => _page = target);
+    // 动画收尾后下一帧与 350ms 各校验一次
+    void guardedAnimate(int from, int to, int ms) {
+      _monthController.animateToPage(
+        to,
+        duration: Duration(milliseconds: ms),
+        curve: Curves.easeOutCubic,
+      ).whenComplete(() {
+        WidgetsBinding.instance.addPostFrameCallback((_) => verify());
+        Future.delayed(const Duration(milliseconds: 350), verify);
+      });
+    }
+
+    if (cur == target) {
+      // 当前页与目标页一致（可能是惯性中途），直接停住
+      _monthController.jumpToPage(target);
+    } else if ((target - cur).abs() <= 3) {
+      guardedAnimate(cur, target, 300);
+    } else {
+      // 远距离：即时落到目标页相邻页，再平滑滑入目标页
+      final near = (target + (target > cur ? -1 : 1)).clamp(0, _totalPages - 1);
+      if (near == target) {
+        _monthController.jumpToPage(target);
+      } else {
+        _monthController.jumpToPage(near);
+        guardedAnimate(near, target, 260);
+      }
+    }
   }
 
   /// 回到今天所在月份。
