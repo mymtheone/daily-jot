@@ -91,16 +91,16 @@ class _FocusPersonSheetState extends State<_FocusPersonSheet> {
               GlassMiniButton(
                 label: '高亮',
                 onPressed: () => _setMode(false),
-                // 选中态不加胶囊：纯蓝字加粗即可
-                plain: !_only,
-                foreground: blue,
+                // 选中态与其他按钮一致：蓝底白字胶囊
+                background: _only ? null : blue,
+                foreground: _only ? blue : Colors.white,
               ),
               const SizedBox(width: 6),
               GlassMiniButton(
                 label: '只看',
                 onPressed: () => _setMode(true),
-                plain: _only,
-                foreground: blue,
+                background: _only ? blue : null,
+                foreground: _only ? Colors.white : blue,
               ),
             ],
           ),

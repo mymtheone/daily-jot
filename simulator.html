@@ -183,9 +183,8 @@
   .chip .x { margin-left: 4px; color: #9aa1b0; font-weight: 400; font-size: 14px; }
   .chip .x:hover { color: var(--coral); }
   .chip.chip-on { background: rgba(59,110,246,.94); color: #fff; border-color: rgba(255,255,255,.95); font-weight: 600; }
-  /* 选中态（mode-on）：不加胶囊底/描边/阴影，只保留蓝色文字加粗 */
-  .btn.mini.mode-on { background: transparent; border-color: transparent; box-shadow: none; color: var(--blue); font-weight: 650; }
-  .btn.mini.mode-on:hover { background: transparent; }
+  /* 选中态（mode-on）：与其他按钮一致，蓝底白字胶囊 */
+  .btn.mini.mode-on { background: rgba(59,110,246,.94); color: #fff; border-color: rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(59,110,246,.26); font-weight: 600; }
   /* 微信风细线箭头：圆角端点、无填充、颜色跟随按钮文字 */
   .chev { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .btn.mini .chev { width: 15px; height: 15px; }
